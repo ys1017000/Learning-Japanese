@@ -11,7 +11,7 @@
     { id: 'food', label: '🍜 Food', labelJa: '🍜 ごはん' },
     { id: 'date', label: '✨ Going out', labelJa: '✨ おでかけ' },
     { id: 'msg', label: '💬 Messages / DM', labelJa: '💬 メッセージ・DM' },
-    { id: 'yoh', label: '💕 With Yoh-chan', labelJa: '💕 ようちゃん と' },   // ようちゃん（恋人）に だけ 使う ことば。ぜんぶ ふつう だけ
+    { id: 'yoh', label: '💕 With someone close', labelJa: '💕 したしい ひと と' },   // とても したしい 人 に だけ 使う ことば。ぜんぶ ふつう だけ
     { id: 'care', label: '🤍 Caring', labelJa: '🤍 きづかい' },
     { id: 'daily', label: '☀️ Everyday', labelJa: '☀️ まいにち' },
     { id: 'work', label: '🏫 At work', labelJa: '🏫 しょくば' }   // しょくば の きまり もんく（ぜんぶ ていねい だけ）
@@ -92,8 +92,8 @@
       r: [['うん、さむい！', 'un, samui!', 'Yeah, so cold!', 'うん、{寒|さむ}い！', ['はい、さむい です ね', 'hai, samui desu ne', 'はい、{寒|さむ}いですね']], ['あったかい もの のもう', 'attakai mono nomou', 'Let\'s drink something warm.', 'あったかいもの{飲|の}もう', ['あたたかい もの を のみましょう', 'atatakai mono o nomimashou', '{温|あたた}かいものを{飲|の}みましょう']]],
       pw: ['boss', 'teacher', 'shop', 'new'] },
     { id: 'aitai', s: 'yoh', only: 'c', p: ['あいたい な', 'aitai na', '{会|あ}いたいな'], c: ['あいたい な', 'aitai na', '{会|あ}いたいな'], en: 'I want to see you. / I miss you.',
-      note: 'Only for someone close (a partner, family). You don\'t say this politely. な at the end = a soft feeling, like you are saying it to yourself. Very common in messages and DMs.',
-      noteJa: 'したしい ひと（こいびと・かぞく）に だけ つかう ことば。ていねい には いいません。さいご の 「な」 は、ひとりごと の ような やわらかい きもち。メッセージ や DM で よく つかいます。',
+      note: 'Only for someone very close (family, close friends). You don\'t say this politely. な at the end = a soft feeling, like you are saying it to yourself. Very common in messages and DMs.',
+      noteJa: 'とても したしい ひと（かぞく・なかよし の ともだち）に だけ つかう ことば。ていねい には いいません。さいご の 「な」 は、ひとりごと の ような やわらかい きもち。メッセージ や DM で よく つかいます。',
       pw: [] },
     { id: 'kaetta', s: 'yoh', only: 'c', p: ['いま かえった よ', 'ima kaetta yo', '{今|いま}{帰|かえ}ったよ'], c: ['いま かえった よ', 'ima kaetta yo', '{今|いま}{帰|かえ}ったよ'], en: 'I just got home.',
       note: 'A sweet message to send after a date. Only for close people.', noteJa: 'デート の あと に おくる と うれしい メッセージ。したしい ひと に だけ。',
@@ -220,8 +220,8 @@
         ['あした はれる かな', 'ashita hareru ka na', 'I wonder if it\'ll be sunny tomorrow.', 'Before a date day.', 'デート の まえ の ひ に。', '{明日|あした}{晴|は}れるかな']],
       tip: 'Also good for a soft answer: まあまあ かな = "So-so, I guess."', tipJa: 'やわらかい こたえ にも：「まあまあ かな」。' },
     { id: 'no', mark: '〜の？', romaji: '~no?', title: 'Soft question', titleJa: 'やさしい しつもん',
-      meaning: 'A gentle, curious question. Very common between couples and friends.',
-      meaningJa: 'やわらかくて、きょうみ の ある しつもん。こいびと や ともだち の あいだ で よく つかいます。',
+      meaning: 'A gentle, curious question. Very common between close friends.',
+      meaningJa: 'やわらかくて、きょうみ の ある しつもん。なかよし の ともだち の あいだ で よく つかいます。',
       ex: [['どこ いく の？', 'doko iku no?', 'Where are you going?', 'Curious, not strict.', 'きびしく なく、しりたい だけ。', 'どこ{行|い}くの？'],
         ['つかれてる の？', 'tsukareteru no?', 'Are you tired?', 'You notice he looks tired.', 'かれ が つかれて いる ように みえる。', '{疲|つか}れてるの？'],
         ['ほんと なの？', 'honto na no?', 'Is that really true?', 'After a noun or na-word → なの？', 'めいし の あと → なの？', '{本当|ほんと}なの？']],

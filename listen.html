@@ -84,9 +84,22 @@
   }
   function stop() { playing = false; playTag++; CJ.stopSpeak(); }
 
+  /* ---- 画面 を 消さない（長文 を ひらいて いる 間 だけ）。Screen Wake Lock に 対応 して いない 端末 では 何も しない ---- */
+  let wake = null;
+  async function keepAwake(on) {
+    try {
+      if (on && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        wake = await navigator.wakeLock.request('screen');
+        wake.addEventListener('release', () => { wake = null; });
+      } else if (!on && wake) { const w = wake; wake = null; await w.release(); }
+    } catch (e) { wake = null; }
+  }
+  // 別 の アプリ から もどった とき は、もう一度 たのむ（画面 が 消える と 自動 で 解除 される ため）
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur) keepAwake(true); });
+
   /* ---------- 一覧 ---------- */
   function renderList() {
-    stop(); cur = null;
+    stop(); cur = null; keepAwake(false);
     const rec = getRec();
     const miss = Object.keys(rec.miss).filter(k => W[k] && rec.miss[k] > 0).sort((a, b) => rec.miss[b] - rec.miss[a]);
     let h = '<h2>' + esc(t('ll.title')) + '</h2>' +
@@ -119,7 +132,7 @@
 
   /* ---------- 練習 画面 ---------- */
   const STEPS = ['ll.s1', 'll.s2', 'll.s3', 'll.s4', 'll.s5'];
-  function openP(p) { cur = p; step = 0; pos = 0; picks = new Set(); checked = false; showEn = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
+  function openP(p) { keepAwake(true); cur = p; step = 0; pos = 0; picks = new Set(); checked = false; showEn = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
   // ③ の チップ：この 文 の 形容詞・副詞（動詞 は 形 が かわりやすい ので 入れない）＋ 出てこない ことば
   function makeOpts(p) {
     const ts = targets(p).filter(k => KIND(W[k]) !== 'verb');
@@ -256,7 +269,7 @@
     if (d.missplay) { if (playing) { stop(); renderList(); return; } const r = getRec(); playWords(Object.keys(r.miss).filter(k => W[k] && r.miss[k] > 0).sort((a, c) => r.miss[c] - r.miss[a]).slice(0, 20), true); b.textContent = t('ll.stop'); return; }
     if (d.unmiss) { const r = getRec(); delete r.miss[d.unmiss]; saveRec(r); CJ.toast(t('ll.removed')); renderList(); }
   });
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', () => { stop(); keepAwake(false); });
   document.addEventListener('cj:lang', () => (cur ? render() : renderList()));
   document.addEventListener('cj:kanji', () => { if (!playing) (cur ? render() : renderList()); });   // ひらがな／ふりがな／漢字 を かえたら 描き直す
 

@@ -39,7 +39,14 @@
     'あるく': ['verb', 'to walk', 'aruku', '{歩|ある}く'], 'わすれる': ['verb', 'to forget', 'wasureru', '{忘|わす}れる'],
     'よやくする': ['verb', 'to book, to reserve', 'yoyaku suru', '{予約|よやく}する'], 'おもう': ['verb', 'to think', 'omou', '{思|おも}う'],
     'のむ': ['verb', 'to drink', 'nomu', '{飲|の}む'], 'きにする': ['verb', 'to worry about, to mind', 'ki ni suru', '{気|き}にする'],
-    'つかれる': ['verb', 'to get tired', 'tsukareru', '{疲|つか}れる']
+    'つかれる': ['verb', 'to get tired', 'tsukareru', '{疲|つか}れる'],
+    // 🔥 スラング（友だち どうし）
+    'やばい': ['i', 'amazing / crazy (good or bad) — slang', 'yabai', 'やばい'], 'うまい': ['i', 'tasty (casual)', 'umai', 'うまい'],
+    'だるい': ['i', 'tiring, ugh, a drag — slang', 'darui', 'だるい'], 'エモい': ['i', 'emotional, nostalgic, touching — slang', 'emoi', 'エモい'],
+    'よゆう': ['na', 'easy, no problem — slang', 'yoyuu', '{余裕|よゆう}'],
+    'マジで': ['adv', 'seriously, for real — slang', 'maji de', 'マジで'], 'ガチで': ['adv', 'seriously, totally — slang', 'gachi de', 'ガチで'],
+    'めっちゃ': ['adv', 'so, really — slang', 'meccha', 'めっちゃ'], 'ちょー': ['adv', 'super — slang', 'choo', '{超|ちょー}'],
+    'ビビる': ['verb', 'to get scared — slang', 'bibiru', 'ビビる'], 'ばえる': ['verb', 'to look great in photos — slang', 'baeru', '{映|ば}える']
   };
 
   window.LISTEN_LONG = [
@@ -118,6 +125,43 @@
         ['ハイキング は {来週|らいしゅう}、{晴|は}れたら [[また]] [[{行|い}こう=いく]]。', 'Let\'s try the hike again next week if it\'s sunny.'],
         ['あ、でも マルちゃん が どうしても [[{行|い}きたい=いく]] なら、[[{気|き}にしないで=きにする]] {言|い}って ね。', 'Oh, but if you really want to go, just tell me — don\'t worry about it.'],
         ['{僕|ぼく} は どっち でも [[{嬉|うれ}しい=うれしい]] から。', 'Either way makes me happy.']
+      ] },
+    // 🔥 スラング たっぷり の 長文（友だち どうし の ノリ。作った 会話）
+    { id: 'S01', lv: 1, slang: true, title: ['🔥 Ramen this weekend?', '🔥 しゅうまつ ラーメン いこ'],
+      q: [[['What is the plan?', 'よてい は？'], [['Ramen, then a café', 'ラーメン の あと カフェ'], ['A movie', 'えいが'], ['Hiking', 'ハイキング']], 0],
+          [['When will they meet?', 'いつ あう？'], [['Saturday at 12', 'どようび の 12じ'], ['Sunday at 12', 'にちようび の 12じ'], ['Saturday night', 'どようび の よる']], 0]],
+      s: [
+        ['おつ〜！ {今日|きょう} [[マジで=マジで]] [[{寒|さむ}すぎ=さむい]] じゃない？', 'Hey! Isn\'t it seriously way too cold today?'],
+        ['{週末|しゅうまつ}、[[{暇|ひま}=ひま]]？', 'Are you free this weekend?'],
+        ['{駅前|えきまえ} の {新|あたら}しい ラーメン {屋|や}、[[めっちゃ]] [[うまい]] らしい よ。', 'They say the new ramen place by the station is super good.'],
+        ['ちょっと {並|なら}ぶ かも だけど、[[{余裕|よゆう}=よゆう]] っしょ。', 'We might have to wait a bit, but that\'s no problem, right?'],
+        ['{食|た}べたら、カフェ で [[ゆっくり]] しよ。', 'After eating, let\'s chill at a café.'],
+        ['じゃ、{土曜日|どようび} の 12{時|じ} に {駅|えき} で！ [[{超|ちょー}=ちょー]] {楽|たの}しみ〜！', 'So, Saturday at 12 at the station! Super excited!']
+      ] },
+    { id: 'S02', lv: 2, slang: true, title: ['🔥 That café was amazing', '🔥 あの カフェ やばかった'],
+      q: [[['How was the parfait?', 'パフェ は どうだった？'], [['Really good', 'めっちゃ うまかった'], ['Too sweet', 'あますぎた'], ['Sold out', 'うりきれ だった']], 0],
+          [['What was not so good?', 'よく なかった の は？'], [['The crowded train home', 'かえり の でんしゃ が こんでた'], ['The price', 'ねだん'], ['The rain', 'あめ']], 0]],
+      s: [
+        ['{昨日|きのう} の カフェ、[[マジで=マジで]] [[やばかった=やばい]]。', 'Yesterday\'s café was seriously amazing.'],
+        ['パフェ が [[めっちゃ]] [[うまかった=うまい]] よね。', 'The parfait was so good, right?'],
+        ['しかも お{店|みせ} の {中|なか}、[[{超|ちょー}=ちょー]] [[ばえてた=ばえる]] し。', 'And the inside looked super great in photos.'],
+        ['でも {帰|かえ}り の {電車|でんしゃ} は [[ガチで=ガチで]] {混|こ}んでて、[[だるかった=だるい]]〜。', 'But the train home was seriously crowded — what a drag.'],
+        ['{今日|きょう} は [[ずっと]] [[{眠|ねむ}すぎる=ねむい]]。', 'I\'ve been so sleepy all day today.'],
+        ['また {行|い}こ！ {次|つぎ} は [[{絶対|ぜったい}=ぜったい]] チーズケーキ [[{食|た}べる=たべる]]！', 'Let\'s go again! Next time I\'m definitely having the cheesecake!'],
+        ['あ、あそこ の {夜景|やけい} も [[エモい=エモい]] らしい よ。', 'Oh, and they say the night view there is really moving.']
+      ] },
+    { id: 'S03', lv: 3, slang: true, title: ['🔥 Horror movie night', '🔥 ホラー えいが の よる'],
+      q: [[['How was the movie for Yoh-chan?', 'ようちゃん に とって えいが は どうだった？'], [['Seriously scary', 'ガチで こわかった'], ['Boring', 'つまらなかった'], ['Funny', 'おもしろかった']], 0],
+          [['What does he want to watch next time?', 'つぎ は なに を みたい？'], [['A really moving movie', 'エモい えいが'], ['Another horror movie', 'また ホラー'], ['A comedy', 'コメディ']], 0]],
+      s: [
+        ['ねえ、{昨日|きのう} の ホラー {映画|えいが}、[[ガチで=ガチで]] [[{怖|こわ}かった=こわい]] んだけど。', 'Hey, that horror movie yesterday was seriously scary.'],
+        ['{最初|さいしょ} は [[{余裕|よゆう}=よゆう]] だと [[{思|おも}ってた=おもう]] のに、{途中|とちゅう} から [[めっちゃ]] [[ビビってた=ビビる]]。', 'At first I thought it would be easy, but halfway through I was totally freaking out.'],
+        ['{特|とく}に あの {音|おと}、[[やばくなかった=やばい]]？', 'Especially that sound — wasn\'t it crazy?'],
+        ['マルちゃん は [[ずっと]] {笑|わら}ってた よね。[[マジで=マジで]] {強|つよ}すぎ。', 'You were laughing the whole time. You\'re seriously too tough.'],
+        ['おかげ で {夜|よる}、[[ちょっと]] {眠|ねむ}れなかった。', 'Thanks to that, I couldn\'t sleep much last night.'],
+        ['{今日|きょう} の {仕事|しごと}、[[だるすぎ=だるい]]〜。', 'Work today is such a drag.'],
+        ['でも {来週|らいしゅう} も [[{絶対|ぜったい}=ぜったい]] [[{見|み}よう=みる]] ね。', 'But let\'s definitely watch one again next week.'],
+        ['{次|つぎ} は [[{超|ちょー}=ちょー]] [[エモい=エモい]] {映画|えいが} に しよ〜。', 'Next time, let\'s pick a super moving movie.']
       ] }
   ];
 })();
