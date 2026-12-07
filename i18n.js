@@ -730,3 +730,55 @@ Object.assign(window.CJ_JK, {
 });
 Object.assign(window.CJ_JK, { おわり:'終(お)わり' });
 Object.assign(window.CJ_JK, { はっぱ:'葉(は)っぱ' });
+
+/* 🎧 長文リスニング（listen.html） */
+Object.assign(window.CJ_I18N, {
+  'menu.listen': ['Long listening', 'ながい ぶん を きく'],
+  'll.title': ['🎧 Long listening', '🎧 ながい ぶん を きく'],
+  'll.intro': ['Listen to Yoh-chan talking — without looking at the text. The stories are full of adjectives, adverbs and verbs you use every day.', 'ようちゃん の はなし を、もじ を みないで きく れんしゅう。まいにち つかう けいようし・ふくし・どうし が たくさん でて くるよ。'],
+  'll.steps': ['① Preview words → ② Listen → ③ Tap the words you heard → ④ Fill in the blanks → ⑤ Read along', '① ことば の よしゅう → ② きく → ③ きこえた ことば を タップ → ④ あなうめ → ⑤ ぶん を みる'],
+  'll.made': ['These are made-up conversations (not real messages).', 'つくった かいわ です（ほんとう の メッセージ では ない）。'],
+  'll.adj': ['Adjectives', 'けいようし'], 'll.adv': ['Adverbs', 'ふくし'], 'll.verb': ['Verbs', 'どうし'],
+  'll.k.i': ['i-adjective', 'い けいようし'], 'll.k.na': ['na-adjective', 'な けいようし'], 'll.k.adv': ['adverb', 'ふくし'], 'll.k.verb': ['verb', 'どうし'],
+  'll.b.adj': ['adj.', 'けい'], 'll.b.adv': ['adv.', 'ふく'], 'll.b.verb': ['verb', 'どう'],
+  'll.meta': ['{s} sentences · {w} words', '{s}ぶん・ことば {w}こ'],
+  'll.times': ['{n}×', '{n}かい'],
+  'll.heard': ['heard {h}', 'きこえた {h}'],
+  'll.missTitle': ['🔁 Words you missed', '🔁 ききのがした ことば'],
+  'll.missNone': ['Words you miss in ③ will collect here.', '③ で ききのがした ことば が ここ に たまります。'],
+  'll.missPlay': ['▶ Listen to them with example sentences', '▶ れいぶん と いっしょ に きく'],
+  'll.gotIt': ['I can hear it now', 'きこえる よう に なった'],
+  'll.removed': ['✅ Removed from the list', '✅ リスト から はずしました'],
+  'll.list': ['List', 'いちらん'],
+  'll.sents': ['{n} sentences', '{n}ぶん'],
+  'll.s1': ['① Words', '① よしゅう'], 'll.s2': ['② Listen', '② きく'], 'll.s3': ['③ Heard', '③ ことば'], 'll.s4': ['④ Blanks', '④ あなうめ'], 'll.s5': ['⑤ Text', '⑤ ぶん'],
+  'll.prepTip': ['These words come up in the story. Check the sound and meaning first — it makes listening easier. (You can also skip to ②.)', 'この はなし に でて くる ことば。さき に おと と いみ を みて おく と、ききやすく なるよ（いきなり ② から でも OK）。'],
+  'll.allWords': ['🔊 Hear all', '🔊 ぜんぶ きく'],
+  'll.toListen': ['② Listen →', '② きく →'],
+  'll.listenTip': ['Ears only — no text! First time: just get the story. Second time: listen for the adjectives and adverbs.', 'もじ は みないで、みみ だけ で。1かいめ は だいたい の はなし、2かいめ は けいようし・ふくし に ちゅうい して きこう。'],
+  'll.play': ['Play', 'さいせい'], 'll.stop': ['⏹ Stop', '⏹ とめる'],
+  'll.pos': ['{a} / {b} sentences', '{a} / {b} ぶん'],
+  'll.back1': ['Back 1', '1ぶん もどる'], 'll.loop': ['Repeat', 'くりかえし'],
+  'll.slow': ['Slow', 'ゆっくり'], 'll.normal': ['Normal', 'ふつう'], 'll.fast': ['Fast', 'はやめ'],
+  'll.think': ['Think about this while you listen', 'きき ながら かんがえよう'],
+  'll.ansLater': ['Answers come after ③.', 'こたえ は ③ の あと に でるよ。'],
+  'll.toWords': ['③ Words you heard →', '③ きこえた ことば →'],
+  'll.wordsTip': ['Tap the adjectives and adverbs you heard. Some of them were NOT in the story! Words can change form (さむい → さむかった). You can go back to ② anytime.', 'きこえた けいようし・ふくし を タップ。でて こなかった ことば も まざってるよ。かたち が かわる こと も ある（さむい → さむかった）。② に もどって もう いちど きいて も OK。'],
+  'll.check': ['Check', 'こたえあわせ'],
+  'll.score': ['You heard {a} / {b}', 'きこえた ことば {a} / {b}'],
+  'll.wrong': ['(You picked {n} word(s) that were not in the story)', '（でて こなかった ことば を {n}こ えらんだ）'],
+  'll.cOk': ['green = heard', 'みどり＝きこえた'], 'll.cMiss': ['dotted = missed (saved for review)', 'てんせん＝ききのがした（ふくしゅう へ）'], 'll.cBad': ['red = not in the story', 'あか＝でて こなかった'],
+  'll.missedHere': ['Words you missed', 'ききのがした ことば'],
+  'll.answers': ['Answers', 'こたえ'],
+  'll.again': ['② Listen again', '② もう いちど きく'],
+  'll.toBlank': ['④ Blanks →', '④ あなうめ →'],
+  'll.blankTip': ['Listen to each sentence with 🔊, guess the missing word, then tap the blank to check.', '🔊 で 1ぶん ずつ きいて、くうらん の ことば を かんがえて から、くうらん を タップ して たしかめよう。'],
+  'll.showAll': ['Show all', 'ぜんぶ みる'],
+  'll.toScript': ['⑤ Text →', '⑤ ぶん を みる →'],
+  'll.showEn': ['👀 Show English', '👀 えいご を みる'], 'll.hideEn': ['🙈 Hide English', '🙈 えいご を かくす'],
+  'll.playRead': ['🔊 Listen while reading', '🔊 よみ ながら きく'],
+  'll.scriptTip': ['Tip: after listening once with the text, go back to ② and listen with your ears only. You will catch more!', 'おすすめ：ぶん を みながら 1かい きいたら、② に もどって みみ だけ で きいて みよう。さっき より きこえる はず！'],
+  'll.earsOnly': ['② Ears only', '② みみ だけ で きく']
+});
+Object.assign(window.CJ_JK, { けいようし:'形容詞(けいようし)', ふくし:'副詞(ふくし)', どうし:'動詞(どうし)', よしゅう:'予習(よしゅう)', あなうめ:'穴埋(あなう)め', くうらん:'空欄(くうらん)', てんせん:'点線(てんせん)', みどり:'緑(みどり)', あか:'赤(あか)', ふくしゅう:'復習(ふくしゅう)', ききのがした:'聞(き)き逃(のが)した', いちらん:'一覧(いちらん)', こたえあわせ:'答(こた)え合(あ)わせ', みみ:'耳(みみ)', もじ:'文字(もじ)', かいわ:'会話(かいわ)', かたち:'形(かたち)', ちゅうい:'注意(ちゅうい)', さいせい:'再生(さいせい)', ぶん:'文(ぶん)', はず:'はず' });
+Object.assign(window.CJ_JK, { にちようび:'日曜日(にちようび)', ひがえり:'日帰(ひがえ)り', いそがしかった:'忙(いそが)しかった', かえよう:'変(か)えよう', よてい:'予定(よてい)', よほう:'予報(よほう)', びょうき:'病気(びょうき)', きょねん:'去年(きょねん)', かいもの:'買(か)い物(もの)', かさ:'傘(かさ)', きっぷ:'切符(きっぷ)', ふたり:'二人(ふたり)', かえり:'帰(かえ)り', のみもの:'飲(の)み物(もの)', ひるごはん:'昼(ひる)ご飯(はん)', やっぱり:'やっぱり', いる:'いる' });

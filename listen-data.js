@@ -1,0 +1,123 @@
+/* 🎧 長文リスニング（listen.html）のデータ
+   ようちゃん が マルちゃん に 話す、ふだん の 話し言葉 の 長文（作った文。実際 の 会話 では ない）。
+   s: [日本語, 英語]
+     日本語 は ことば ごと に スペース で 区切る（ひらがな 表示 の とき だけ スペース を 見せる）。漢字 は {漢字|よみ}。
+     [[表示]] が 聞き取り の ターゲット。活用 した 形 は [[表示=辞書の形]]（例：[[{寒|さむ}かった=さむい]]）
+   q: [[質問 英語, 質問 ひらがな], [[選択肢 英語, ひらがな], …], 正解 の 番号]
+   LISTEN_WORDS: { 辞書の形（ひらがな）: [種類 i=い形容詞・na=な形容詞・adv=副詞・verb=動詞, 意味（英語）, ローマ字, 漢字(ふりがな)] } */
+(function () {
+  window.LISTEN_WORDS = {
+    // い形容詞
+    'いそがしい': ['i', 'busy', 'isogashii', '{忙|いそが}しい'], 'おいしい': ['i', 'tasty, delicious', 'oishii', 'おいしい'],
+    'さむい': ['i', 'cold (weather)', 'samui', '{寒|さむ}い'], 'あたたかい': ['i', 'warm', 'atatakai', '{温|あたた}かい'],
+    'こわい': ['i', 'scary', 'kowai', '{怖|こわ}い'], 'たのしい': ['i', 'fun', 'tanoshii', '{楽|たの}しい'],
+    'ひろい': ['i', 'spacious, wide', 'hiroi', '{広|ひろ}い'], 'うれしい': ['i', 'happy, glad', 'ureshii', '{嬉|うれ}しい'],
+    'さびしい': ['i', 'lonely', 'sabishii', '{寂|さび}しい'], 'ねむい': ['i', 'sleepy', 'nemui', '{眠|ねむ}い'],
+    'やさしい': ['i', 'kind, gentle', 'yasashii', '{優|やさ}しい'], 'かわいい': ['i', 'cute', 'kawaii', 'かわいい'],
+    'あつい': ['i', 'hot (weather)', 'atsui', '{暑|あつ}い'], 'たかい': ['i', 'expensive, high', 'takai', '{高|たか}い'],
+    // な形容詞
+    'げんき': ['na', 'energetic, well', 'genki', '{元気|げんき}'], 'すき': ['na', 'liked, favorite', 'suki', '{好|す}き'],
+    'だいじ': ['na', 'important, precious', 'daiji', '{大事|だいじ}'], 'きれい': ['na', 'beautiful, clean', 'kirei', 'きれい'],
+    'ゆうめい': ['na', 'famous', 'yuumei', '{有名|ゆうめい}'], 'ざんねん': ['na', 'too bad, disappointing', 'zannen', '{残念|ざんねん}'],
+    'しずか': ['na', 'quiet', 'shizuka', '{静|しず}か'], 'ひま': ['na', 'free (not busy)', 'hima', '{暇|ひま}'],
+    'たいへん': ['na', 'hard, tough', 'taihen', '{大変|たいへん}'], 'じょうず': ['na', 'good at', 'jouzu', '{上手|じょうず}'],
+    // 副詞
+    'すごく': ['adv', 'really, very', 'sugoku', 'すごく'], 'ずっと': ['adv', 'all the time, the whole time', 'zutto', 'ずっと'],
+    'ちょっと': ['adv', 'a little', 'chotto', 'ちょっと'], 'やっと': ['adv', 'finally', 'yatto', 'やっと'],
+    'ほんとうに': ['adv', 'really, truly', 'hontou ni', '{本当|ほんとう}に'], 'いつも': ['adv', 'always', 'itsumo', 'いつも'],
+    'ゆっくり': ['adv', 'slowly, relaxed', 'yukkuri', 'ゆっくり'], 'たぶん': ['adv', 'probably', 'tabun', 'たぶん'],
+    'たまに': ['adv', 'once in a while', 'tama ni', 'たまに'], 'きっと': ['adv', 'surely', 'kitto', 'きっと'],
+    'ぜったい': ['adv', 'definitely', 'zettai', '{絶対|ぜったい}'], 'いっしょに': ['adv', 'together', 'issho ni', '{一緒|いっしょ}に'],
+    'また': ['adv', 'again', 'mata', 'また'], 'もう': ['adv', 'already', 'mou', 'もう'], 'すぐ': ['adv', 'soon, right away', 'sugu', 'すぐ'],
+    'まだ': ['adv', 'still, not yet', 'mada', 'まだ'], 'けっこう': ['adv', 'quite, pretty', 'kekkou', 'けっこう'],
+    // 動詞
+    'たべる': ['verb', 'to eat', 'taberu', '{食|た}べる'], 'かえる': ['verb', 'to go home', 'kaeru', '{帰|かえ}る'],
+    'みる': ['verb', 'to see, to watch', 'miru', '{見|み}る'], 'がんばる': ['verb', 'to do your best', 'ganbaru', '{頑張|がんば}る'],
+    'ねる': ['verb', 'to sleep', 'neru', '{寝|ね}る'], 'まつ': ['verb', 'to wait', 'matsu', '{待|ま}つ'],
+    'あう': ['verb', 'to meet', 'au', '{会|あ}う'], 'つくる': ['verb', 'to make, to cook', 'tsukuru', '{作|つく}る'],
+    'いく': ['verb', 'to go', 'iku', '{行|い}く'], 'でかける': ['verb', 'to go out', 'dekakeru', '{出|で}かける'],
+    'あるく': ['verb', 'to walk', 'aruku', '{歩|ある}く'], 'わすれる': ['verb', 'to forget', 'wasureru', '{忘|わす}れる'],
+    'よやくする': ['verb', 'to book, to reserve', 'yoyaku suru', '{予約|よやく}する'], 'おもう': ['verb', 'to think', 'omou', '{思|おも}う'],
+    'のむ': ['verb', 'to drink', 'nomu', '{飲|の}む'], 'きにする': ['verb', 'to worry about, to mind', 'ki ni suru', '{気|き}にする'],
+    'つかれる': ['verb', 'to get tired', 'tsukareru', '{疲|つか}れる']
+  };
+
+  window.LISTEN_LONG = [
+    { id: 'J01', lv: 1, title: ['A busy day at work', 'しごと が いそがしかった ひ'],
+      q: [[['How was Yoh-chan\'s day?', 'ようちゃん の いちにち は どうだった？'], [['Very busy', 'すごく いそがしかった'], ['Relaxing', 'ゆっくり できた'], ['He was sick', 'びょうき だった']], 0],
+          [['What will he do tonight?', 'こんや は なに を する？'], [['Go to bed early', 'はやく ねる'], ['Go out to eat', 'ごはん を たべに いく'], ['Study', 'べんきょう する']], 0]],
+      s: [
+        ['{今日|きょう} は {仕事|しごと} が [[すごく]] [[{忙|いそが}しかった=いそがしい]]。', 'Work was really busy today.'],
+        ['{朝|あさ} から [[ずっと]] {会議|かいぎ} だった よ。', 'I had meetings all day, from the morning on.'],
+        ['{昼|ひる}ご{飯|はん} も [[ちょっと]] しか [[{食|た}べられなかった=たべる]]。', 'I could only eat a little lunch.'],
+        ['{今|いま} [[やっと]] {家|いえ} に [[{帰|かえ}った=かえる]]。', 'I finally got home just now.'],
+        ['[[{本当|ほんとう}に=ほんとうに]] [[{疲|つか}れた=つかれる]]〜。', 'I\'m really tired.'],
+        ['でも マルちゃん の メッセージ を [[{見|み}て=みる]] [[{元気|げんき}=げんき]] に なった。', 'But your message cheered me up.'],
+        ['{今日|きょう} は {早|はや}く [[{寝|ね}る=ねる]] ね。', 'I\'ll go to bed early tonight.'],
+        ['マルちゃん も {勉強|べんきょう} [[{頑張|がんば}って=がんばる]] ね！', 'Good luck with your studies too!']
+      ] },
+    { id: 'J02', lv: 1, title: ['What to eat tonight?', 'こんや なに たべる？'],
+      q: [[['What does Yoh-chan want to eat?', 'ようちゃん は なに が たべたい？'], [['Ramen', 'ラーメン'], ['Sushi', 'おすし'], ['Pizza', 'ピザ']], 0],
+          [['Where will they meet?', 'どこ で あう？'], [['At the station', 'えき'], ['At the restaurant', 'おみせ'], ['At home', 'いえ']], 0]],
+      s: [
+        ['ねえ、{今夜|こんや} {何|なに} [[{食|た}べたい=たべる]]？', 'Hey, what do you want to eat tonight?'],
+        ['{僕|ぼく} は ラーメン が いい な。', 'I\'d like ramen.'],
+        ['{駅|えき} の {近|ちか}く に [[すごく]] [[おいしい]] お{店|みせ} が ある んだ。', 'There\'s a really good place near the station.'],
+        ['でも [[いつも]] {混|こ}んでる から、[[ちょっと]] [[{待|ま}つ=まつ]] かも。', 'But it\'s always busy, so we might wait a bit.'],
+        ['[[{寒|さむ}い=さむい]] から、[[{温|あたた}かい=あたたかい]] もの が いい よね。', 'It\'s cold, so something warm sounds good, right?'],
+        ['マルちゃん が いや なら、イタリアン でも いい よ。', 'If you don\'t feel like it, Italian is fine too.'],
+        ['7{時|じ} に {駅|えき} で [[{会|あ}おう=あう]]！', 'Let\'s meet at the station at 7!']
+      ] },
+    { id: 'J03', lv: 1, title: ['A lazy Sunday at home', 'いえ で ゆっくり する にちようび'],
+      q: [[['What will they do?', 'ふたり は なに を する？'], [['Watch a movie at home', 'いえ で えいが を みる'], ['Go hiking', 'ハイキング に いく'], ['Go shopping', 'かいもの に いく']], 0],
+          [['Who will make lunch?', 'ひるごはん は だれ が つくる？'], [['Yoh-chan', 'ようちゃん'], ['Maru-chan', 'マルちゃん'], ['They will eat out', 'そと で たべる']], 0]],
+      s: [
+        ['{今日|きょう} は {一日|いちにち} [[ゆっくり]] したい な。', 'I want to take it easy all day today.'],
+        ['{外|そと} は [[{寒|さむ}い=さむい]] し、{家|いえ} で {映画|えいが} を [[{見|み}よう=みる]] よ。', 'It\'s cold outside, so let\'s watch a movie at home.'],
+        ['マルちゃん は [[{怖|こわ}い=こわい]] {映画|えいが} が [[{好|す}き=すき]] だよね。', 'You like scary movies, right?'],
+        ['{僕|ぼく} は [[ちょっと]] [[{怖|こわ}い=こわい]] けど、[[{一緒|いっしょ}に=いっしょに]] {見|み}れば {大丈夫|だいじょうぶ}。', 'They scare me a little, but if we watch together, I\'ll be okay.'],
+        ['{昼|ひる}ご{飯|はん} は {僕|ぼく} が [[{作|つく}る=つくる]] ね。', 'I\'ll make lunch.'],
+        ['[[たぶん]] カレー に する。', 'Probably curry.'],
+        ['[[たまに]] は こういう {日|ひ} も [[{大事|だいじ}=だいじ]] だよね。', 'Days like this are important once in a while, aren\'t they?']
+      ] },
+    { id: 'J04', lv: 2, title: ['A day trip to Kyoto', 'きょうと に ひがえり りょこう'],
+      q: [[['Why should they leave early?', 'どうして あさ はやく でかける？'], [['There will be many people', 'ひと が おおい から'], ['The train is expensive', 'でんしゃ が たかい から'], ['It will rain', 'あめ が ふる から']], 0],
+          [['What should Maru-chan not forget?', 'マルちゃん は なに を わすれないで？'], [['Warm clothes', 'あたたかい ふく'], ['Her ticket', 'きっぷ'], ['An umbrella', 'かさ']], 0]],
+      s: [
+        ['{今度|こんど} の {土曜日|どようび}、{京都|きょうと} に [[{行|い}かない=いく]]？', 'Do you want to go to Kyoto this Saturday?'],
+        ['{今|いま} {紅葉|こうよう} が [[すごく]] [[きれい]] らしい よ。', 'I heard the autumn leaves are really beautiful right now.'],
+        ['でも {人|ひと} が {多|おお}い から、{朝|あさ} {早|はや}く [[{出|で}かけよう=でかける]]。', 'But there will be lots of people, so let\'s leave early in the morning.'],
+        ['お{寺|てら} を [[{見|み}たら=みる]]、[[ゆっくり]] [[{歩|ある}いて=あるく]] {抹茶|まっちゃ} の お{店|みせ} に [[{行|い}こう=いく]]。', 'After seeing the temples, let\'s take a slow walk to a matcha café.'],
+        ['あそこ の パフェ は [[{本当|ほんとう}に=ほんとうに]] [[{有名|ゆうめい}=ゆうめい]] なんだ。', 'Their parfait is really famous.'],
+        ['{夜|よる} は [[きっと]] [[{寒|さむ}く=さむい]] なる から、[[{暖|あたた}かい=あたたかい]] {服|ふく} を [[{忘|わす}れないで=わすれる]] ね。', 'It will surely get cold at night, so don\'t forget warm clothes.'],
+        ['{新幹線|しんかんせん} の {切符|きっぷ} は {僕|ぼく} が [[{予約|よやく}して=よやくする]] おく ね。', 'I\'ll book the bullet train tickets.'],
+        ['[[{絶対|ぜったい}=ぜったい]] [[{楽|たの}しい=たのしい]] と [[{思|おも}う=おもう]]！', 'I think it will definitely be fun!']
+      ] },
+    { id: 'J05', lv: 2, title: ['Winter lights', 'ふゆ の イルミネーション'],
+      q: [[['When did Yoh-chan see the lights?', 'ようちゃん は いつ イルミネーション を みた？'], [['On the way home from work', 'しごと の かえり'], ['On Sunday', 'にちようび'], ['Last year', 'きょねん']], 0],
+          [['What will they drink after?', 'みた あと に なに を のむ？'], [['Something warm', 'あたたかい のみもの'], ['Beer', 'ビール'], ['Nothing', 'なにも のまない']], 0]],
+      s: [
+        ['{最近|さいきん} {急|きゅう}に [[{寒|さむ}く=さむい]] なった ね。', 'It suddenly got cold recently, didn\'t it?'],
+        ['{駅|えき} の {前|まえ} で イルミネーション が {始|はじ}まった よ。', 'The illuminations started in front of the station.'],
+        ['{昨日|きのう} {仕事|しごと} の {帰|かえ}り に [[ちょっと]] [[{見|み}た=みる]] けど、[[すごく]] [[きれい]] だった。', 'I saw them for a bit on my way home from work yesterday — they were really beautiful.'],
+        ['{今度|こんど} [[{一緒|いっしょ}に=いっしょに]] [[{行|い}こう=いく]] よ。', 'Let\'s go together next time.'],
+        ['{夜|よる} は {人|ひと} が {多|おお}い けど、{平日|へいじつ} なら [[たぶん]] {大丈夫|だいじょうぶ}。', 'It\'s crowded at night, but on a weekday it\'s probably okay.'],
+        ['[[{見|み}た=みる]] あと は [[{温|あたた}かい=あたたかい]] {飲|の}み{物|もの} を [[{飲|の}もう=のむ]]。', 'After we see them, let\'s have a warm drink.'],
+        ['マルちゃん と [[{一緒|いっしょ}=いっしょに]] だと、[[{寒|さむ}くても=さむい]] [[{楽|たの}しい=たのしい]] な。', 'With you, it\'s fun even when it\'s cold.'],
+        ['{写真|しゃしん} も いっぱい {撮|と}ろう ね！', 'Let\'s take lots of photos too!']
+      ] },
+    { id: 'J06', lv: 3, title: ['Change of plans', 'よてい を かえよう'],
+      q: [[['Why are they changing plans?', 'どうして よてい を かえる？'], [['Rain is forecast', 'あめ の よほう だから'], ['Yoh-chan is sick', 'ようちゃん が びょうき だから'], ['The café is closed', 'カフェ が やすみ だから']], 0],
+          [['What is the new plan?', 'あたらしい よてい は？'], [['Sleep in and go to a café', 'ゆっくり ねて カフェ に いく'], ['Go hiking anyway', 'やっぱり ハイキング に いく'], ['Stay home all day', 'いちにち いえ に いる']], 0]],
+      s: [
+        ['{明日|あした} の ハイキング なんだ けど、{天気予報|てんきよほう} を [[{見|み}たら=みる]] {雨|あめ} だって。', 'About tomorrow\'s hike — I checked the forecast, and it says rain.'],
+        ['[[すごく]] {楽|たの}しみ に して た から、[[{本当|ほんとう}に=ほんとうに]] [[{残念|ざんねん}=ざんねん]]。', 'I was really looking forward to it, so it\'s a real shame.'],
+        ['{山|やま} は {滑|すべ}りやすい し、{無理|むり} しない ほう が いい と [[{思|おも}う=おもう]]。', 'The mountain gets slippery, so I think we shouldn\'t push it.'],
+        ['{代|か}わり に、{昼|ひる} まで [[ゆっくり]] [[{寝|ね}て=ねる]]、カフェ で まったり しない？', 'Instead, why don\'t we sleep in until noon and relax at a café?'],
+        ['[[{静|しず}か=しずか]] で [[{広|ひろ}い=ひろい]] カフェ を {見|み}つけた んだ。', 'I found a quiet, spacious café.'],
+        ['ハイキング は {来週|らいしゅう}、{晴|は}れたら [[また]] [[{行|い}こう=いく]]。', 'Let\'s try the hike again next week if it\'s sunny.'],
+        ['あ、でも マルちゃん が どうしても [[{行|い}きたい=いく]] なら、[[{気|き}にしないで=きにする]] {言|い}って ね。', 'Oh, but if you really want to go, just tell me — don\'t worry about it.'],
+        ['{僕|ぼく} は どっち でも [[{嬉|うれ}しい=うれしい]] から。', 'Either way makes me happy.']
+      ] }
+  ];
+})();
