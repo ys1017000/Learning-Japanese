@@ -581,3 +581,18 @@ mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-v
 .flip.is-s { border-left: 4px solid #8b5cf6 !important; background: #faf5ff; }
 .side .reg.slang { background: #ede9fe; color: #6d28d9; }
 .slang-note { font-size: 0.78rem; color: #6d28d9; background: #f5f3ff; border-radius: 8px; padding: 0.2rem 0.45rem; margin: 0.25rem 0; display: inline-block; }
+
+/* 👆 ことば を タップ → 意味 の 吹き出し */
+.wt { cursor: pointer; border-radius: 3px; -webkit-tap-highlight-color: transparent; }
+.wt:hover { background: rgba(250, 204, 21, 0.18); }
+.wt.wt-on { background: #fde047; color: #1e293b; }
+.wt-pop { position: absolute; z-index: 400; max-width: min(320px, 92vw); background: #1e293b; color: #f8fafc; border-radius: 12px; padding: 0.6rem 0.75rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 0.9rem; line-height: 1.5; text-align: left; }
+.wt-pop .wt-h b { font-size: 1.15rem; }
+.wt-pop .wt-h span { color: #cbd5e1; }
+.wt-pop .wt-h i { color: #94a3b8; font-size: 0.85rem; }
+.wt-pop .wt-m { margin-top: 0.2rem; }
+.wt-pop small { color: #94a3b8; }
+.wt-pop .wt-p { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px solid #334155; font-size: 0.85rem; }
+.wt-pop .wt-b { display: flex; gap: 6px; margin-top: 0.5rem; flex-wrap: wrap; }
+.wt-pop .wt-b button { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+.wt-pop .wt-b button[data-wtx] { margin-left: auto; }

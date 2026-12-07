@@ -20,6 +20,7 @@
 <script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="listen-data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script>
 /* 🎧 長文リスニング（英語アプリ の longlisten.html と 同じ 5ステップ）
@@ -45,12 +46,8 @@
   // 読み上げ用：漢字 の 文、スペース なし
   const speechOf = s => CJ.plain(unmark(s)).replace(/[\s〜~]/g, '');
   // 表示：ひらがな の とき だけ スペース を 見せる。fn = ターゲット の 部分 を どう 出すか
-  function jaOf(part) {
-    const l = CJ.jaLevel();
-    if (l === 'kana') return esc(CJ.reading(part));
-    const p = part.replace(/\s+/g, '');
-    return l === 'kanji' ? esc(CJ.plain(p)) : CJ.ruby(p);
-  }
+  // 👆 ことば ごと に タップ できる 形 で（スペース は ひらがな の とき だけ 見せる）
+  function jaOf(part) { return CJ.jaTapMarkup(part); }
   function sentHtml(s, fn) {
     return String(s).split(/(\[\[.+?\]\])/).map(part => {
       const m = /^\[\[(.+)\]\]$/.exec(part);

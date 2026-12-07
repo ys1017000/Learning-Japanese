@@ -42,6 +42,7 @@
 <script src="examples-data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script src="slang-data.js"></script>
 <script src="bank.js"></script>
@@ -75,7 +76,7 @@
     const sl = k === 's' ? slangOf(c) : null;
     const s = SIDE[k], v = sl ? sl.f : c[k], who = k === 's' ? t(s.who) : c.only ? t(c.only === 'p' ? 'tap.onlyP' : 'tap.onlyC') : t(s.who);   // only = 片方だけ の言い方
     return '<div class="side"><span class="reg ' + s.cls + '">' + t(s.reg) + '</span><span class="reg-who">' + esc(who) + '</span>' +
-      '<div class="big-ja ja">' + CJ.jaHtml(v) + '</div><div class="romaji">' + esc(v[1]) + '</div>' +
+      '<div class="big-ja ja">' + CJ.jaTapHtml(v) + '</div><div class="romaji">' + esc(v[1]) + '</div>' +
       (sl && sl.note ? '<div class="slang-note">🔥 ' + esc(sl.note) + '</div>' : '') +
       '<div>' + CJ.sayBtns(v[0]) + '</div></div>';
   }

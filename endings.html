@@ -34,6 +34,7 @@
 
 <script src="i18n.js"></script>
 <script src="data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -47,7 +48,7 @@
       '<div class="card" id="end-' + e.id + '">' +
         '<div class="end-head"><span class="end-mark ja">' + esc(e.mark) + '</span><span class="romaji">' + esc(e.romaji) + '</span><span class="end-title">' + esc(CJ.tx(e, 'title')) + '</span></div>' +
         '<p class="end-meaning">' + esc(CJ.tx(e, 'meaning')) + '</p>' +
-        e.ex.map(x => '<div class="ex-row"><div><div class="k ja">' + CJ.jaHtml([x[0], x[1], x[5]]) + '</div><div class="romaji">' + esc(x[1]) + '</div>' +
+        e.ex.map(x => '<div class="ex-row"><div><div class="k ja">' + CJ.jaTapHtml([x[0], x[1], x[5]]) + '</div><div class="romaji">' + esc(x[1]) + '</div>' +
           '<div class="e">' + esc(x[2]) + '</div><div class="n">' + esc(ja() && x[4] ? CJ.jaText(x[4]) : x[3]) + '</div></div>' + CJ.sayBtns(x[0]) + '</div>').join('') +
         (e.tip ? '<div class="tip">💡 ' + esc(CJ.tx(e, 'tip')) + '</div>' : '') +
       '</div>').join('');

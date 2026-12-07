@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v62';
+  const APP_VERSION = 'v63';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: ようちゃんへの質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -139,6 +139,266 @@
     // ふるい ページ に のこって いる 画面下 の バー は けす
     document.querySelectorAll('body > nav').forEach(n => n.remove());
   }
+
+  /* ---------- 👆 ことば を タップ → 意味 の 吹き出し（wt-dict.js の 辞書 を 使う） ----------
+     日本語 の 文 は、データ の ひらがな が もともと ことば ごと に スペース で 区切って ある。
+     それ を 漢字 の 書き方（{漢字|よみ}）と よみ の 長さ で 合わせて、ことば ごと に <span class="wt"> で 包む（jaTapHtml）。
+     合わない 文 や データ に ない 文 は Intl.Segmenter（無い 端末 は 文字 の 種類 の 切れ目）で 区切る（wordTap）。
+     さがす 順：① 文型・慣用表現（WT_PATTERNS）② アプリ の 単語 データ ③ WT_DICT（活用 は 辞書 の 形 に もどす）④ 自動翻訳（MyMemory）
+     ④ の 結果 は localStorage 'cj_wt_cache' に 保存（新しい キー。バックアップ には 入れない） */
+  const WT_PUNCT = /([、。！？!?〜~「」『』（）()…・,.\s]+)/;
+  function wtUnits(markup) {
+    const out = [];
+    String(markup || '').split(/(\{[^|}]+\|[^}]+\})/).forEach(part => {
+      const m = /^\{([^|}]+)\|([^}]+)\}$/.exec(part);
+      if (m) out.push({ b: m[1], r: m[2], rb: true });
+      else Array.from(part).forEach(ch => out.push({ b: ch, r: ch }));
+    });
+    return out;
+  }
+  const wtStrip = s => String(s || '').replace(/[\s、。！？!?〜~「」『』（）()…・,.]+$/g, '').replace(/^[\s、。！？!?〜~「」『』（）()…・,.]+/g, '');
+  function wtSpan(kana, base, inner) { return '<span class="wt" data-k="' + esc(kana) + '" data-b="' + esc(base) + '">' + inner + '</span>'; }
+  // f = [ひらがな（スペース 区切り）, ローマ字, 漢字(ふりがな)]
+  function jaTapHtml(f) {
+    if (!f) return '';
+    const l = jaLevel(), kana = String(f[0] || ''), markup = f[2] || kana;
+    const toks = [];
+    kana.split(/(\s+)/).forEach(sp => { if (!sp) return; if (/^\s+$/.test(sp)) toks.push({ k: sp, sp: true }); else sp.split(WT_PUNCT).forEach(p => { if (p) toks.push({ k: p, pu: WT_PUNCT.test(p) && !/[^、。！？!?〜~「」『』（）()…・,.\s]/.test(p) }); }); });
+    const units = wtUnits(markup), want = toks.filter(x => !x.sp).map(x => x.k).join('');
+    const sent = '<span class="wt-s" data-s="' + esc(want.replace(/[、。！？!?〜~「」『』（）()…・,.]/g, '')) + '">';
+    if (units.map(u => u.r).join('') !== want) {   // 書き方 と よみ が 合わない → 画面 の 文字 を そのまま 区切る
+      return sent + segHtml(l === 'kana' ? kana : plain(markup), l === 'ruby' && f[2] ? markup : null) + '</span>';
+    }
+    let ui = 0, carry = 0, h = '';
+    toks.forEach(tk => {
+      if (tk.sp) { if (l === 'kana') h += tk.k; return; }
+      let need = tk.k.length - carry; const us = [];
+      carry = 0;
+      while (need > 0 && ui < units.length) { const u = units[ui++]; us.push(u); need -= u.r.length; }
+      if (need < 0) carry = -need;   // ふりがな の かたまり が 次 の ことば に はみ出した
+      const base = us.map(u => u.b).join('');
+      const inner = l === 'kana' ? esc(tk.k) : l === 'kanji' ? esc(base) : us.map(u => u.rb ? '<ruby>' + esc(u.b) + '<rt>' + esc(u.r) + '</rt></ruby>' : esc(u.b)).join('');
+      h += tk.pu ? inner : wtSpan(wtStrip(tk.k), base, inner);
+    });
+    return sent + h + '</span>';
+  }
+  // スペース 区切り の 書き方（長文 の データ：'{今日|きょう} は {仕事|しごと} が'）を ことば ごと に
+  function jaTapMarkup(markup, level) {
+    const l = level || jaLevel();
+    return String(markup || '').split(/(\s+)/).map(tk => {
+      if (!tk) return '';
+      if (/^\s+$/.test(tk)) return l === 'kana' ? tk : '';
+      return tk.split(WT_PUNCT).map(p => {
+        if (!p) return '';
+        const k = reading(p), inner = l === 'kana' ? esc(k) : l === 'kanji' ? esc(plain(p)) : ruby(p);
+        return /[^、。！？!?〜~「」『』（）()…・,.\s]/.test(p) ? wtSpan(wtStrip(k), plain(p), inner) : inner;
+      }).join('');
+    }).join('');
+  }
+  // データ に ない 文：Intl.Segmenter（ja）で 区切る。無い 端末 は 文字 の 種類 の 切れ目 で
+  const wtKind = ch => /[一-鿿々]/.test(ch) ? 'k' : /[぀-ゟ]/.test(ch) ? 'h' : /[゠-ヿー]/.test(ch) ? 'K' : /[A-Za-z0-9]/.test(ch) ? 'a' : 'p';
+  function segWords(text) {
+    try {
+      if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)).map(s => ({ t: s.segment, w: !!s.isWordLike }));
+    } catch (e) {}
+    const out = []; let cur = '', kind = '';
+    Array.from(text).forEach(ch => { const k = wtKind(ch); if (cur && (k !== kind || k === 'p')) { out.push({ t: cur, w: kind !== 'p' }); cur = ''; } cur += ch; kind = k; });
+    if (cur) out.push({ t: cur, w: kind !== 'p' });
+    return out;
+  }
+  function segHtml(text, rubyMarkup) {
+    // ふりがな つき の とき は、漢字 の かたまり を そのまま 出す（区切り は 漢字 の 文字 で）
+    if (rubyMarkup) return wtUnits(rubyMarkup).map(u => u.rb ? wtSpan(u.r, u.b, '<ruby>' + esc(u.b) + '<rt>' + esc(u.r) + '</rt></ruby>') : esc(u.b)).join('');
+    return segWords(String(text || '').replace(/\s+/g, '')).map(s => s.w ? wtSpan(s.t, s.t, esc(s.t)) : esc(s.t)).join('');
+  }
+  // 画面 に ある 要素（class="wt-ja"）の 文字 を あと から 包む（button・.wt・.no-wt の 中 は 包まない）
+  function wordTap(root) {
+    (root || document).querySelectorAll('.wt-ja:not([data-wt])').forEach(el => {
+      el.dataset.wt = '1';
+      const walk = node => {
+        Array.from(node.childNodes).forEach(n => {
+          if (n.nodeType === 1) { if (!n.matches('button, .wt, .no-wt, ruby, rt, a, input, textarea, select')) walk(n); return; }
+          if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+          const span = document.createElement('span'); span.innerHTML = segHtml(n.nodeValue, null);
+          n.replaceWith(...span.childNodes);
+        });
+      };
+      walk(el);
+    });
+  }
+
+  /* ---- 活用 した 形 → 辞書 の 形 の 候補 ---- */
+  const I2U = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', に: 'ぬ', び: 'ぶ', み: 'む', り: 'る' };
+  const A2U = { わ: 'う', か: 'く', が: 'ぐ', さ: 'す', た: 'つ', な: 'ぬ', ば: 'ぶ', ま: 'む', ら: 'る' };
+  const O2U = { お: 'う', こ: 'く', ご: 'ぐ', そ: 'す', と: 'つ', の: 'ぬ', ぼ: 'ぶ', も: 'む', ろ: 'る' };
+  const E2U = { え: 'う', け: 'く', げ: 'ぐ', せ: 'す', て: 'つ', ね: 'ぬ', べ: 'ぶ', め: 'む', れ: 'る' };
+  function fromMasuStem(s, add) {
+    if (!s) return;
+    add(s + 'る');                                   // たべ → たべる
+    const last = s.slice(-1), pre = s.slice(0, -1);
+    if (I2U[last]) add(pre + I2U[last]);             // のみ → のむ
+    if (s === 'し' || s.endsWith('し')) add(s.slice(0, -1) + 'する');   // べんきょうし → べんきょうする
+    if (s === 'き') add('くる');
+  }
+  function fromTe(s, te, add) {                     // s = て／で の 前
+    if (!s) return;
+    const last = s.slice(-1), pre = s.slice(0, -1);
+    if (te === 'て') {
+      if (last === 'し') add(pre + 'する');          // して／してる → する（しる より 先 に）
+      add(s + 'る');                                 // たべ(て) → たべる
+      if (last === 'っ') { ['う', 'つ', 'る'].forEach(e => add(pre + e)); if (pre.endsWith('い')) add(pre + 'く'); }
+      if (last === 'い') add(pre + 'く');            // かいて → かく
+      if (last === 'し') { add(pre + 'す'); add(pre + 'する'); }
+      if (last === 'き') add(pre + 'くる');
+    } else {
+      if (last === 'ん') ['む', 'ぶ', 'ぬ'].forEach(e => add(pre + e));   // のんで → のむ
+      if (last === 'い') add(pre + 'ぐ');            // およいで → およぐ
+    }
+  }
+  function deinflect(word) {
+    const out = [], seen = new Set();
+    const add = w => { if (w && !seen.has(w)) { seen.add(w); out.push(w); } };
+    const step = w => {
+      add(w);
+      let m;
+      if ((m = /^(.*)(ませんでした|ませんか|ません|ました|ましょうか|ましょう|ます)$/.exec(w))) fromMasuStem(m[1], add);
+      if ((m = /^(.*)(たかった|たくない|たくて|たすぎる|たすぎ|たい)$/.exec(w))) fromMasuStem(m[1], add);
+      if ((m = /^(.*)(すぎる|すぎて|すぎ)$/.exec(w))) { fromMasuStem(m[1], add); add(m[1] + 'い'); add(m[1]); }
+      if ((m = /^(.*)(なかった|なくて|ないで|ない|なきゃ|なくちゃ)$/.exec(w))) {
+        const s = m[1]; add(s + 'る'); const l = s.slice(-1), p = s.slice(0, -1);
+        if (A2U[l]) add(p + A2U[l]); if (s.endsWith('し')) add(p + 'する'); if (s === 'こ') add('くる');
+      }
+      if ((m = /^(.*)([てで])(る|た|ん|いる|いた|います|いました|ない|も|ください|みる|みたい|おく|しまう)?$/.exec(w))) fromTe(m[1], m[2], add);
+      if ((m = /^(.*)([ただ])(ら|り)?$/.exec(w))) fromTe(m[1], m[2] === 'た' ? 'て' : 'で', add);
+      if ((m = /^(.*)(ちゃう|ちゃった|ちゃって|とく|とこう|といて)$/.exec(w))) fromTe(m[1], 'て', add);
+      if ((m = /^(.*)(よう|よ)$/.exec(w))) { add(m[1] + 'る'); if (m[1].endsWith('し')) add(m[1].slice(0, -1) + 'する'); if (m[1] === 'こ') add('くる'); }
+      if ((m = /^(.*)([おこごそとのぼもろ])(う|っか)?$/.exec(w)) && w.length >= 2) add(m[1] + O2U[m[2]]);   // いこう／いこ → いく
+      if ((m = /^(.*)([えけげせてねべめれ])ば$/.exec(w))) { add(m[1] + E2U[m[2]]); if (m[2] === 'れ') add(m[1] + 'る'); }
+      if ((m = /^(.*)(かった|くない|くなかった|くても|くて|ければ|く|そう|っ)$/.exec(w))) add(m[1] + 'い');   // さむかった → さむい
+      if ((m = /^(.*)そう$/.exec(w))) fromMasuStem(m[1], add);                 // ちこく しそう → する
+      if ((m = /^(.*)られる$/.exec(w))) add(m[1] + 'る');                       // たべられる → たべる
+      if ((m = /^[0-9０-９]+(.+)$/.exec(w))) add(m[1]);                          // 12じ → じ
+      if ((m = /^(.*?)(だった|でした|じゃない|だよね|だよ|だね|だな|です|だ)$/.exec(w))) add(m[1]);
+      if ((m = /^(.*)(ちゅう)$/.exec(w))) add(m[1]);
+    };
+    step(word);
+    out.slice().forEach(w => step(w));   // 2回 まで（たべたかった → たべた… → たべる）
+    return out;
+  }
+  function wtWordData(k) {
+    const W = window.CJ_WORDS && window.CJ_WORDS.WORDS;
+    if (W) { const w = W.find(x => x.kana === k); if (w) return w.en; }
+    const L = window.LISTEN_WORDS; if (L && L[k]) return L[k][1];
+    return null;
+  }
+  function wtLookup(k) {
+    const D = window.WT_DICT || {};
+    const cands = deinflect(k);
+    for (const c of cands) { const en = wtWordData(c); if (en) return { head: c, en }; }
+    for (const c of cands) if (D[c]) return { head: c, en: D[c] };
+    return null;
+  }
+  function wtPatterns(sentence, k) {
+    const s = String(sentence || ''), out = [];
+    (window.WT_PATTERNS || []).slice().sort((a, b) => b[0].length - a[0].length).forEach(p => {
+      if (out.length >= 3 || !s.includes(p[0])) return;
+      if (!(p[0].includes(k) || (k.length >= 2 && k.includes(p[0])))) return;
+      if (out.some(o => o[0].includes(p[0]))) return;   // 長い 方 を 先 に
+      out.push(p);
+    });
+    return out;
+  }
+  // ひらがな・カタカナ → ローマ字（ヘボン式 の かんたん 版）
+  const RM = { あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o',ゔ:'vu' };
+  const RM2 = { きゃ:'kya',きゅ:'kyu',きょ:'kyo',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',にゃ:'nya',にゅ:'nyu',にょ:'nyo',ひゃ:'hya',ひゅ:'hyu',ひょ:'hyo',みゃ:'mya',みゅ:'myu',みょ:'myo',りゃ:'rya',りゅ:'ryu',りょ:'ryo',ぎゃ:'gya',ぎゅ:'gyu',ぎょ:'gyo',じゃ:'ja',じゅ:'ju',じょ:'jo',びゃ:'bya',びゅ:'byu',びょ:'byo',ぴゃ:'pya',ぴゅ:'pyu',ぴょ:'pyo',ふぁ:'fa',ふぃ:'fi',ふぇ:'fe',ふぉ:'fo',てぃ:'ti',でぃ:'di',うぃ:'wi',うぇ:'we',しぇ:'she',じぇ:'je',ちぇ:'che' };
+  function toRomaji(s) {
+    const h = String(s || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    let out = '';
+    for (let i = 0; i < h.length; i++) {
+      const two = h.slice(i, i + 2), c = h[i];
+      if (RM2[two]) { out += RM2[two]; i++; continue; }
+      if (c === 'っ') { const nx = RM2[h.slice(i + 1, i + 3)] || RM[h[i + 1]] || ''; out += nx ? (nx.startsWith('ch') ? 't' : nx[0]) : ''; continue; }
+      if (c === 'ー') { out += out.slice(-1) || ''; continue; }
+      out += RM[c] != null ? RM[c] : c;
+    }
+    return out;
+  }
+
+  /* ---- 吹き出し ---- */
+  let wtBox = null, wtAnchor = null;
+  const WT_CACHE = 'cj_wt_cache';
+  function wtClose() { if (wtBox) wtBox.remove(); wtBox = null; if (wtAnchor) wtAnchor.classList.remove('wt-on'); wtAnchor = null; }
+  function wtPlace() {
+    if (!wtBox || !wtAnchor) return;
+    const r = wtAnchor.getBoundingClientRect(), bw = wtBox.offsetWidth, bh = wtBox.offsetHeight;
+    let left = r.left + window.scrollX + r.width / 2 - bw / 2;
+    left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + document.documentElement.clientWidth - bw - 8));
+    let top = r.bottom + window.scrollY + 8;
+    if (r.bottom + bh + 16 > window.innerHeight && r.top - bh - 8 > 0) top = r.top + window.scrollY - bh - 8;   // 下 に はみ出す なら 上 に
+    wtBox.style.left = left + 'px'; wtBox.style.top = top + 'px';
+  }
+  function wtShow(span) {
+    wtClose();
+    wtAnchor = span; span.classList.add('wt-on');
+    // となり の ことば と つなげて、長い 見出し語 を 先 に さがす（き に する → きにする）
+    const sent = span.closest('.wt-s, .wt-ja, .ll-sent'), list = sent ? Array.from(sent.querySelectorAll('.wt')) : [span], i = list.indexOf(span);
+    const k0 = span.dataset.k || span.textContent;
+    let hit = null, k = k0, joinedBase = '';
+    for (let n = Math.min(2, list.length - 1 - i); n >= 1 && !hit; n--) {
+      const kk = list.slice(i, i + n + 1).map(x => x.dataset.k).join('');
+      const r = wtLookup(kk); if (r && r.head.length > k0.length && r.head.startsWith(k0)) { hit = r; k = kk; joinedBase = list.slice(i, i + n + 1).map(x => x.dataset.b || x.dataset.k).join(''); }
+    }
+    if (!hit) hit = wtLookup(k0);
+    const sentence = (sent && (sent.dataset.s || sent.getAttribute('data-s'))) || (sent ? Array.from(sent.querySelectorAll('.wt')).map(x => x.dataset.k).join('') : k0);
+    const pats = wtPatterns(sentence, k0);
+    const base = joinedBase || span.dataset.b || k0;
+    wtBox = document.createElement('div');
+    wtBox.className = 'wt-pop'; wtBox.setAttribute('role', 'dialog');
+    const head = '<div class="wt-h"><b>' + esc(base) + '</b>' + (base !== k ? '　<span>' + esc(k) + '</span>' : '') + '　<i>' + esc(toRomaji(k)) + '</i></div>';
+    const body = hit ? '<div class="wt-m">' + esc(hit.en) + (hit.head !== k && hit.head !== k0 ? ' <small>（← ' + esc(hit.head) + '）</small>' : '') + '</div>'
+      : '<div class="wt-m" id="wtAuto">' + esc(t('wt.looking')) + '</div>';
+    const pat = pats.map(p => '<div class="wt-p">💡 <b>〜' + esc(p[0]) + '</b>　' + esc(p[1]) + (p[2] ? ' <small>(' + esc(p[2]) + ')</small>' : '') + '</div>').join('');
+    wtBox.innerHTML = head + body + pat +
+      '<div class="wt-b"><button type="button" data-wts="' + esc(k) + '">🔊 ' + esc(base.length > 8 ? base.slice(0, 8) + '…' : base) + '</button>' +
+      (pats[0] ? '<button type="button" data-wts="' + esc(pats[0][0]) + '">🔊 〜' + esc(pats[0][0]) + '</button>' : '') +
+      '<button type="button" data-wtx="1" aria-label="Close">✕</button></div>';
+    document.body.appendChild(wtBox);
+    wtPlace();
+    if (!hit) wtAuto(base, k);
+  }
+  async function wtAuto(q, k) {
+    const el = () => wtBox && wtBox.querySelector('#wtAuto');
+    let cache = {}; try { cache = JSON.parse(localStorage.getItem(WT_CACHE) || '{}') || {}; } catch (e) {}
+    if (cache[q]) { if (el()) el().textContent = cache[q] + ' ' + t('wt.auto'); wtPlace(); return; }
+    try {
+      const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=ja|en');
+      const j = await r.json(), en = j && j.responseData && j.responseData.translatedText;
+      if (!en || /MYMEMORY|INVALID/i.test(en)) throw new Error('no');
+      cache[q] = en; const keys = Object.keys(cache); if (keys.length > 300) delete cache[keys[0]];
+      try { localStorage.setItem(WT_CACHE, JSON.stringify(cache)); } catch (e) {}
+      if (el()) el().textContent = en + ' ' + t('wt.auto');
+    } catch (e) { if (el()) el().textContent = t('wt.none'); }
+    wtPlace();
+  }
+  document.addEventListener('click', e => {
+    const tgt = e.target;
+    if (wtBox && wtBox.contains(tgt)) {
+      const b = tgt.closest('button'); if (!b) return;
+      e.stopPropagation();
+      if (b.dataset.wtx) wtClose(); else if (b.dataset.wts) speak(b.dataset.wts);
+      return;
+    }
+    const w = tgt.closest && tgt.closest('.wt');
+    if (w && !tgt.closest('button, .no-wt, a, input, textarea, select, [data-say]') && !w.closest('button, .no-wt')) {
+      e.stopPropagation(); e.preventDefault();
+      if (wtAnchor === w) wtClose(); else wtShow(w);
+      return;
+    }
+    if (wtBox) wtClose();
+  }, true);
+  // 画面 を 描き直して、タップ した ことば が 消えたら 吹き出し も 消す
+  new MutationObserver(() => { if (wtAnchor && !wtAnchor.isConnected) wtClose(); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('resize', wtPlace);
 
   /* ---------- 学習データ ----------
      { v: 2, learned: [カードID], kanji: [おぼえた漢字], wrong: { 問題ID: 回数 }, history: { 'YYYY-MM-DD': true },
@@ -654,7 +914,7 @@
     const st = regState(it, isP), f = regForm(it, st), same = it.c[0] === it.p[0];
     return '<div class="ex-row flip ' + regCls(st) + '" data-flip="' + esc(id) + '"' + (it.s ? ' data-hs="1"' : '') + (it.only ? ' data-only="' + it.only + '"' : '') + '><div style="flex:1; min-width:0;">' +
       '<div class="flip-top">' + regTop(it.only, st, same, !!it.s) + '</div>' +
-      '<div class="k ja">' + jaHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div>' +
+      '<div class="k ja">' + jaTapHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div>' +
       (st === 's' && it.sNote ? '<div class="slang-note">🔥 ' + esc(it.sNote) + '</div>' : '') +
       '<div class="e">' + esc(it.en) + '</div>' + (extra || '') + '</div>' + sayBtns(f[0]) + '</div>';
   }
@@ -824,6 +1084,7 @@
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };

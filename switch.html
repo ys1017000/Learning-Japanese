@@ -25,6 +25,7 @@
 <script src="examples-data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script src="slang-data.js"></script>
 <script src="bank.js"></script>
@@ -165,7 +166,7 @@
       '<div class="progress"><div class="progress-fill" style="width:' + (st.i / st.q.length * 100) + '%"></div></div>' +
       '<div class="sw-who">' + esc(t('sw.to')) + ' <b>' + P.icon + ' ' + esc(CJ.tx(P, 'label')) + '</b></div>' +
       '<div class="sw-src"><div><span class="reg ' + fr + '">' + esc(t('reg.' + fr)) + '</span></div>' +
-        '<div class="k ja">' + CJ.jaHtml(from) + '</div><div class="romaji">' + esc(from[1]) + '</div><div class="e">' + esc(it.en) + '</div>' + CJ.sayBtns(from[0]) + '</div>' +
+        '<div class="k ja">' + CJ.jaTapHtml(from) + '</div><div class="romaji">' + esc(from[1]) + '</div><div class="e">' + esc(it.en) + '</div>' + CJ.sayBtns(from[0]) + '</div>' +
       '<p class="sw-ask">' + esc(t(dir === 'cp' ? 'sw.askP' : 'sw.askC')) + '</p>';
 
     if (mode === 'pick') {
@@ -185,7 +186,7 @@
         '<button class="btn btn-secondary" data-a="show" style="margin-top:0.5rem;">' + esc(t('sw.show')) + '</button>' +
         '<div id="vRes">' + voiceResHtml(st.vres) + '</div>';
     } else {
-      h += '<div class="sw-ans"><div class="k ja">' + CJ.jaHtml(to) + '</div><div class="romaji">' + esc(to[1]) + '</div>' + CJ.sayBtns(to[0]) + '</div>' +
+      h += '<div class="sw-ans"><div class="k ja">' + CJ.jaTapHtml(to) + '</div><div class="romaji">' + esc(to[1]) + '</div>' + CJ.sayBtns(to[0]) + '</div>' +
         diffHtml(it) + voiceResHtml(st.vres) +
         (CJ.recognitionSupported ? '<div class="vc-tools"><button class="tiny-btn" data-a="voice" id="vBtn">🎙️ ' + esc(t('vc.again')) + '</button></div>' : '') +
         '<p class="muted" style="text-align:center; margin:0.7rem 0 0.4rem;">' + esc(t('sw.selfQ')) + '</p>' +

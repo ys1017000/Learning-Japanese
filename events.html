@@ -21,6 +21,7 @@
 <script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="events-data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script>
 /* 🎉 日本 の 行事・イベント。日付 は ことし で 計算（第◯日曜日 など）。期間 の もの は「いま」 を 表示 */
@@ -92,7 +93,7 @@
         '<span class="hol-date">' + esc(when(o, r.x)) + (isNow ? ' · ' + esc(t('ev.nowTag')) : '') + '</span></span></summary>' +
         '<div class="hol-body"><div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) +
         '<p>' + esc(CJ.tx(o, 'what')) + '</p><p>💡 ' + esc(CJ.tx(o, 'how')) + '</p>' +
-        (o.say ? '<div class="ev-say"><div class="omi-sub">' + esc(t('ev.say')) + '</div><div class="k ja">' + CJ.jaHtml(o.say) + '</div><div class="romaji">' + esc(o.say[1]) + '</div><div class="e">' + esc(o.say[3]) + '</div>' + CJ.sayBtns(o.say[0]) + '</div>' : '') +
+        (o.say ? '<div class="ev-say"><div class="omi-sub">' + esc(t('ev.say')) + '</div><div class="k ja">' + CJ.jaTapHtml(o.say) + '</div><div class="romaji">' + esc(o.say[1]) + '</div><div class="e">' + esc(o.say[3]) + '</div>' + CJ.sayBtns(o.say[0]) + '</div>' : '') +
         links(o) + '</div></details>';
     });
     $('list').innerHTML = h + (curM ? '</div>' : '');

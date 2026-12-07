@@ -791,3 +791,11 @@ Object.assign(window.CJ_I18N, {
   'pr.tapSlang': ['Tap the answer: casual → 🔥 slang → polite', 'こたえ を タップ：ふつう → 🔥 スラング → ていねい']
 });
 Object.assign(window.CJ_JK, { スラング:'スラング', なかよし:'仲良(なかよ)し' });
+
+/* 👆 ことば を タップ → 意味 */
+Object.assign(window.CJ_I18N, {
+  'wt.looking': ['Looking it up…', 'しらべて います…'],
+  'wt.auto': ['(auto-translated)', '（じどう ほんやく）'],
+  'wt.none': ['This word is not in the dictionary.', 'じしょ に ない ことば です。'],
+  'wt.hint': ['👆 Tap a word to see what it means', '👆 ことば を タップ すると いみ が でるよ']
+});

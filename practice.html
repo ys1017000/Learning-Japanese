@@ -41,6 +41,7 @@
 <script src="examples-data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
 <script src="common.js"></script>
 <script src="pattern-data.js"></script>
 <script src="slang-data.js"></script>
@@ -203,7 +204,7 @@
       (st.shown
         ? '<div class="dr-ans"><div class="flip ' + CJ.regCls(st.pol) + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
             '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
-            '<div class="k ja">' + CJ.jaHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
+            '<div class="k ja">' + CJ.jaTapHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
           (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
           (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
           hintHtml(x) +
