@@ -52,6 +52,7 @@
   // 🔥 スラング（slang-data.js）。ていねい だけ の カード には ない
   const slangOf = c => { const s = c.only !== 'p' && window.CJ_SLANG && window.CJ_SLANG[c.c[0]]; return s ? { f: [s[0], s[1], s[2]], note: s[3] || '' } : null; };
   let filter = 'all', dir = 'pc', deck = [], i = 0, shown = false;
+  const rflip = {};   // こたえかた の 表示（false ふつう ／ true ていねい ／ 's' スラング）
 
   function buildDeck(keepId) {
     const learned = new Set(CJ.getData().learned);
@@ -108,10 +109,10 @@
       const note = CJ.tx(c, 'note');
       if (note) html += '<div class="note">💡 ' + esc(note) + '</div>';
       if (c.r && c.r.length) {
-        html += '<div class="replies"><div class="t">' + esc(t('cards.howAnswer')) + '</div>' + c.r.map(r => {
-          // r[4] = ていねい な こたえ。ある とき は ふつう と ていねい を 2行 で
-          const row = (f, reg, en) => '<div class="reply-row"><div><div class="k ja">' + (reg ? '<span class="reg ' + reg + '">' + esc(t('reg.' + reg)) + '</span> ' : '') + CJ.jaHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div>' + (en ? '<div class="e">' + esc(en) + '</div>' : '') + '</div>' + CJ.sayBtns(f[0]) + '</div>';
-          return r[4] ? row([r[0], r[1], r[3]], 'casual', '') + row(r[4], 'polite', r[2]) : row([r[0], r[1], r[3]], '', r[2]);
+        // こたえかた も タップ で 切り替え（ふつう → 🔥 スラング → ていねい）。ほか の ページ と 同じ カード
+        html += '<div class="replies"><div class="t">' + esc(t('cards.howAnswer')) + '</div>' + c.r.map((r, ri) => {
+          const key = 'rp:' + c.id + ':' + ri, it = B.byKey[key];
+          return it ? CJ.flipHtml(key, it, rflip[key]) : '';
         }).join('') + '</div>';
       }
       // この文の漢字・単語へのリンク、ネイティブの使い方、ようちゃんに質問
@@ -120,6 +121,11 @@
         '<div style="text-align:right;">' + CJ.askLink(c.c[0] + ' / ' + c.p[0] + ' (' + c.en + ')') + '</div></div>';
     }
     box.innerHTML = html;
+    // こたえかた の カード を タップ → 次 の 言い方
+    box.querySelectorAll('.replies [data-flip]').forEach(el => el.addEventListener('click', e => {
+      if (e.target.closest('[data-say], a')) return;
+      rflip[el.dataset.flip] = CJ.nextFlip(el, rflip[el.dataset.flip]); render();
+    }));
     const rb = $('revealBtn');
     if (rb) rb.addEventListener('click', reveal);
   }
