@@ -43,6 +43,7 @@
 <script src="words-data.js"></script>
 <script src="common.js"></script>
 <script src="pattern-data.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script src="hints-data.js"></script>
 <script>
@@ -189,8 +190,8 @@
     const box = $('drill'), secs = CJ.drillSecs();
     if (st.phase !== 'card') return renderRoundEnd();
     const o = st.queue[st.i], x = o.x;
-    if (x.only) st.pol = x.only === 'p';   // 片方だけ の文（じこしょうかい は ていねい、など）
-    const ans = st.pol ? x.p : x.c, same = x.c[0] === x.p[0];
+    st.pol = CJ.regState(x, st.pol);   // 片方だけ の文（じこしょうかい は ていねい、など）。's' ＝ スラング
+    const ans = CJ.regForm(x, st.pol), same = x.c[0] === x.p[0];
     box.innerHTML = '<div class="counter"><span class="muted">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + '</span>' +
       '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' +
       '<div style="text-align:center;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle' + (CJ.showKanji() ? ' checked' : '') + '> ' + esc(t('rd.kanji')) + '</label></div>' +
@@ -200,10 +201,10 @@
       '<div class="dr-timer"><div id="tfill"></div></div>' +
       '<p class="muted" style="text-align:center;">' + esc(t(x.only === 'p' ? 'pr.sayPolite' : 'pr.sayCasual')) + '</p>' +
       (st.shown
-        ? '<div class="dr-ans"><div class="flip ' + (st.pol ? 'is-p' : 'is-c') + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
-            '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same) + '</div>' +
-            '<div class="k ja">' + CJ.jaHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div></div>' +
-          (same ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t('pr.tapPolite')) + '</div>') +
+        ? '<div class="dr-ans"><div class="flip ' + CJ.regCls(st.pol) + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
+            '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
+            '<div class="k ja">' + CJ.jaHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
+          (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
           (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
           hintHtml(x) +
           '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
@@ -255,7 +256,7 @@
   }
   // 声 で 聞き取って 採点（答え の「表記」と「ひらがな」の 両方 と くらべる）
   function voiceListen(btn, done) {
-    const o = st.queue[st.i], ans = st.pol ? o.x.p : o.x.c, res = $('drRes');
+    const o = st.queue[st.i], ans = st.pol === true ? o.x.p : o.x.c, res = $('drRes');   // スラング を 見て いる とき も、声 は ふつう で チェック
     if (st.recOn) CJ.stopRec();
     res.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening')) + '</div>';
     if (btn) btn.classList.add('on');
@@ -331,7 +332,7 @@
     if (e.target.closest('[data-say], a, label')) return;
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'pol') { const x = st.queue[st.i].x; if (x.c[0] !== x.p[0]) { st.pol = !st.pol; renderDrill(); CJ.autoSpeak((st.pol ? x.p : x.c)[0]); } }
+    if (a === 'pol') { const x = st.queue[st.i].x; if (x.c[0] !== x.p[0] || x.s) { st.pol = CJ.nextReg(st.pol, !!x.s, x.only); renderDrill(); CJ.autoSpeak(CJ.regForm(x, st.pol)[0]); } }
     else if (a === 'show') reveal();
     else if (a === 'mnext') { const o = st.queue[st.i]; answer(!!(o.mopts[st.mpick] || {}).ok); }
     else if (a === 'vanswer') voiceAnswer();

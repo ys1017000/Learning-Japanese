@@ -50,6 +50,29 @@
         ['〜なければ → 〜なきゃ', 'have to', 'もう かえらなきゃ', 'mou kaeranakya', 'I have to go home now.', 'もう{帰|かえ}らなきゃ'],
         ['じゃん', '"isn\'t it? / you see!"', 'いい じゃん！', 'ii jan!', 'That\'s nice!', 'いいじゃん！']
       ] },
+    { id: 'slang', icon: '🔥', title: 'Slang with friends: マジ・ガチ・めっちゃ', titleJa: 'ともだち と の スラング：マジ・ガチ・めっちゃ',
+      intro: 'Young people use these with close friends all the time. Use them only with friends (and Yoh-chan!) — never at work, in shops, or with people you just met.',
+      introJa: 'わかい ひと が なかよし の ともだち と いつも つかう ことば。ともだち（と ようちゃん！）だけ に つかおう。しごと・おみせ・はじめて の ひと には つかわない。',
+      rows: [
+        ['マジ（で）', '"for real / seriously" = ほんとう（に）', 'マジ で？', 'maji de?', 'Really?', 'マジで？'],
+        ['ガチ（で）', 'same as マジ — "seriously / totally"', 'ガチ で たのしかった！', 'gachi de tanoshikatta!', 'It was seriously fun!', 'ガチで{楽|たの}しかった！'],
+        ['めっちゃ', '"so / really" = とても・すごく', 'めっちゃ おいしい！', 'meccha oishii!', 'It\'s so good!', 'めっちゃおいしい！'],
+        ['ちょー（超）', '"super ~"', 'ちょー かわいい！', 'choo kawaii!', 'Super cute!', '{超|ちょー}かわいい！'],
+        ['やばい・やば', 'good OR bad surprise: "wow!" / "oh no!"', 'やば、 きれい すぎ！', 'yaba, kirei sugi!', 'Wow, it\'s so beautiful!', 'やば、きれいすぎ！'],
+        ['うまい・うまっ', '= おいしい (casual)', 'うまっ！', 'uma!', 'Yum!', 'うまっ！'],
+        ['〜っ！（さむっ・やすっ）', 'cut an い-adjective short for a quick reaction', 'さむっ！', 'samu!', 'So cold!', '{寒|さむ}っ！'],
+        ['〜すぎ', '"too ~ / so ~" (strong feeling)', 'かわいすぎ！', 'kawaisugi!', 'Too cute!', 'かわいすぎ！'],
+        ['それ な', '"exactly! / so true!"', 'それ な！', 'sore na!', 'So true!', 'それな！'],
+        ['りょ・おつ・ごち', 'short りょうかい／おつかれ／ごちそうさま (mostly in messages)', 'りょ！', 'ryo!', 'Got it!', 'りょ！'],
+        ['よゆう', '"easy / no problem at all"', 'ぜんぜん よゆう！', 'zenzen yoyuu!', 'No problem at all!', '{全然|ぜんぜん}{余裕|よゆう}！'],
+        ['ビビる', 'to get scared', 'え、 ビビってる？', 'e, bibitteru?', 'Wait, are you scared?', 'え、ビビってる？'],
+        ['〜っしょ', '= でしょ "right? / probably"', 'いける っしょ！', 'ikeru ssho!', 'We can do it, right?', 'いけるっしょ！'],
+        ['〜は（派）', '"team ~ / I\'m a ~ person"', 'わたし は パスタ は！', 'watashi wa pasuta ha!', 'I\'m team pasta!', 'わたしはパスタ{派|は}！']
+      ],
+      tips: [
+        ['In the app, slang appears as a 3rd form: tap a card → casual → 🔥 slang → polite. Not every sentence has slang — only the ones where friends really talk like that.', 'アプリ では、カード を タップ すると ふつう → 🔥 スラング → ていねい と かわります。スラング は、ともだち が ほんとう に そう いう ぶん だけ に あります。'],
+        ['Slang changes fast. If a word sounds strange to Yoh-chan, just ask him!', 'スラング は すぐ かわります。へん に きこえたら ようちゃん に きいて ね！']
+      ] },
     { id: 'omit', icon: '🫥', title: 'Leaving words out', titleJa: 'いわなくて いい ことば',
       intro: 'Japanese often drops "I" and "you" when it\'s clear. Saying わたし は… every time sounds stiff. Let the situation do the work.',
       introJa: 'にほんご は、わかる とき は 「わたし」「あなた」 を いいません。まいかい 「わたし は…」 だと かたく きこえます。',

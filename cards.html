@@ -43,11 +43,14 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="common.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
   const D = window.CJ_DATA, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const SIDE = { p: { cls: 'polite', reg: 'reg.polite', who: 'who.polite' }, c: { cls: 'casual', reg: 'reg.casual', who: 'who.casual' } };
+  const SIDE = { p: { cls: 'polite', reg: 'reg.polite', who: 'who.polite' }, c: { cls: 'casual', reg: 'reg.casual', who: 'who.casual' }, s: { cls: 'slang', reg: 'reg.slang', who: 'who.s' } };
+  // 🔥 スラング（slang-data.js）。ていねい だけ の カード には ない
+  const slangOf = c => { const s = c.only !== 'p' && window.CJ_SLANG && window.CJ_SLANG[c.c[0]]; return s ? { f: [s[0], s[1], s[2]], note: s[3] || '' } : null; };
   let filter = 'all', dir = 'pc', deck = [], i = 0, shown = false;
 
   function buildDeck(keepId) {
@@ -68,9 +71,11 @@
   }
 
   function sideHtml(c, k) {
-    const s = SIDE[k], v = c[k], who = c.only ? t(c.only === 'p' ? 'tap.onlyP' : 'tap.onlyC') : t(s.who);   // only = 片方だけ の言い方
+    const sl = k === 's' ? slangOf(c) : null;
+    const s = SIDE[k], v = sl ? sl.f : c[k], who = k === 's' ? t(s.who) : c.only ? t(c.only === 'p' ? 'tap.onlyP' : 'tap.onlyC') : t(s.who);   // only = 片方だけ の言い方
     return '<div class="side"><span class="reg ' + s.cls + '">' + t(s.reg) + '</span><span class="reg-who">' + esc(who) + '</span>' +
       '<div class="big-ja ja">' + CJ.jaHtml(v) + '</div><div class="romaji">' + esc(v[1]) + '</div>' +
+      (sl && sl.note ? '<div class="slang-note">🔥 ' + esc(sl.note) + '</div>' : '') +
       '<div>' + CJ.sayBtns(v[0]) + '</div></div>';
   }
 
@@ -99,6 +104,7 @@
       html += '<button class="btn reveal-btn" id="revealBtn">' + esc(t(b === 'c' ? 'cards.showCasual' : 'cards.showPolite')) + '</button>';
     } else {
       if (!c.only) html += sideHtml(c, b);
+      if (slangOf(c)) html += sideHtml(c, 's');   // 🔥 友だち どうし の もっと くだけた 言い方
       const note = CJ.tx(c, 'note');
       if (note) html += '<div class="note">💡 ' + esc(note) + '</div>';
       if (c.r && c.r.length) {

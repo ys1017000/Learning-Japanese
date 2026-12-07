@@ -29,6 +29,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="common.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -101,13 +102,13 @@
         L('<b>With people close to you, casual.</b> With Yoh-chan and good friends, polite Japanese can sound a bit distant — or like a joke. So with Yoh-chan: casual is just right! 😊', '<b>なかよし の ひと には ふつう。</b> ようちゃん や なかよし の ともだち に ていねい だと、すこし きょり が ある ように きこえる（か、じょうだん）。だから ようちゃん には ふつう が ちょうど いい よ！ 😊')
       ].map(x => '<li>' + x + '</li>').join('') + '</ul>');
     html += '<div class="card gd-sec"><h3>' + esc(t('gd.examples')) + '</h3><div class="tap-hint">' + esc(t('tap.hint')) + '</div>' +
-      EXAMPLE_KEYS.map(k => B.byKey[k]).filter(Boolean).map(it => CJ.flipHtml(it.key, it, !!flipped[it.key])).join('') + '</div>';
+      EXAMPLE_KEYS.map(k => B.byKey[k]).filter(Boolean).map(it => CJ.flipHtml(it.key, it, flipped[it.key])).join('') + '</div>';
     $('guide').innerHTML = html;
   }
   $('guide').addEventListener('click', e => {
     if (e.target.closest('[data-say], a')) return;
     const c = e.target.closest('[data-flip]'); if (!c) return;
-    flipped[c.dataset.flip] = !flipped[c.dataset.flip]; render();
+    flipped[c.dataset.flip] = CJ.nextFlip(c, flipped[c.dataset.flip]); render();
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);

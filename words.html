@@ -36,6 +36,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="common.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -74,7 +75,7 @@
         ks.map(k => '<a class="link-chip kj" href="kanji.html?k=' + encodeURIComponent(k) + '">✍️ ' + esc(k) + ' · ' + esc(B.kanjiBy[k].m) + '</a>').join('') + '</div>' : '') +
       '<div style="font-weight:700; margin:0.8rem 0 0.2rem;">' + esc(t('kj.sentences', { n: sents.length })) + '</div>' +
       '<div class="tap-hint">' + esc(t('tap.hint')) + '</div>' +
-      shown.map(it => CJ.flipHtml(it.key, it, !!flipped[it.key])).join('') +
+      shown.map(it => CJ.flipHtml(it.key, it, flipped[it.key])).join('') +
       (sents.length > shown.length ? '<button class="tiny-btn" data-act="more">＋ ' + (sents.length - shown.length) + '</button>' : '') +
       '<div style="font-weight:700; margin:0.8rem 0 0;">' + esc(t('kj.native')) + '</div>' + CJ.extLinks([w.kana, w.r, w.kj]) +
       '<div class="btn-row"><button class="btn btn-secondary" data-act="prev" aria-label="prev">←</button>' +
@@ -100,7 +101,7 @@
   $('detail').addEventListener('click', e => {
     if (e.target.closest('[data-say], a')) return;
     const f = e.target.closest('[data-flip]');
-    if (f) { flipped[f.dataset.flip] = !flipped[f.dataset.flip]; renderDetail(); return; }
+    if (f) { flipped[f.dataset.flip] = CJ.nextFlip(f, flipped[f.dataset.flip]); renderDetail(); return; }
     const b = e.target.closest('[data-act]'); if (!b || !list.length) return;
     if (b.dataset.act === 'more') { showAll = true; renderDetail(); return; }
     if (b.dataset.act === 'prev') i = (i - 1 + list.length) % list.length;

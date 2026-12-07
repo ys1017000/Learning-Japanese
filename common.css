@@ -575,3 +575,9 @@ mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-v
 .ll-bar { display: flex; gap: 6px; margin: 0.5rem 0; }
 .ll-bar .btn { margin: 0; flex: 1; padding: 0.55rem 0.3rem; font-size: 0.85rem; }
 .ll-legend { font-size: 0.75rem; margin-bottom: 0.4rem; line-height: 1.8; }
+
+/* 🔥 スラング */
+.reg.slang { background: #ede9fe; color: #6d28d9; }
+.flip.is-s { border-left: 4px solid #8b5cf6 !important; background: #faf5ff; }
+.side .reg.slang { background: #ede9fe; color: #6d28d9; }
+.slang-note { font-size: 0.78rem; color: #6d28d9; background: #f5f3ff; border-radius: 8px; padding: 0.2rem 0.45rem; margin: 0.25rem 0; display: inline-block; }

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v59';
+  const APP_VERSION = 'v60';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: ようちゃんへの質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -625,20 +625,41 @@
   /* ---------- タップで ふつう ⇔ ていねい が切り替わるカード（ぶんぽう・かんじ・たんご・ガイド で共通） ----------
      it = { en, c: [ひらがな, ローマ字, 漢字], p: [...] }。isP = ていねい を表示中。extra = カードの下に足す HTML */
   // カード上の「ていねい／ふつう」の札とヒント。only がある文は 片方だけ（切り替えなし）
-  function regTop(only, isP, same) {
+  /* 言い方 は 3段階：false＝ふつう ／ true＝ていねい ／ 's'＝スラング（友だち どうし、スラング が ある 文 だけ）
+     タップ する と ふつう → スラング → ていねい → ふつう … と かわる */
+  function regTop(only, isP, same, hasS) {
+    if (isP === 's') return '<span class="reg slang">' + t('reg.slang') + '</span><span class="flip-who">' + esc(t('who.s')) + '</span><span class="flip-hint">' + esc(t('tap.short')) + '</span>';
     if (only) return '<span class="reg ' + (only === 'p' ? 'polite' : 'casual') + '">' + t(only === 'p' ? 'reg.polite' : 'reg.casual') + '</span>' +
-      '<span class="flip-hint">' + esc(t(only === 'p' ? 'tap.onlyP' : 'tap.onlyC')) + '</span>';
+      '<span class="flip-hint">' + esc(hasS && only === 'c' ? t('tap.toSlang') : t(only === 'p' ? 'tap.onlyP' : 'tap.onlyC')) + '</span>';
     // だれ に 言う？（ていねい ＝ しごと・おみせ・はじめての人、ふつう ＝ ようちゃん・ともだち）
     return '<span class="reg ' + (isP ? 'polite' : 'casual') + '">' + t(isP ? 'reg.polite' : 'reg.casual') + '</span>' +
-      (same ? '' : '<span class="flip-who">' + esc(t(isP ? 'who.p' : 'who.c')) + '</span>') + '<span class="flip-hint">' + esc(t(same ? 'tap.same' : 'tap.short')) + '</span>';
+      (same ? '' : '<span class="flip-who">' + esc(t(isP ? 'who.p' : 'who.c')) + '</span>') + '<span class="flip-hint">' + esc(t(same && !hasS ? 'tap.same' : 'tap.short')) + '</span>';
   }
+  function regState(it, state) {
+    if (it.only === 'p') return true;
+    if (state === 's') return it.s ? 's' : false;
+    if (it.only === 'c') return false;
+    return !!state;
+  }
+  function regForm(it, state) { const s = regState(it, state); return s === 's' ? it.s : s ? it.p : it.c; }
+  function nextReg(state, hasS, only) {
+    if (only === 'p') return true;
+    if (only === 'c') return hasS && state !== 's' ? 's' : false;
+    if (state === 's') return true;
+    if (state) return false;
+    return hasS ? 's' : true;
+  }
+  function regCls(state) { return state === 's' ? 'is-s' : state ? 'is-p' : 'is-c'; }
   function flipHtml(id, it, isP, extra) {
-    if (it.only) isP = it.only === 'p';
-    const f = isP ? it.p : it.c, same = it.c[0] === it.p[0];
-    return '<div class="ex-row flip ' + (isP ? 'is-p' : 'is-c') + '" data-flip="' + esc(id) + '"><div style="flex:1; min-width:0;">' +
-      '<div class="flip-top">' + regTop(it.only, isP, same) + '</div>' +
-      '<div class="k ja">' + jaHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div><div class="e">' + esc(it.en) + '</div>' + (extra || '') + '</div>' + sayBtns(f[0]) + '</div>';
+    const st = regState(it, isP), f = regForm(it, st), same = it.c[0] === it.p[0];
+    return '<div class="ex-row flip ' + regCls(st) + '" data-flip="' + esc(id) + '"' + (it.s ? ' data-hs="1"' : '') + (it.only ? ' data-only="' + it.only + '"' : '') + '><div style="flex:1; min-width:0;">' +
+      '<div class="flip-top">' + regTop(it.only, st, same, !!it.s) + '</div>' +
+      '<div class="k ja">' + jaHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div>' +
+      (st === 's' && it.sNote ? '<div class="slang-note">🔥 ' + esc(it.sNote) + '</div>' : '') +
+      '<div class="e">' + esc(it.en) + '</div>' + (extra || '') + '</div>' + sayBtns(f[0]) + '</div>';
   }
+  // カード（data-flip）を タップ した とき の 次 の 状態
+  function nextFlip(el, state) { return nextReg(state, el.dataset.hs === '1', el.dataset.only); }
 
   /* ---------- 表示ヘルパー ---------- */
   // 🔊 と 🐢 のボタン（data-say に読む文を入れる。クリックは下の document のリスナーで処理）
@@ -803,7 +824,7 @@
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
-    sayBtns, regTop, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 

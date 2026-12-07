@@ -48,6 +48,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="common.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -59,8 +60,18 @@
   let regs = {};          // 行番号 → 'c'（ふつう）/ 'p'（ていねい）。カードをタップで切り替え
   const results = {};     // 行番号 → { score, heard }（このページを開いている間だけ）
   const P = () => R.PASSAGES.find(p => p.id === pid);
-  const regOf = n => (P().lines[n] && P().lines[n][3]) || regs[n] || 'c';   // [3] = only（片方だけ の文）
-  const form = (l, n) => l[regOf(n) === 'p' ? 2 : 1];   // [ひらがな, ローマ字, 漢字の書き方]
+  // 🔥 スラング（slang-data.js）：ふつう の 文 が 同じ なら ある
+  const slOf = l => l && l[3] !== 'p' && window.CJ_SLANG && window.CJ_SLANG[l[1][0]];
+  // 'c' ふつう ／ 'p' ていねい ／ 's' スラング。[3] = only（片方だけ の文）
+  const regOf = n => {
+    const l = P().lines[n]; if (!l) return 'c';
+    if (l[3] === 'p') return 'p';
+    const r = regs[n] || 'c';
+    if (r === 's') return slOf(l) ? 's' : 'c';
+    return l[3] === 'c' ? 'c' : r;
+  };
+  const stOf = r => r === 's' ? 's' : r === 'p';   // CJ.regTop 用（false ／ true ／ 's'）
+  const form = (l, n) => { const r = regOf(n); if (r === 's') { const s = slOf(l); return [s[0], s[1], s[2]]; } return l[r === 'p' ? 2 : 1]; };   // [ひらがな, ローマ字, 漢字の書き方]
   const key = n => pid + ':' + n + ':' + regOf(n);
 
   if (!CJ.recognitionSupported) $('noMic').style.display = '';
@@ -90,11 +101,11 @@
     $('regRow').style.display = fixed ? 'none' : ''; $('regHint').style.display = fixed ? 'none' : '';
     $('allC').classList.toggle('active', allReg === 'c'); $('allP').classList.toggle('active', allReg === 'p');
     $('lines').innerHTML = p.lines.map((l, n) => {
-      const f = form(l, n), isP = regOf(n) === 'p', same = l[1][0] === l[2][0], b = best[key(n)];
-      return '<div class="rd-line flip ' + (isP ? 'is-p' : 'is-c') + '" id="line' + n + '" data-line="' + n + '">' +
-        '<div class="flip-top">' + CJ.regTop(l[3], isP, same) + '</div>' +
+      const f = form(l, n), st = stOf(regOf(n)), same = l[1][0] === l[2][0], b = best[key(n)], sl = slOf(l);
+      return '<div class="rd-line flip ' + CJ.regCls(st) + '" id="line' + n + '" data-line="' + n + '">' +
+        '<div class="flip-top">' + CJ.regTop(l[3], st, same, !!sl) + '</div>' +
         '<div class="k ja">' + CJ.jaHtml(f) + '</div>' +
-        '<div class="romaji">' + esc(f[1]) + '</div><div class="e">' + esc(l[0]) + '</div>' +
+        '<div class="romaji">' + esc(f[1]) + '</div>' + (st === 's' && sl[3] ? '<div class="slang-note">🔥 ' + esc(sl[3]) + '</div>' : '') + '<div class="e">' + esc(l[0]) + '</div>' +
         '<div class="rd-tools">' + CJ.sayBtns(f[0]) +
           (CJ.recognitionSupported ? '<button class="mic-btn' + (listeningIdx === n ? ' on' : '') + '" data-mic="' + n + '" aria-label="' + esc(t('rd.mic')) + '">🎙️</button>' : '') +
           '<button class="icon-btn" data-ext="' + n + '" aria-label="' + esc(t('kj.native')) + '">🎬</button>' + CJ.askLink(f[0] + ' (' + l[0] + ')') +
@@ -155,8 +166,10 @@
     if (e.target.closest('[data-say], a')) return;   // 🔊 やリンクは切り替えない
     const c = e.target.closest('[data-line]'); if (!c || listeningIdx >= 0) return;
     const n = Number(c.dataset.line);
-    if (P().lines[n][3]) return;   // 片方だけ の文は 切り替えない
-    regs[n] = regOf(n) === 'p' ? 'c' : 'p';
+    const l = P().lines[n], sl = slOf(l);
+    if (l[3] === 'p' || (l[3] === 'c' && !sl)) return;   // 片方だけ の文は 切り替えない（ふつう だけ でも スラング が あれば 切り替える）
+    const nx = CJ.nextReg(stOf(regOf(n)), !!sl, l[3]);
+    regs[n] = nx === 's' ? 's' : nx ? 'p' : 'c';
     delete results[n];
     render();
   });

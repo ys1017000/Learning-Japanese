@@ -31,6 +31,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="common.js"></script>
+<script src="slang-data.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -42,7 +43,7 @@
   // タップで ふつう ⇔ ていねい が切り替わるカード（共通の形）。下に、この文の漢字・単語へのリンク
   function flipCard(id) {
     const it = B.byKey['gr:' + id];
-    return CJ.flipHtml(id, it, !!flipped[id], B.linksHtml(it, 5));
+    return CJ.flipHtml(id, it, flipped[id], B.linksHtml(it, 5));
   }
 
   function render() {
@@ -66,7 +67,7 @@
   $('list').addEventListener('click', e => {
     if (e.target.closest('[data-say], a')) return;   // 🔊 やリンクを押したときは切り替えない
     const c = e.target.closest('[data-flip]'); if (!c) return;
-    flipped[c.dataset.flip] = !flipped[c.dataset.flip];
+    flipped[c.dataset.flip] = CJ.nextFlip(c, flipped[c.dataset.flip]);
     render();
   });
   $('list').addEventListener('toggle', e => {
