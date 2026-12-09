@@ -87,7 +87,7 @@
     ['e73', 'I\'ll try writing a sentence in Japanese.', ['にほんご で ぶん を かいて みる ね', 'nihongo de bun o kaite miru ne', '{日本語|にほんご}で{文|ぶん}を{書|か}いてみるね'], ['にほんご で ぶん を かいて みます', 'nihongo de bun o kaite mimasu', '{日本語|にほんご}で{文|ぶん}を{書|か}いてみます']],
     ['e74', 'Is this right?', ['これ で ただしい？', 'kore de tadashii?', 'これで{正|ただ}しい？'], ['これ で ただしい です か？', 'kore de tadashii desu ka?', 'これで{正|ただ}しいですか？']],
     ['e75', 'The women\'s restroom is this way.', ['じょしトイレ は こっち だよ', 'joshi toire wa kocchi da yo', '{女子|じょし}トイレはこっちだよ'], ['じょしトイレ は こちら です', 'joshi toire wa kochira desu', '{女子|じょし}トイレはこちらです']],
-    ['e76', 'Is that man Yoh-chan\'s friend?', ['あの おとこ の ひと、 ようちゃん の ともだち？', 'ano otoko no hito, youchan no tomodachi?', 'あの{男|おとこ}の{人|ひと}、ようちゃんの{友|とも}だち？'], ['あの おとこ の かた は ようちゃん の おともだち です か？', 'ano otoko no kata wa youchan no otomodachi desu ka?', 'あの{男|おとこ}の{方|かた}はようちゃんのお{友|とも}だちですか？']],
+    ['e76', 'Whose friend is that man?', ['あの おとこ の ひと、 だれ の ともだち？', 'ano otoko no hito, dare no tomodachi?', 'あの{男|おとこ}の{人|ひと}、{誰|だれ}の{友|とも}だち？'], ['あの おとこ の かた は どなた の おともだち です か？', 'ano otoko no kata wa donata no otomodachi desu ka?', 'あの{男|おとこ}の{方|かた}はどなたのお{友|とも}だちですか？']],
     ['e77', 'My eyes are tired.', ['め が つかれた', 'me ga tsukareta', '{目|め}が{疲|つか}れた'], ['め が つかれました', 'me ga tsukaremashita', '{目|め}が{疲|つか}れました']],
     ['e78', 'Your ears are turning red!', ['みみ、 あかく なってる よ', 'mimi, akaku natteru yo', '{耳|みみ}、{赤|あか}くなってるよ'], ['みみ が あかく なって います よ', 'mimi ga akaku natte imasu yo', '{耳|みみ}が{赤|あか}くなっていますよ'], 'c'],
     ['e79', 'My legs hurt from the hike.', ['ハイキング で あし が いたい', 'haikingu de ashi ga itai', 'ハイキングで{足|あし}が{痛|いた}い'], ['ハイキング で あし が いたい です', 'haikingu de ashi ga itai desu', 'ハイキングで{足|あし}が{痛|いた}いです']],

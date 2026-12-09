@@ -27,7 +27,7 @@
       ['I\'m so full.', ['おなか いっぱい〜', 'onaka ippai~', 'お{腹|なか}いっぱい〜'], ['おなか が いっぱい です', 'onaka ga ippai desu', 'お{腹|なか}がいっぱいです']]] },
     { id: 'lights', icon: '✨', title: 'Illuminations', titleJa: 'イルミネーション', lines: [
       ['It\'s cold today, isn\'t it?', ['きょう は さむい ね', 'kyou wa samui ne', '{今日|きょう}は{寒|さむ}いね'], ['きょう は さむい です ね', 'kyou wa samui desu ne', '{今日|きょう}は{寒|さむ}いですね']],
-      ['Shall we hold hands?', ['て つなご？', 'te tsunago?', '{手|て}つなご？'], ['て を つないでも いい です か？', 'te o tsunaide mo ii desu ka?', '{手|て}をつないでもいいですか？'], 'c'],
+      ['Let\'s walk a little more.', ['もう すこし あるこう', 'mou sukoshi arukou', 'もう{少|すこ}し{歩|ある}こう'], ['もう すこし あるきましょう', 'mou sukoshi arukimashou', 'もう{少|すこ}し{歩|ある}きましょう']],
       ['Wow, it\'s beautiful!', ['わあ、 きれい だね！', 'waa, kirei da ne!', 'わあ、きれいだね！'], ['わあ、 きれい です ね！', 'waa, kirei desu ne!', 'わあ、きれいですね！']],
       ['I like the pale blue lights best.', ['みずいろ の ライト が いちばん すき', 'mizuiro no raito ga ichiban suki', '{水色|みずいろ}のライトが{一番|いちばん}{好|す}き'], ['みずいろ の ライト が いちばん すき です', 'mizuiro no raito ga ichiban suki desu', '{水色|みずいろ}のライトが{一番|いちばん}{好|す}きです']],
       ['Let\'s take a photo!', ['しゃしん とろう！', 'shashin torou!', '{写真|しゃしん}{撮|と}ろう！'], ['しゃしん を とりましょう', 'shashin o torimashou', '{写真|しゃしん}を{撮|と}りましょう']],

@@ -106,10 +106,10 @@
   if ('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged', renderVoices);
   $('voiceSel').addEventListener('change', e => { CJ.setPref('voiceName', e.target.value); CJ.ttsSpeak('いま どこ？'); });
   $('vmodeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CJ.setPref('voiceMode', b.dataset.vm); renderSettings(); CJ.ttsSpeak('いま どこ？'); });
-  // ようちゃん の声 ／ 機械の声 の切り替え と、聞きくらべ
+  // 録音 の 声 ／ 機械の声 の切り替え と、聞きくらべ
   $('vsrcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CJ.setPref('voiceSrc', b.dataset.vs); renderSettings(); CJ.markVoiceButtons(); });
   $('testYoh').addEventListener('click', () => { const was = CJ.getPrefs().voiceSrc; CJ.setPref('voiceSrc', 'yoh'); if (!CJ.hasVoice('いま どこ？')) CJ.toast(t('vsrc.noYoh')); else CJ.speak('いま どこ？'); CJ.setPref('voiceSrc', was); });
-  // version を 5回 タップ → ようちゃん モード（録音・バックアップ を表示）
+  // version を 5回 タップ → かんり モード（録音・バックアップ を表示）
   let verTaps = 0, verTimer = 0;
   $('verText').addEventListener('click', () => {
     verTaps++; clearTimeout(verTimer); verTimer = setTimeout(() => { verTaps = 0; }, 1500);

@@ -64,7 +64,7 @@
         '<span class="reg polite">ていねい</span>（です・ます） が 「やさしい」 で、<span class="reg casual">ふつう</span> が 「しつれい」 では ありません。だいじ なのは <b>きょり</b>：ていねい ＝ やさしい きょり、ふつう ＝ ちかくて リラックス。') + '</p>');
     html += sec(L('2. Who gets which?', '2. だれ に どっち？'),
       '<table class="gd-table"><tr><th>' + t('reg.polite') + '</th><th>' + t('reg.casual') + '</th></tr>' +
-      '<tr><td class="p">' + L('your boss, coworkers you don\'t know well, teachers', 'じょうし・まだ したしく ない どうりょう・せんせい') + '</td><td class="c">' + L('Yoh-chan, close friends', 'ようちゃん・なかよし の ともだち') + '</td></tr>' +
+      '<tr><td class="p">' + L('your boss, coworkers you don\'t know well, teachers', 'じょうし・まだ したしく ない どうりょう・せんせい') + '</td><td class="c">' + L('close friends, family', 'なかよし の ともだち・かぞく') + '</td></tr>' +
       '<tr><td class="p">' + L('shop and restaurant staff, strangers', 'おみせ の ひと・しらない ひと') + '</td><td class="c">' + L('kids, people younger than you who are close', 'こども・なかよし の としした') + '</td></tr>' +
       '<tr><td class="p">' + L('people you just met, older people', 'はじめて あった ひと・としうえ の ひと') + '</td><td class="c">' + L('friends of friends — after they talk casually to you', 'ともだち の ともだち（あいて が ふつう に なったら）') + '</td></tr></table>');
     html += sec(L('3. What changes', '3. なに が かわる？'),
@@ -77,15 +77,15 @@
       L('<b>A plain だ at the end can sound strong.</b> In casual talk, people usually say だよ or だね instead of only だ.', '<b>さいご が 「だ」 だけ だと つよく きこえる ことも。</b> ふつう の かいわ では 「だよ」「だね」 が よく つかわれます。'),
       L('<b>At school (work)</b>, talk politely with coworkers — even younger ones — until you become close.', '<b>しょくば では</b>、したしく なる まで どうりょう にも ていねい に（としした でも）。'),
       L('<b>Shops use extra-polite Japanese (keigo)</b> to you: いらっしゃいませ, しょうしょう おまち ください. You don\'t need to talk like that — normal polite is perfect.', '<b>おみせ の ひと は もっと ていねい な けいご で はなします</b>（いらっしゃいませ・しょうしょう おまち ください）。あなた は ふつう の ていねい で じゅうぶん。'),
-      L('<b>Messages:</b> DMs with Yoh-chan → casual + emoji. Email to school → polite.', '<b>メッセージ：</b> ようちゃん との DM → ふつう ＋ えもじ。がっこう への メール → ていねい。')
+      L('<b>Messages:</b> DMs with friends → casual + emoji. Email to school → polite.', '<b>メッセージ：</b> ともだち との DM → ふつう ＋ えもじ。がっこう への メール → ていねい。')
     ].map(x => '<li>' + x + '</li>').join('') + '</ul>');
     // 場面 で きまる（だれ に・どこ で）
     const SC = [
       [L('Introducing yourself', 'じこしょうかい'), 'p', 'はじめまして、マル です。'],
       [L('Ordering, paying, asking staff', 'ちゅうもん・おかいけい・てんいん に きく'), 'p', 'おかいけい おねがい します。'],
       [L('Inviting a coworker to lunch', 'どうりょう を ランチ に さそう'), 'p', 'いっしょ に ランチ に いきません か？'],
-      [L('Inviting Yoh-chan or friends (hiking, movie night)', 'ようちゃん や ともだち を さそう（ハイキング・えいが）'), 'c', 'しゅうまつ、 ハイキング いかない？'],
-      [L('DMs with Yoh-chan', 'ようちゃん との DM'), 'c', 'いま おわった よ！'],
+      [L('Inviting friends (hiking, movie night)', 'ともだち を さそう（ハイキング・えいが）'), 'c', 'しゅうまつ、 ハイキング いかない？'],
+      [L('DMs with friends', 'ともだち との DM'), 'c', 'いま おわった よ！'],
       [L('Friends of friends', 'ともだち の ともだち'), 'pc', L('start polite → casual when they are', 'さいしょ ていねい → あいて が ふつう に なったら ふつう')]
     ];
     html += sec(L('5. It depends on the scene', '5. ばめん で きまる'),
@@ -100,7 +100,7 @@
         L('<b>No "let\'s say du" moment.</b> In Japanese, nobody says "let\'s talk casually now". People slowly switch as they get closer. Easy rule: <b>when they talk casually to you, you can too.</b>', '<b>「du で はなそう」 と いう しゅんかん が ない。</b> にほんご では 「ふつう で はなそう」 と あまり いいません。したしく なる と だんだん かわります。かんたん な ルール：<b>あいて が ふつう に なったら、あなた も ふつう で OK。</b>'),
         L('<b>Mixing is normal.</b> Even in polite talk, people often say short casual reactions: えー、すごい！ そうなんだ！', '<b>まぜる の は ふつう。</b> ていねい な かいわ でも、みじかい リアクション は ふつう に なる こと が おおい：えー、すごい！ そうなんだ！'),
         L('<b>Same age doesn\'t mean casual.</b> At work and in shops, people stay polite even with people their own age.', '<b>おなじ とし でも ふつう とは かぎらない。</b> しょくば や おみせ では、おなじ とし でも ていねい。'),
-        L('<b>With people close to you, casual.</b> With Yoh-chan and good friends, polite Japanese can sound a bit distant — or like a joke. So with Yoh-chan: casual is just right! 😊', '<b>なかよし の ひと には ふつう。</b> ようちゃん や なかよし の ともだち に ていねい だと、すこし きょり が ある ように きこえる（か、じょうだん）。だから ようちゃん には ふつう が ちょうど いい よ！ 😊')
+        L('<b>With people close to you, casual.</b> With good friends, polite Japanese can sound a bit distant — or like a joke. So with friends: casual is just right! 😊', '<b>なかよし の ひと には ふつう。</b> なかよし の ともだち に ていねい だと、すこし きょり が ある ように きこえる（か、じょうだん）。だから ともだち には ふつう が ちょうど いい よ！ 😊')
       ].map(x => '<li>' + x + '</li>').join('') + '</ul>');
     html += '<div class="card gd-sec"><h3>' + esc(t('gd.examples')) + '</h3><div class="tap-hint">' + esc(t('tap.hint')) + '</div>' +
       EXAMPLE_KEYS.map(k => B.byKey[k]).filter(Boolean).map(it => CJ.flipHtml(it.key, it, flipped[it.key])).join('') + '</div>';

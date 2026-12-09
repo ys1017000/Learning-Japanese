@@ -62,7 +62,7 @@
       how: 'Museums have events, and universities hold school festivals. It is often sunny on this day!', howJa: 'びじゅつかん の イベント や だいがく の がくえんさい。この ひ は はれ が おおい！', q: 'Bunka no Hi Culture Day Japan', tag: '文化の日' },
     { id: 'kinro', d: [11, 23], icon: '🙇', ja: ['きんろうかんしゃのひ', 'kinrou kansha no hi', '{勤労感謝|きんろうかんしゃ}の{日|ひ}'], en: 'Labor Thanksgiving Day',
       what: 'A day to thank everyone for their work. It comes from an old harvest festival.', whatJa: 'はたらく ひと みんな に ありがとう を いう ひ。むかし の しゅうかく の おまつり から。',
-      how: 'Say おつかれさま to someone who works hard — maybe Yoh-chan? 😊', howJa: 'がんばって はたらく ひと に 「おつかれさま」 と いって みよう。ようちゃん にも？😊', q: 'Labor Thanksgiving Day Japan', tag: '勤労感謝の日' }
+      how: 'Say おつかれさま to someone who works hard. 😊', howJa: 'がんばって はたらく ひと に 「おつかれさま」 と いって みよう。😊', q: 'Labor Thanksgiving Day Japan', tag: '勤労感謝の日' }
   ];
 
   // 祝日 では ない けど、みんな が やすむ 時期

@@ -39,7 +39,7 @@
     'ひと': 'person', 'ひとり': 'one person / alone', 'ふたり': 'two people', 'おとこ': 'man, male', 'おんな': 'woman, female', 'こども': 'child',
     'せんせい': 'teacher', 'がくせい': 'student', 'きょうし': 'teacher (job title)', 'てんいん': 'shop staff', 'おきゃくさん': 'customer, guest',
     'さん': 'Mr./Ms. (polite name ending)', 'ちゃん': '(cute name ending)', 'くん': '(name ending, often for boys)', 'なまえ': 'name', 'おなまえ': 'name (polite)',
-    'マル': 'Maru (name)', 'マルちゃん': 'Maru-chan', 'ようちゃん': 'Yoh-chan', 'たなか': 'Tanaka (family name)', 'やまだ': 'Yamada (family name)', 'おうさま': 'king',
+    'マル': 'Maru (name)', 'マルちゃん': 'Maru-chan', 'だれ': 'who', 'どなた': 'who (polite)', 'たなか': 'Tanaka (family name)', 'やまだ': 'Yamada (family name)', 'おうさま': 'king',
     // ---- 時間 ----
     'いま': 'now', 'きょう': 'today', 'あした': 'tomorrow', 'きのう': 'yesterday', 'あさ': 'morning', 'ひる': 'noon, daytime', 'ゆうがた': 'evening',
     'よる': 'night', 'こんや': 'tonight', 'こんしゅう': 'this week', 'らいしゅう': 'next week', 'らいねん': 'next year', 'ことし': 'this year',

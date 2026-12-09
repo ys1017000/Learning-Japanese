@@ -27,7 +27,7 @@
    ① 予習 ② 聞く（文字 なし）③ 聞こえた ことば ④ 穴埋め ⑤ 日本語 と 英語
    記録：この 端末 だけ（localStorage 'cj_longlisten'、バックアップ には 入れない）
      { p: { id: { n: 聞いた回数, hit: '5/7', d: 日付 } }, miss: { ことば: 聞き逃した回数 } }
-   読み上げ：長文 は 端末 の 声（ja-JP、漢字 の 文 を 読ませる と 自然）、ことば は ようちゃん の 声 が あれば それ */
+   読み上げ：長文 は 端末 の 声（ja-JP、漢字 の 文 を 読ませる と 自然）、ことば は 録音 の 声 が あれば それ */
 (function () {
   const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const DATA = window.LISTEN_LONG || [], W = window.LISTEN_WORDS || {};
@@ -225,7 +225,7 @@
     };
     nextOne();
   }
-  // ことば を 順 に（ようちゃん の 声 が あれば それ）。withEx なら 例文 も つづけて
+  // ことば を 順 に（録音 の 声 が あれば それ）。withEx なら 例文 も つづけて
   function playWords(list, withEx) {
     stop(); playing = true; const tag = playTag; let i = 0;
     const next = () => {

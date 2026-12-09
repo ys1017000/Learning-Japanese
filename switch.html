@@ -32,7 +32,7 @@
 <script src="hints-data.js"></script>
 <script>
 /* 🔄 言いかえ練習：ふつう の 文 を ていねい に（または その 逆）。
-   相手（上司・店員・ようちゃん など）を 見て、言いかえる。声 で 答える か、4つ から えらぶ。
+   相手（上司・店員・ともだち など）を 見て、言いかえる。声 で 答える か、4つ から えらぶ。
    答え の あと、変わった ところ（だよ → です など）を 色 で 見せる。
    記録：CJ.recordPrac('sw:' + 文のkey, ok)（cj_data の prac に 入る。新しい キー は 増やさない） */
 (function () {
@@ -49,7 +49,7 @@
   let mode = pref('swMode') === 'pick' ? 'pick' : 'say';
   let st = null;
 
-  // 相手：ていねい に する とき は しごと・おみせ・はじめて の 人、ふつう に する とき は ようちゃん・ともだち
+  // 相手：ていねい に する とき は しごと・おみせ・はじめて の 人、ふつう に する とき は ともだち・かぞく
   function pickPerson(it) {
     let ids = dir === 'cp' ? ['boss', 'teacher', 'shop', 'new'] : ['yoh', 'friend'];
     if (dir === 'cp' && it.pw && it.pw.length) ids = it.pw;
@@ -143,7 +143,7 @@
       '<button type="button" class="' + (v[0] === val ? 'active' : '') + '" data-' + name + '="' + v[0] + '">' + v[1] + '<span>' + esc(t(v[2])) + '</span></button>').join('') + '</div>';
     box.innerHTML = '<h2>' + esc(t('sw.title')) + '</h2><p class="muted">' + esc(t('sw.intro')) + '</p>' +
       '<div class="sw-label">' + esc(t('sw.dirQ')) + '</div>' +
-      seg('dir', dir, [['cp', '🤝', 'sw.dirCP'], ['pc', '💕', 'sw.dirPC']]) +
+      seg('dir', dir, [['cp', '🤝', 'sw.dirCP'], ['pc', '🤗', 'sw.dirPC']]) +
       '<p class="muted" style="font-size:0.8rem; margin:0.3rem 0 0;">' + esc(t(dir === 'cp' ? 'sw.dirCPd' : 'sw.dirPCd')) + '</p>' +
       '<div class="sw-label">' + esc(t('sw.modeQ')) + '</div>' +
       seg('mode', mode, [['say', '🗣️', 'sw.modeSay'], ['pick', '👆', 'sw.modePick']]) +

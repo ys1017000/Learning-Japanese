@@ -11,11 +11,11 @@
         ['を (o)', 'The object: what you eat, see, do.', 'パスタ を たべる', 'pasuta o taberu', 'I eat pasta.', 'パスタを{食|た}べる'],
         ['に', 'A point: time (6じ に), place you go to / are at (いる・ある), person you meet or give to.', 'ろくじ に おきた', 'rokuji ni okita', 'I got up at six.', '{六時|ろくじ}に{起|お}きた'],
         ['で', 'Where an action happens, or "by / with" (train, phone).', 'カフェ で べんきょう する', 'kafe de benkyou suru', 'I study at a café.', 'カフェで{勉強|べんきょう}する'],
-        ['と', '"and" (between nouns) or "with" someone.', 'ようちゃん と えいが を みた', 'youchan to eiga o mita', 'I watched a movie with Yoh-chan.', 'ようちゃんと{映画|えいが}を{見|み}た'],
+        ['と', '"and" (between nouns) or "with" someone.', 'ともだち と えいが を みた', 'tomodachi to eiga o mita', 'I watched a movie with a friend.', '{友|とも}だちと{映画|えいが}を{見|み}た'],
         ['も', '"also / too". It replaces は, が, を.', 'わたし も いきたい', 'watashi mo ikitai', 'I want to go too.', 'わたしも{行|い}きたい']
       ],
       tips: [
-        ['は vs が: は = "talking about…", が = "it is THIS one". Question words always take が: だれ が きた？ (Who came?). The answer too: ようちゃん が きた.', 'は ＝ 「〜について いうと」、が ＝ 「これ が」。だれ・なに など の あと は いつも が：「だれ が きた？」→「ようちゃん が きた」。'],
+        ['は vs が: は = "talking about…", が = "it is THIS one". Question words always take が: だれ が きた？ (Who came?). The answer too: たなか さん が きた.', 'は ＝ 「〜について いうと」、が ＝ 「これ が」。だれ・なに など の あと は いつも が：「だれ が きた？」→「たなか さん が きた」。'],
         ['に vs で: に = where something IS or GOES (えき に いる), で = where something HAPPENS (えき で まつ).', 'に ＝ ある・いる・いく ばしょ（えき に いる）、で ＝ なにか を する ばしょ（えき で まつ）。'],
         ['In casual talk, は and を are often dropped: パスタ たべる？ ／ これ なに？', 'ふつう の かいわ では、は と を は よく はぶきます：「パスタ たべる？」「これ なに？」']
       ] },
@@ -51,8 +51,8 @@
         ['じゃん', '"isn\'t it? / you see!"', 'いい じゃん！', 'ii jan!', 'That\'s nice!', 'いいじゃん！']
       ] },
     { id: 'slang', icon: '🔥', title: 'Slang with friends: マジ・ガチ・めっちゃ', titleJa: 'ともだち と の スラング：マジ・ガチ・めっちゃ',
-      intro: 'Young people use these with close friends all the time. Use them only with friends (and Yoh-chan!) — never at work, in shops, or with people you just met.',
-      introJa: 'わかい ひと が なかよし の ともだち と いつも つかう ことば。ともだち（と ようちゃん！）だけ に つかおう。しごと・おみせ・はじめて の ひと には つかわない。',
+      intro: 'Young people use these with close friends all the time. Use them only with friends — never at work, in shops, or with people you just met.',
+      introJa: 'わかい ひと が なかよし の ともだち と いつも つかう ことば。ともだち だけ に つかおう。しごと・おみせ・はじめて の ひと には つかわない。',
       rows: [
         ['マジ（で）', '"for real / seriously" = ほんとう（に）', 'マジ で？', 'maji de?', 'Really?', 'マジで？'],
         ['ガチ（で）', 'same as マジ — "seriously / totally"', 'ガチ で たのしかった！', 'gachi de tanoshikatta!', 'It was seriously fun!', 'ガチで{楽|たの}しかった！'],
@@ -71,7 +71,7 @@
       ],
       tips: [
         ['In the app, slang appears as a 3rd form: tap a card → casual → 🔥 slang → polite. Not every sentence has slang — only the ones where friends really talk like that.', 'アプリ では、カード を タップ すると ふつう → 🔥 スラング → ていねい と かわります。スラング は、ともだち が ほんとう に そう いう ぶん だけ に あります。'],
-        ['Slang changes fast. If a word sounds strange to Yoh-chan, just ask him!', 'スラング は すぐ かわります。へん に きこえたら ようちゃん に きいて ね！']
+        ['Slang changes fast. If a word sounds strange, ask a Japanese friend!', 'スラング は すぐ かわります。へん に きこえたら にほんじん の ともだち に きいて ね！']
       ] },
     { id: 'omit', icon: '🫥', title: 'Leaving words out', titleJa: 'いわなくて いい ことば',
       intro: 'Japanese often drops "I" and "you" when it\'s clear. Saying わたし は… every time sounds stiff. Let the situation do the work.',
@@ -80,7 +80,7 @@
         ['(あなた は) もう たべた？', 'you → dropped', 'もう たべた？', 'mou tabeta?', 'Did (you) eat already?', 'もう{食|た}べた？'],
         ['(わたし は) つかれた', 'I → dropped', 'つかれた〜', 'tsukareta~', '(I\'m) tired~', '{疲|つか}れた〜'],
         ['(それ は) おいしい', 'it → dropped', 'おいしい！', 'oishii!', '(It\'s) delicious!', 'おいしい！'],
-        ['あなた → name', 'あなた can sound cold. Use the person\'s name.', 'ようちゃん は なに に する？', 'youchan wa nani ni suru?', 'What will you (Yoh-chan) have?', 'ようちゃんは{何|なに}にする？']
+        ['あなた → name', 'あなた can sound cold. Use the person\'s name.', 'たなか さん は なに に する？', 'tanaka san wa nani ni suru?', 'What will you (Tanaka-san) have?', '{田中|たなか}さんは{何|なに}にする？']
       ] },
     { id: 'numbers', icon: '🔢', title: 'Numbers, counters, time & dates', titleJa: 'かず・かぞえかた・じかん・ひにち',
       intro: 'Japanese counts things with "counters". The most useful ones are below. ⚠️ = special reading.',
@@ -130,7 +130,7 @@
     ['えき', 'で', 'まってる ね', 'I\'ll wait at the station.', ['に', 'を', 'は'], 'で = where you DO something (wait)'],
     ['いま えき', 'に', 'いる よ', 'I\'m at the station now.', ['で', 'を', 'が'], 'に = where you ARE (いる)'],
     ['カフェ', 'で', 'べんきょう する', 'I study at a café.', ['に', 'を', 'が'], 'で = where an action happens'],
-    ['ようちゃん', 'と', 'えいが を みた', 'I watched a movie with Yoh-chan.', ['に', 'を', 'で'], 'と = with someone'],
+    ['ともだち', 'と', 'えいが を みた', 'I watched a movie with a friend.', ['に', 'を', 'で'], 'と = with someone'],
     ['わたし', 'も', 'いきたい', 'I want to go too.', ['は', 'を', 'に'], 'も = too / also'],
     ['だれ', 'が', 'きた の？', 'Who came?', ['は', 'を', 'で'], 'Question words take が, never は'],
     ['ろくじ', 'に', 'おきた', 'I got up at six.', ['で', 'を', 'が'], 'に = a point in time'],
@@ -141,7 +141,7 @@
     ['てがみ', 'を', 'かいた', 'I wrote a letter.', ['が', 'に', 'で'], 'を = the thing you write'],
     ['うち', 'に', 'かえる', 'I\'m going home.', ['で', 'を', 'が'], 'に = where you go (へ is OK too)'],
     ['にほんご', 'が', 'わかる？', 'Do you understand Japanese?', ['を', 'に', 'で'], 'わかる takes が'],
-    ['ようちゃん', 'に', 'プレゼント を あげた', 'I gave Yoh-chan a present.', ['を', 'で', 'と'], 'に = the person you give to'],
+    ['ともだち', 'に', 'プレゼント を あげた', 'I gave my friend a present.', ['を', 'で', 'と'], 'に = the person you give to'],
     ['スマホ', 'で', 'しゃしん を とった', 'I took a photo with my phone.', ['に', 'を', 'が'], 'で = with a tool']
   ];
   window.CJ_BASICS = { SECTIONS, SOUNDS, PARTICLE_Q };

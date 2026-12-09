@@ -1,5 +1,5 @@
 /* 🎧 長文リスニング（listen.html）のデータ
-   ようちゃん が マルちゃん に 話す、ふだん の 話し言葉 の 長文（作った文。実際 の 会話 では ない）。
+   ともだち が マルちゃん に 話す、ふだん の 話し言葉 の 長文（作った文。実際 の 会話 では ない）。
    s: [日本語, 英語]
      日本語 は ことば ごと に スペース で 区切る（ひらがな 表示 の とき だけ スペース を 見せる）。漢字 は {漢字|よみ}。
      [[表示]] が 聞き取り の ターゲット。活用 した 形 は [[表示=辞書の形]]（例：[[{寒|さむ}かった=さむい]]）
@@ -51,7 +51,7 @@
 
   window.LISTEN_LONG = [
     { id: 'J01', lv: 1, title: ['A busy day at work', 'しごと が いそがしかった ひ'],
-      q: [[['How was Yoh-chan\'s day?', 'ようちゃん の いちにち は どうだった？'], [['Very busy', 'すごく いそがしかった'], ['Relaxing', 'ゆっくり できた'], ['He was sick', 'びょうき だった']], 0],
+      q: [[['How was your friend\'s day?', 'ともだち の いちにち は どうだった？'], [['Very busy', 'すごく いそがしかった'], ['Relaxing', 'ゆっくり できた'], ['He was sick', 'びょうき だった']], 0],
           [['What will he do tonight?', 'こんや は なに を する？'], [['Go to bed early', 'はやく ねる'], ['Go out to eat', 'ごはん を たべに いく'], ['Study', 'べんきょう する']], 0]],
       s: [
         ['{今日|きょう} は {仕事|しごと} が [[すごく]] [[{忙|いそが}しかった=いそがしい]]。', 'Work was really busy today.'],
@@ -64,7 +64,7 @@
         ['マルちゃん も {勉強|べんきょう} [[{頑張|がんば}って=がんばる]] ね！', 'Good luck with your studies too!']
       ] },
     { id: 'J02', lv: 1, title: ['What to eat tonight?', 'こんや なに たべる？'],
-      q: [[['What does Yoh-chan want to eat?', 'ようちゃん は なに が たべたい？'], [['Ramen', 'ラーメン'], ['Sushi', 'おすし'], ['Pizza', 'ピザ']], 0],
+      q: [[['What does your friend want to eat?', 'ともだち は なに が たべたい？'], [['Ramen', 'ラーメン'], ['Sushi', 'おすし'], ['Pizza', 'ピザ']], 0],
           [['Where will they meet?', 'どこ で あう？'], [['At the station', 'えき'], ['At the restaurant', 'おみせ'], ['At home', 'いえ']], 0]],
       s: [
         ['ねえ、{今夜|こんや} {何|なに} [[{食|た}べたい=たべる]]？', 'Hey, what do you want to eat tonight?'],
@@ -77,7 +77,7 @@
       ] },
     { id: 'J03', lv: 1, title: ['A lazy Sunday at home', 'いえ で ゆっくり する にちようび'],
       q: [[['What will they do?', 'ふたり は なに を する？'], [['Watch a movie at home', 'いえ で えいが を みる'], ['Go hiking', 'ハイキング に いく'], ['Go shopping', 'かいもの に いく']], 0],
-          [['Who will make lunch?', 'ひるごはん は だれ が つくる？'], [['Yoh-chan', 'ようちゃん'], ['Maru-chan', 'マルちゃん'], ['They will eat out', 'そと で たべる']], 0]],
+          [['Who will make lunch?', 'ひるごはん は だれ が つくる？'], [['Your friend', 'ともだち'], ['Maru-chan', 'マルちゃん'], ['They will eat out', 'そと で たべる']], 0]],
       s: [
         ['{今日|きょう} は {一日|いちにち} [[ゆっくり]] したい な。', 'I want to take it easy all day today.'],
         ['{外|そと} は [[{寒|さむ}い=さむい]] し、{家|いえ} で {映画|えいが} を [[{見|み}よう=みる]] よ。', 'It\'s cold outside, so let\'s watch a movie at home.'],
@@ -101,7 +101,7 @@
         ['[[{絶対|ぜったい}=ぜったい]] [[{楽|たの}しい=たのしい]] と [[{思|おも}う=おもう]]！', 'I think it will definitely be fun!']
       ] },
     { id: 'J05', lv: 2, title: ['Winter lights', 'ふゆ の イルミネーション'],
-      q: [[['When did Yoh-chan see the lights?', 'ようちゃん は いつ イルミネーション を みた？'], [['On the way home from work', 'しごと の かえり'], ['On Sunday', 'にちようび'], ['Last year', 'きょねん']], 0],
+      q: [[['When did your friend see the lights?', 'ともだち は いつ イルミネーション を みた？'], [['On the way home from work', 'しごと の かえり'], ['On Sunday', 'にちようび'], ['Last year', 'きょねん']], 0],
           [['What will they drink after?', 'みた あと に なに を のむ？'], [['Something warm', 'あたたかい のみもの'], ['Beer', 'ビール'], ['Nothing', 'なにも のまない']], 0]],
       s: [
         ['{最近|さいきん} {急|きゅう}に [[{寒|さむ}く=さむい]] なった ね。', 'It suddenly got cold recently, didn\'t it?'],
@@ -114,7 +114,7 @@
         ['{写真|しゃしん} も いっぱい {撮|と}ろう ね！', 'Let\'s take lots of photos too!']
       ] },
     { id: 'J06', lv: 3, title: ['Change of plans', 'よてい を かえよう'],
-      q: [[['Why are they changing plans?', 'どうして よてい を かえる？'], [['Rain is forecast', 'あめ の よほう だから'], ['Yoh-chan is sick', 'ようちゃん が びょうき だから'], ['The café is closed', 'カフェ が やすみ だから']], 0],
+      q: [[['Why are they changing plans?', 'どうして よてい を かえる？'], [['Rain is forecast', 'あめ の よほう だから'], ['The friend is sick', 'ともだち が びょうき だから'], ['The café is closed', 'カフェ が やすみ だから']], 0],
           [['What is the new plan?', 'あたらしい よてい は？'], [['Sleep in and go to a café', 'ゆっくり ねて カフェ に いく'], ['Go hiking anyway', 'やっぱり ハイキング に いく'], ['Stay home all day', 'いちにち いえ に いる']], 0]],
       s: [
         ['{明日|あした} の ハイキング なんだ けど、{天気予報|てんきよほう} を [[{見|み}たら=みる]] {雨|あめ} だって。', 'About tomorrow\'s hike — I checked the forecast, and it says rain.'],
@@ -151,7 +151,7 @@
         ['あ、あそこ の {夜景|やけい} も [[エモい=エモい]] らしい よ。', 'Oh, and they say the night view there is really moving.']
       ] },
     { id: 'S03', lv: 3, slang: true, title: ['🔥 Horror movie night', '🔥 ホラー えいが の よる'],
-      q: [[['How was the movie for Yoh-chan?', 'ようちゃん に とって えいが は どうだった？'], [['Seriously scary', 'ガチで こわかった'], ['Boring', 'つまらなかった'], ['Funny', 'おもしろかった']], 0],
+      q: [[['How was the movie for your friend?', 'ともだち に とって えいが は どうだった？'], [['Seriously scary', 'ガチで こわかった'], ['Boring', 'つまらなかった'], ['Funny', 'おもしろかった']], 0],
           [['What does he want to watch next time?', 'つぎ は なに を みたい？'], [['A really moving movie', 'エモい えいが'], ['Another horror movie', 'また ホラー'], ['A comedy', 'コメディ']], 0]],
       s: [
         ['ねえ、{昨日|きのう} の ホラー {映画|えいが}、[[ガチで=ガチで]] [[{怖|こわ}かった=こわい]] んだけど。', 'Hey, that horror movie yesterday was seriously scary.'],

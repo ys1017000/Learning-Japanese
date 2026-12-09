@@ -116,7 +116,7 @@
           return it ? CJ.flipHtml(key, it, rflip[key]) : '';
         }).join('') + '</div>';
       }
-      // この文の漢字・単語へのリンク、ネイティブの使い方、ようちゃんに質問
+      // この文の漢字・単語へのリンク、ネイティブの使い方、質問
       const it = B.byKey['card:' + c.id];
       html += '<div style="text-align:left;">' + B.linksHtml(it) + CJ.extLinks(c.c) +
         '<div style="text-align:right;">' + CJ.askLink(c.c[0] + ' / ' + c.p[0] + ' (' + c.en + ')') + '</div></div>';

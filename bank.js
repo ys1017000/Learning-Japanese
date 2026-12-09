@@ -7,7 +7,7 @@
   const E = window.CJ_EXAMPLES ? window.CJ_EXAMPLES.EXAMPLES : [], K = window.CJ_KANJI ? window.CJ_KANJI.KANJI : [], W = window.CJ_WORDS ? window.CJ_WORDS.WORDS : [];
   const items = [];
   D.CARDS.forEach(c => items.push({ key: 'card:' + c.id, src: 'card', en: c.en, c: c.c, p: c.p, tag: '', pw: c.pw, only: c.only }));
-  // カードの「こたえかた」。r[4] = ていねい な こたえ（あれば タップ で切り替え）。ない もの は カード と 同じ 場面（💕/🏫）
+  // カードの「こたえかた」。r[4] = ていねい な こたえ（あれば タップ で切り替え）。ない もの は カード と 同じ 場面（🤗/🏫）
   D.CARDS.forEach(c => (c.r || []).forEach((r, i) => {
     const f = [r[0], r[1], r[3]], pf = r[4] || f, only = r[4] ? c.only : (c.only || 'c');
     items.push({ key: 'rp:' + c.id + ':' + i, src: 'rp', en: r[2], c: only === 'p' ? pf : f, p: only === 'c' ? f : pf, tag: '', only });

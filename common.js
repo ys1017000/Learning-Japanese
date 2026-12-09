@@ -4,8 +4,8 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v63';
-  const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: ようちゃんへの質問(asks)・都道府県(pref)。古い形もそのまま読める
+  const APP_VERSION = 'v64';
+  const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
   const KEY_PT = 'cj_pt';             // 🔁 型 の 記録（⭕△❌ の 回数・最後 の 結果・日付）。バックアップ 対象
@@ -26,7 +26,7 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'pink', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = ようちゃん の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'pink', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky'];
   function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
@@ -106,7 +106,7 @@
   }
 
   /* ---------- ☰ メニュー（左上）。画面下 の バー の かわり ----------
-     タップ で 左 から 開く。今 の ページ は 色 つき。ようちゃん用 は data-dev（かくし モード の とき だけ） */
+     タップ で 左 から 開く。今 の ページ は 色 つき。かんり用 は data-dev（かくし モード の とき だけ） */
   const MENU = [
     [null, [['index.html', '🏠', 'nav.home'], ['practice.html', '🔥', 'home.m.today']]],
     ['sub.gPractice', [['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['listen.html', '🎧', 'menu.listen'], ['kanji.html', '✍️', 'home.m.kanji'], ['words.html', '📝', 'home.m.words'], ['quiz.html', '❓', 'home.m.quiz']]],
@@ -486,7 +486,7 @@
     }
     touchToday(d); saveData(d); updateStreakBadge();
   }
-  // 💌 ようちゃんへの質問・おねがい
+  // 💌 質問・おねがい
   function addAsk(type, text, ctx) {
     const d = getData();
     const a = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), type, text, ctx: ctx || '', done: false };
@@ -632,7 +632,7 @@
     if (!getPrefs().voiceNoted) { setPref('voiceNoted', true); setTimeout(() => toast(t('voice.caution')), 400); }
     return true;
   }
-  /* ---------- ようちゃん の こえ（録音した声） ----------
+  /* ---------- 録音 の こえ（録音した声） ----------
      声のファイル名：ひらがな（スペース・〜なし）から作る短い番号。v_xxxxxxxx.wav
      ① この スマホ で 録音した声（IndexedDB）→ ② サイトの voices フォルダ（voices/index.json に一覧・WAV も同じ場所）→ ③ 機械の声 の順に使う */
   const VOICE_DIR = 'voices/';   // GitHub の voices フォルダ に WAV と index.json を置く（いちばん上 だと 一覧 が 1000件 で きれる ため）
@@ -674,7 +674,7 @@
   }
   function localVoiceRecords() { return idbAll(); }
   function siteVoiceIds() { return Array.from(siteVoices); }
-  // 🔊 ボタンに ●（ようちゃん の こえ あり）の印をつける。あとから出てくるボタンにも つける
+  // 🔊 ボタンに ●（録音 の こえ あり）の印をつける。あとから出てくるボタンにも つける
   function markVoiceButtons(root) {
     (root || document).querySelectorAll('[data-say]').forEach(b => b.classList.toggle('has-voice', !!hasVoice(b.dataset.say)));
   }
@@ -879,7 +879,7 @@
       (tag.length <= 20 ? a('https://www.instagram.com/explore/tags/' + encodeURIComponent(tag) + '/', '# Instagram', 'Instagram: ' + tag) : '') +
       '</span>';
   }
-  // 💌 ようちゃん に きく（ask.html に、いま見ているものを書いて開く）
+  // 💌 質問 する（ask.html に、いま見ているものを書いて開く）
   function askLink(ctx) { return '<a class="ask-link" href="ask.html?ctx=' + encodeURIComponent(String(ctx || '').slice(0, 200)) + '" aria-label="' + esc(t('ask.btn')) + '">💌</a>'; }
 
   /* ---------- タップで ふつう ⇔ ていねい が切り替わるカード（ぶんぽう・かんじ・たんご・ガイド で共通） ----------
@@ -891,7 +891,7 @@
     if (isP === 's') return '<span class="reg slang">' + t('reg.slang') + '</span><span class="flip-who">' + esc(t('who.s')) + '</span><span class="flip-hint">' + esc(t('tap.short')) + '</span>';
     if (only) return '<span class="reg ' + (only === 'p' ? 'polite' : 'casual') + '">' + t(only === 'p' ? 'reg.polite' : 'reg.casual') + '</span>' +
       '<span class="flip-hint">' + esc(hasS && only === 'c' ? t('tap.toSlang') : t(only === 'p' ? 'tap.onlyP' : 'tap.onlyC')) + '</span>';
-    // だれ に 言う？（ていねい ＝ しごと・おみせ・はじめての人、ふつう ＝ ようちゃん・ともだち）
+    // だれ に 言う？（ていねい ＝ しごと・おみせ・はじめての人、ふつう ＝ ともだち・かぞく）
     return '<span class="reg ' + (isP ? 'polite' : 'casual') + '">' + t(isP ? 'reg.polite' : 'reg.casual') + '</span>' +
       (same ? '' : '<span class="flip-who">' + esc(t(isP ? 'who.p' : 'who.c')) + '</span>') + '<span class="flip-hint">' + esc(t(same && !hasS ? 'tap.same' : 'tap.short')) + '</span>';
   }
@@ -1056,7 +1056,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
   }
 
-  /* ようちゃん モード：録音・バックアップ など ようちゃん が いじる ところ は、この端末で モード を ON にした ときだけ 出す。
+  /* かんり モード：録音・バックアップ など かんりしゃ が いじる ところ は、この端末で モード を ON にした ときだけ 出す。
      ホームの いちばん下の version を 5回 タップ で ON／OFF（端末ごと。バックアップ には ふくめない） */
   const KEY_DEV = 'cj_dev';
   const isDev = () => safeGet(KEY_DEV) === '1';

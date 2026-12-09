@@ -18,7 +18,7 @@
       slots: [['take a photo', '{写真|しゃしん} {撮|と}って', 'しゃしん とって'], ['sit here', 'ここ {座|すわ}って', 'ここ すわって'],
         ['say it one more time', 'もう {一回|いっかい} {言|い}って', 'もう いっかい いって'], ['open the window', '{窓|まど} {開|あ}けて', 'まど あけて'], ['eat this', 'これ {食|た}べて', 'これ たべて']],
       notes: [['Sightseeing — at a temple or a pretty café', 'Softer: とっても だいじょうぶ？ · To staff: とっても いいですか？'], ['At a café, you see an empty seat', 'すわる → すわって. To strangers: ここ、 いいですか？'],
-        ['Practicing Japanese with Yoh-chan', 'いう → いって. Also: もう いっかい やって みて いい？'], ['At home, the room is warm', 'あける → あけて · close: しめて'], ['At home, snacks on the table', 'たべる → たべて. Also: これ たべて いい？']] },
+        ['Practicing Japanese with a friend', 'いう → いって. Also: もう いっかい やって みて いい？'], ['At home, the room is warm', 'あける → あけて · close: しめて'], ['At home, snacks on the table', 'たべる → たべて. Also: これ たべて いい？']] },
     { id: 'te-kureru', chunk: '〜てくれる？', group: 'ask', pre: '', post: 'くれる？', join: ' ', en: 'Could you {}?',
       note: 'て-form + くれる？ = a friendly request. Softer: 〜て くれない？ · Polite: 〜て もらえますか？',
       slots: [['take a photo of us', '{写真|しゃしん} {撮|と}って', 'しゃしん とって'], ['pass the salt', 'お{塩|しお} {取|と}って', 'おしお とって'],
@@ -58,12 +58,12 @@
     { id: 'ga-oishii', chunk: '〜がおいしい', group: 'feel', pre: '', post: 'が おいしい！', join: ' ', en: '{} is delicious!',
       note: '〜が おいしい = ~ is delicious. In talk, people often drop が: この ラーメン、 おいしい！',
       slots: [['The ramen here', 'ここの ラーメン', 'ここ の ラーメン'], ['Japanese rice', '{日本|にほん}の お{米|こめ}', 'にほん の おこめ'],
-        ['The fish in this town', 'この {町|まち}の お{魚|さかな}', 'この まち の おさかな'], ['Yoh-chan\'s curry', 'ようちゃんの カレー', 'ようちゃん の カレー'], ['Beer after a bath', 'お{風呂|ふろ}の あとの ビール', 'おふろ の あと の ビール']],
+        ['The fish in this town', 'この {町|まち}の お{魚|さかな}', 'この まち の おさかな'], ['My friend\'s curry', '{友|とも}だちの カレー', 'ともだち の カレー'], ['Beer after a bath', 'お{風呂|ふろ}の あとの ビール', 'おふろ の あと の ビール']],
       notes: [['At a ramen shop', 'Stronger: めっちゃ おいしい！'], ['Eating at a Japanese restaurant', 'お makes it polite and soft: おこめ, おさかな'],
         ['Traveling by the sea', 'Also: さかな が しんせん (fresh)'], ['Dinner at home', 'Also: また つくって ね！'], ['Relaxing at home at night', 'Also: さいこう！ (the best!)']] },
     { id: 'ga-tanoshikatta', chunk: '〜が楽しかった', group: 'feel', pre: '', post: 'が {楽|たの}しかった', join: ' ', en: '{} was fun.',
       note: 'たのしい → たのしかった (past). Add ね to share the feeling: 〜が たのしかった ね',
-      slots: [['Today\'s date', '{今日|きょう}の デート', 'きょう の デート'], ['The trip to Kyoto', '{京都|きょうと} {旅行|りょこう}', 'きょうと りょこう'], ['The festival', 'お{祭|まつ}り', 'おまつり'],
+      slots: [['Today\'s outing', '{今日|きょう}の おでかけ', 'きょう の おでかけ'], ['The trip to Kyoto', '{京都|きょうと} {旅行|りょこう}', 'きょうと りょこう'], ['The festival', 'お{祭|まつ}り', 'おまつり'],
         ['Cooking together', 'いっしょに {作|つく}るの', 'いっしょ に つくる の'], ['Karaoke', 'カラオケ', 'カラオケ']],
       notes: [['Saying goodbye after a date', 'Also: きょう たのしかった ね！'], ['Talking after a trip', 'Also: また いきたい ね'], ['Walking home from a summer festival', 'Also: すごく たのしかった！'],
         ['At home after dinner', 'Doing something = verb + の (つくる の)'], ['After a night out', 'Also: また いこう ね！']] },
@@ -102,7 +102,7 @@
       slots: [['Work is from 9 to 5.', '{仕事|しごと}は {九時|くじ}から {五時|ごじ}', 'しごと は くじ から ごじ'], ['The shop is open from 10 to 8.', 'お{店|みせ}は {十時|じゅうじ}から {八時|はちじ}', 'おみせ は じゅうじ から はちじ'],
         ['My days off are Saturday to Monday.', '{休|やす}みは {土曜|どよう}から {月曜|げつよう}', 'やすみ は どよう から げつよう'], ['The trip is from the 3rd to the 5th.', '{旅行|りょこう}は {三日|みっか}から {五日|いつか}', 'りょこう は みっか から いつか'],
         ['Lunch is from 12 to 1.', 'ランチは {十二時|じゅうにじ}から {一時|いちじ}', 'ランチ は じゅうにじ から いちじ']],
-      notes: [['Telling Yoh-chan your work hours', 'Also: くじ から ごじ まで しごと だよ'], ['Checking shop hours on a trip', 'Also: はちじ まで やってる よ'],
+      notes: [['Telling a friend your work hours', 'Also: くじ から ごじ まで しごと だよ'], ['Checking shop hours on a trip', 'Also: はちじ まで やってる よ'],
         ['Making plans for a long weekend', 'Days: げつ・か・すい・もく・きん・ど・にち'], ['Planning a trip', 'Dates are special: みっか (3rd), いつか (5th)'], ['At work or school', 'Also: おひる は じゅうにじ から']] }
   ];
 

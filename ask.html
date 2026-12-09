@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Ask Yoh-chan – マルちゃんのペースでいいよ</title>
+<title>Ask a question – マルちゃんのペースでいいよ</title>
 <meta name="theme-color" content="#e0517a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -62,7 +62,7 @@
     $('instaUser').value = instaUser();
     $('userTip').textContent = instaUser() ? '' : t('ask.instaNoUser');
   }
-  // ようちゃんに届くメッセージ（ようちゃんが読みやすいように、種類は日本語でも書く）
+  // おくる メッセージ（読みやすいように、種類は日本語でも書く）
   const TYPE_JA = { say: 'これを言いたい', read: '読み方を知りたい', kanji: '漢字について', voice: '読み上げの声がへん（正しい言い方を教えて）', q: 'わからないこと', feature: 'ほしい機能', other: 'その他' };
   function message(a) {
     return '【マルちゃんのペースでいいよ】' + TYPE_JA[a.type] + ' / ' + t('ask.t.' + a.type).replace(/^\S+\s/, '') + '\n' +
@@ -75,7 +75,7 @@
     $('text').value = ''; renderList(); CJ.toast(t('ask.saved'));
     return a;
   }
-  // インスタの DM は、文章を入れた状態で開く方法が無い。なので、先にコピーしてから ようちゃん との チャット を開く
+  // インスタの DM は、文章を入れた状態で開く方法が無い。なので、先にコピーしてから 相手 との チャット を開く
   // ユーザーネームが入っていれば ig.me/m/ユーザーネーム（その人との DM）、無ければ DM の一覧を開く
   function instaUser() { return String(CJ.getPrefs().instaUser || '').replace(/^@/, '').trim(); }
   async function sendInsta(a) {
