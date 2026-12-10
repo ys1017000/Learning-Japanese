@@ -89,7 +89,7 @@
     if (r.err) return '<div class="rd-result show" style="color:var(--bad);">' + esc(r.err) + '</div>';
     const ok = r.score >= CJ.PASS_SCORE;
     return '<div class="rd-result show"><span class="sc ' + (ok ? 'ok' : 'ng') + '">' + esc(t(ok ? 'rd.pass' : 'rd.retry', { s: r.score })) + '</span>' +
-      '<div class="muted">' + esc(t('rd.heard', { t: r.heard })) + '</div></div>';
+      '<div class="muted">' + esc(t('rd.heard', { t: r.heard })) + '</div>' + (r.same ? '<div class="muted">👍 ' + esc(t('rd.same')) + '</div>' : '') + '</div>';
   }
 
   function render() {
@@ -127,7 +127,7 @@
       onInterim: s => { if (results[n]) results[n].interim = s; const el = document.querySelector('#line' + n + ' .rd-result .muted'); if (el) el.textContent = s; else render(); },
       onFinal: alts => {
         // ひらがな と 漢字の書き方 の両方と比べる（スマホは漢字で聞き取ることが多い）
-        const r = CJ.scoreJa([f[0], K.plain(f[2])], alts);
+        const r = CJ.scoreJa([f[0], f[2]], alts);
         results[n] = r;
         CJ.recordRead(k, r.score);
       },

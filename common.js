@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v66';
+  const APP_VERSION = 'v67';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -783,18 +783,64 @@
     }
     return Array.from(a).map((ch, k) => ({ ch, ok: marks[k] }));
   }
+  /* 同じ 意味 なら 正解 に する ための そろえ方（v67）
+     ① 漢字 → ひらがな：音声認識 は「少し」「すこし」の どちら で 返す か わからない ので、
+        答え の {漢字|よみ}・CJ_JK（ふりがな表）・漢字 の ことば から 読み を 引いて ひらがな に そろえる
+     ② 同じ 意味 の ことば を 1つ に そろえる（すこし → ちょっと など）。先頭 が そろえる 先 */
+  const SAME_MEANING = [
+    ['ちょっと', 'すこし', 'ちょい'],
+    ['すごく', 'とても', 'めっちゃ', 'めちゃくちゃ', 'めちゃ'],
+    ['わたし', 'わたくし', 'あたし'],
+    ['ほんと', 'ほんとう'],
+    ['ありがと', 'ありがとう'],
+    ['すみません', 'すいません'],
+    ['いっぱい', 'たくさん'],
+    ['いま', 'いまから'],
+  ];
+  let kanaMap = null;   // [漢字 の 書き方, ひらがな] の リスト（ながい 順）
+  function baseKanaMap() {
+    if (kanaMap) return kanaMap;
+    const m = {};
+    const addMk = s => String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, (_, k, r) => { if (k !== r) m[k] = r; return ''; });
+    const JK = window.CJ_JK || {};
+    Object.keys(JK).forEach(kana => { const kj = String(JK[kana]).replace(/\([^)]*\)/g, ''); if (kj && kj !== kana) m[kj] = kana; });
+    const K = window.CJ_KANJI && window.CJ_KANJI.KANJI;
+    if (K) K.forEach(k => (k.words || []).forEach(w => { const kj = plain(w[0]), r = reading(w[0]); if (kj !== r) m[kj] = r; addMk(w[0]); }));
+    kanaMap = Object.keys(m).sort((a, b) => b.length - a.length).map(k => [k, m[k]]);
+    return kanaMap;
+  }
+  function sameMeaning(s, extra) {
+    let x = s;
+    extra.forEach(([k, r]) => { x = x.split(k).join(r); });   // 答え 自身 の 読み を 先 に（いちばん 確か）
+    baseKanaMap().forEach(([k, r]) => { if (x.indexOf(k) >= 0) x = x.split(k).join(r); });
+    SAME_MEANING.forEach(g => { for (let i = 1; i < g.length; i++) x = x.split(g[i]).join(g[0]); });
+    return x;
+  }
   function scoreJa(targets, heardList) {
+    // targets は {漢字|よみ} つき でも よい（読み を そろえる の に つかう）
+    const extra = [];
+    targets.forEach(tg => String(tg || '').replace(/\{([^|}]+)\|([^}]+)\}/g, (_, k, r) => { if (k !== r) extra.push([k, r]); return ''; }));
+    extra.sort((a, b) => b[0].length - a[0].length);
+    targets = targets.map(plain);
+    let rawMax = -1;   // 読み・意味 を そろえない で の いちばん 高い 点
     let best = { score: -1, heard: heardList[0] || '', target: normJa(targets[0] || ''), marks: null };
     targets.forEach(tg => {
       const a = normJa(tg); if (!a) return;
+      const a2 = normJa(sameMeaning(a, extra));
       heardList.forEach(h => {
         const b = normJa(h);
-        const sc = Math.max(0, Math.round((1 - levenshtein(a, b) / Math.max(a.length, b.length)) * 100));
-        if (sc > best.score) best = { score: sc, heard: h, target: a, marks: null, b };
+        const sc0 = Math.max(0, Math.round((1 - levenshtein(a, b) / Math.max(a.length, b.length)) * 100));
+        if (sc0 > rawMax) rawMax = sc0;
+        if (sc0 > best.score) best = { score: sc0, heard: h, target: a, marks: null, b };
+        // 同じ 意味 に そろえて も くらべる（〇× は そろえた 形 で ぜんぶ 〇 に なる なら 答え の 文字 に 〇 を つける）
+        const b2 = normJa(sameMeaning(b, extra));
+        const sc = Math.max(0, Math.round((1 - levenshtein(a2, b2) / Math.max(a2.length, b2.length)) * 100));
+        if (sc > best.score) best = { score: sc, heard: h, target: a, marks: null, b, same: sc === 100 && sc0 < 100 };
       });
     });
     if (best.score < 0) best.score = 0;
-    best.marks = charMarks(best.target, best.b || normJa(best.heard));
+    if (rawMax >= 100) best.same = false;
+    best.marks = best.same ? Array.from(best.target).map(ch => ({ ch, ok: true })) : charMarks(best.target, best.b || normJa(best.heard));
     return best;
   }
 

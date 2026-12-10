@@ -134,7 +134,7 @@
     if (v.err) return '<div class="rd-result show">' + esc(v.err) + '</div>';
     const ok = v.score >= CJ.PASS_SCORE;
     return '<div class="rd-result show"><span class="sc ' + (ok ? 'ok' : 'ng') + '">🎙️ ' + esc(t(ok ? 'rd.pass' : 'rd.retry', { s: v.score })) + '</span>' +
-      '<div class="muted">' + esc(t('rd.heard', { t: v.heard })) + '</div>' +
+      '<div class="muted">' + esc(t('rd.heard', { t: v.heard })) + '</div>' + (v.same ? '<div class="muted">👍 ' + esc(t('rd.same')) + '</div>' : '') +
       (v.marks ? '<div class="vc-marks ja">' + v.marks.map(m => '<span class="' + (m.ok ? 'o' : 'x') + '">' + esc(m.ch) + '<i>' + (m.ok ? '〇' : '×') + '</i></span>').join('') + '</div>' : '') +
       '<div class="muted" style="font-size:0.75rem;">' + esc(t('vc.guide')) + '</div></div>';
   }
@@ -272,7 +272,7 @@
     const rec = CJ.listen({
       onInterim: x => { const r = $('vRes'); if (r) r.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening') + ' ' + x) + '</div>'; },
       // 採点：「表記（漢字まじり）」と「ひらがな」の 両方 と くらべて 高い方
-      onFinal: alts => { R.vres = CJ.scoreJa([s.kana, CJ.plain(s.kj)], alts); done(true); },
+      onFinal: alts => { R.vres = CJ.scoreJa([s.kana, s.kj], alts); done(true); },
       onError: m => { R.vres = { err: m }; done(false); },
       onState: on => { if (!on && btn) btn.classList.remove('on'); }
     });

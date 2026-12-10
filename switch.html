@@ -200,7 +200,7 @@
     if (v.err) return '<div class="rd-result show">' + esc(v.err) + '</div>';
     const ok = v.score >= CJ.PASS_SCORE;
     return '<div class="rd-result show" style="text-align:center;"><span class="sc ' + (ok ? 'ok' : 'ng') + '">' + esc(t(ok ? 'rd.pass' : 'rd.retry', { s: v.score })) + '</span>' +
-      '<div class="muted">' + esc(t('rd.heard', { t: v.heard })) + '</div>' +
+      '<div class="muted">' + esc(t('rd.heard', { t: v.heard })) + '</div>' + (v.same ? '<div class="muted">👍 ' + esc(t('rd.same')) + '</div>' : '') +
       (v.marks ? '<div class="vc-marks ja">' + v.marks.map(m => '<span class="' + (m.ok ? 'o' : 'x') + '">' + esc(m.ch) + '<i>' + (m.ok ? '〇' : '×') + '</i></span>').join('') + '</div>' : '') + '</div>';
   }
 
@@ -211,7 +211,7 @@
     const r = $('vRes'); if (r) r.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening')) + '</div>';
     const rec = CJ.listen({
       onInterim: s => { const r = $('vRes'); if (r) r.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening') + ' ' + s) + '</div>'; },
-      onFinal: alts => { st.vres = CJ.scoreJa([to[0], CJ.plain(to[2])], alts); st.shown = true; render(); },
+      onFinal: alts => { st.vres = CJ.scoreJa([to[0], to[2]], alts); st.shown = true; render(); },
       onError: m => { st.vres = { err: m }; render(); },
       onState: on => { if (!on && btn) btn.classList.remove('on'); }
     });
