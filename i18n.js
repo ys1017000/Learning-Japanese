@@ -34,6 +34,7 @@ window.CJ_I18N = {
   'st.cards': ['cards learned', 'おぼえた カード'],
   'st.kanji': ['kanji learned', 'おぼえた かんじ'],
   'st.acc': ['quiz correct', 'クイズ の せいかい'],
+  'st.voices': ['🎙️ sentences with a real voice', '🎙️ ほんもの の こえ の 文'],
   'st.streak': ['days in a row', 'れんぞく にっすう'],
   'home.mistakes': ['🎯 Review my mistakes ({n})', '🎯 まちがい を ふくしゅう（{n}）'],
   'home.tip': ['💡 Tip of the day', '💡 きょう の ヒント'],

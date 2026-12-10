@@ -37,6 +37,7 @@
       <div><div class="stat-number" id="stWords">0</div><div class="stat-label" data-i18n="st.words"></div></div>
       <div><div class="stat-number" id="stPref">0</div><div class="stat-label">🗾 / 47</div></div>
       <div><div class="stat-number" id="stAcc">–</div><div class="stat-label" data-i18n="st.acc"></div></div>
+      <div><div class="stat-number" id="stVoices">–</div><div class="stat-label" data-i18n="st.voices"></div></div>
     </div>
     <a class="btn" id="mistakeBtn" href="quiz.html?mode=mistakes" style="display:none; margin-top:1rem; background:#be123c;"></a>
   </div>
@@ -83,6 +84,8 @@
     $('stWords').textContent = d.words.filter(x => ws.has(x)).length + '/' + ws.size;
     $('stPref').textContent = d.pref.length;
     $('stAcc').textContent = d.quiz.total ? Math.round(d.quiz.correct / d.quiz.total * 100) + '%' : '–';
+    // 🎙️ ほんもの の 声 で 録音 した 文 の 数（voices/index.json）
+    CJ.voicesReady.then(() => { const n = CJ.siteVoiceIds().length; $('stVoices').textContent = n ? n.toLocaleString('en-US') : '–'; });
     const nWrong = Object.keys(d.wrong).length;
     $('mistakeBtn').style.display = nWrong ? '' : 'none';
     $('mistakeBtn').textContent = t('home.mistakes', { n: nWrong });
