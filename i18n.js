@@ -399,6 +399,7 @@ window.CJ_I18N = {
   'rec.onlyTodo': ['Only sentences not recorded yet', 'まだ ろくおん して いない ぶん だけ'],
   'rec.count': ['{n} / {m} recorded', '{n} / {m} ろくおん ずみ'],
   'rec.g.cards': ['🃏 Polite ⇔ Casual cards', '🃏 ていねい ⇔ ふつう の カード'],
+  'rec.g.slang': ['🔥 Slang', '🔥 スラング'],
   'rec.g.sounds': ['👂 っ / long sounds (pairs)', '👂 っ・のばす おと（ペア）'],
   'rec.g.patterns': ['🔁 Patterns', '🔁 かた'],
   'rec.g.basics': ['🧱 Basics & particles', '🧱 きほん・じょし'],
