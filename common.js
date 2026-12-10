@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v67';
+  const APP_VERSION = 'v68';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -816,6 +816,12 @@
     SAME_MEANING.forEach(g => { for (let i = 1; i < g.length; i++) x = x.split(g[i]).join(g[0]); });
     return x;
   }
+  // 🎨 ニュアンス（nuance-data.js が ある ページ だけ）
+  function nuanceOf(key) { const N = window.CJ_NUANCE; return (N && key && N[key]) || ''; }
+  function nuanceHtml(key, small) {
+    const s = nuanceOf(key); if (!s) return '';
+    return '<div class="nu-note"' + (small ? ' style="font-size:0.78rem;"' : '') + '>🎨 <b>' + esc(t('nu.label')) + ':</b> ' + esc(s) + '</div>';
+  }
   function scoreJa(targets, heardList) {
     // targets は {漢字|よみ} つき でも よい（読み を そろえる の に つかう）
     const extra = [];
@@ -1129,7 +1135,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

@@ -38,7 +38,7 @@
       r: [['げんき だよ！', 'genki da yo!', 'I\'m good!', '{元気|げんき}だよ！', ['げんき です！', 'genki desu!', '{元気|げんき}です！']], ['まあまあ かな', 'maamaa ka na', 'So-so, I guess.', 'まあまあかな', ['まあまあ です', 'maamaa desu', 'まあまあです']], ['ちょっと つかれた', 'chotto tsukareta', 'A little tired.', 'ちょっと{疲|つか}れた', ['ちょっと つかれました', 'chotto tsukaremashita', 'ちょっと{疲|つか}れました']]],
       pw: ['boss', 'teacher', 'new'] },
     { id: 'doudatta', s: 'daily', p: ['きょう は どう でした か？', 'kyou wa dou deshita ka?', '{今日|きょう}はどうでしたか？'], c: ['きょう どう だった？', 'kyou dou datta?', '{今日|きょう}どうだった？'], en: 'How was your day?',
-      note: 'A great question at the end of the day — it shows you care about his day.',
+      note: 'A great question at the end of the day — it shows you care about their day.',
       noteJa: 'いちにち の おわり に ぴったり の しつもん。あいて の いちにち を きに かけて いる こと が つたわります。',
       r: [['たのしかった よ！', 'tanoshikatta yo!', 'It was fun!', '{楽|たの}しかったよ！', ['たのしかった です！', 'tanoshikatta desu!', '{楽|たの}しかったです！']], ['いそがしかった〜', 'isogashikatta~', 'It was busy~', '{忙|いそが}しかった〜', ['いそがしかった です', 'isogashikatta desu', '{忙|いそが}しかったです']], ['ふつう かな', 'futsuu ka na', 'Normal, I guess.', '{普通|ふつう}かな', ['ふつう でした', 'futsuu deshita', '{普通|ふつう}でした']]],
       pw: ['boss', 'teacher'] },
@@ -188,9 +188,9 @@
     { id: 'yo', mark: '〜よ', romaji: '~yo', title: 'Telling news', titleJa: 'ニュース を おしえる',
       meaning: '"Just so you know!" — you tell the other person something new they don\'t know yet.',
       meaningJa: '「おしえて あげる ね！」 — あいて が まだ しらない あたらしい こと を つたえます。',
-      ex: [['ついた よ！', 'tsuita yo!', 'I\'m here!', 'He doesn\'t know you arrived — you tell him.', 'あなた が ついた こと を かれ は まだ しらない。', '{着|つ}いたよ！'],
-        ['これ おいしい よ', 'kore oishii yo', 'This is tasty!', 'He hasn\'t tried it yet — "you should try it!"', 'かれ は まだ たべて いない —「たべて みて！」', 'これおいしいよ'],
-        ['もう すぐ つく よ', 'mou sugu tsuku yo', 'I\'ll be there soon.', 'New info for him.', 'かれ に とって あたらしい じょうほう。', 'もうすぐ{着|つ}くよ']],
+      ex: [['ついた よ！', 'tsuita yo!', 'I\'m here!', 'Your friend doesn\'t know you arrived — you tell them.', 'あなた が ついた こと を ともだち は まだ しらない。', '{着|つ}いたよ！'],
+        ['これ おいしい よ', 'kore oishii yo', 'This is tasty!', 'Your friend hasn\'t tried it yet — "you should try it!"', 'ともだち は まだ たべて いない —「たべて みて！」', 'これおいしいよ'],
+        ['もう すぐ つく よ', 'mou sugu tsuku yo', 'I\'ll be there soon.', 'New info for your friend.', 'あいて に とって あたらしい じょうほう。', 'もうすぐ{着|つ}くよ']],
       tip: 'Too many よ can sound pushy, like "I\'m telling you!". Use it for real news.',
       tipJa: '「よ」 が おおすぎる と、おしつけて いる ように きこえる ことも。ほんとう の ニュース に つかおう。' },
     { id: 'ne', mark: '〜ね', romaji: '~ne', title: 'Sharing a feeling', titleJa: 'きもち を わけあう',
@@ -205,7 +205,7 @@
       meaning: 'Same as よ, but after a noun or a "na-word" (げんき, だいじょうぶ, きれい…) you add だ first.',
       meaningJa: '「よ」 と おなじ。でも めいし や 「な」 の ことば（げんき、だいじょうぶ、きれい…） の あと は 「だ」 を いれます。',
       ex: [['げんき だよ', 'genki da yo', 'I\'m good!', 'げんき is a na-word → だよ', 'げんき は 「な」 の ことば → だよ', '{元気|げんき}だよ'],
-        ['だいじょうぶ だよ', 'daijoubu da yo', 'I\'m OK. / It\'s OK.', 'To calm him down.', 'かれ を あんしん させる。', '{大丈夫|だいじょうぶ}だよ'],
+        ['だいじょうぶ だよ', 'daijoubu da yo', 'I\'m OK. / It\'s OK.', 'To calm your friend down.', 'ともだち を あんしん させる。', '{大丈夫|だいじょうぶ}だよ'],
         ['いま えき だよ', 'ima eki da yo', 'I\'m at the station now.', 'えき (station) is a noun → だよ', 'えき は めいし → だよ', '{今|いま}{駅|えき}だよ']],
       tip: 'After words ending in -い like おいしい or さむい, use only よ: おいしい よ ✓ / おいしい だよ ✗',
       tipJa: '「おいしい」「さむい」 の ような 「い」 で おわる ことば の あと は 「よ」 だけ：おいしい よ ✓ / おいしい だよ ✗' },
@@ -220,7 +220,7 @@
       meaning: 'A gentle, curious question. Very common between close friends.',
       meaningJa: 'やわらかくて、きょうみ の ある しつもん。なかよし の ともだち の あいだ で よく つかいます。',
       ex: [['どこ いく の？', 'doko iku no?', 'Where are you going?', 'Curious, not strict.', 'きびしく なく、しりたい だけ。', 'どこ{行|い}くの？'],
-        ['つかれてる の？', 'tsukareteru no?', 'Are you tired?', 'You notice he looks tired.', 'かれ が つかれて いる ように みえる。', '{疲|つか}れてるの？'],
+        ['つかれてる の？', 'tsukareteru no?', 'Are you tired?', 'You notice your friend looks tired.', 'ともだち が つかれて いる ように みえる。', '{疲|つか}れてるの？'],
         ['ほんと なの？', 'honto na no?', 'Is that really true?', 'After a noun or na-word → なの？', 'めいし の あと → なの？', '{本当|ほんと}なの？']],
       tip: 'Say it with a rising voice ↗. After a noun or na-word, use なの？ (げんき なの？).',
       tipJa: 'さいご を あげて ↗ いおう。めいし や 「な」 の ことば の あと は 「なの？」（げんき なの？）。' },
@@ -229,7 +229,7 @@
       meaningJa: 'じぶん に いう ような やわらかい きもち。メッセージ で ねがい を いう とき に ぴったり。',
       ex: [['あいたい な', 'aitai na', 'I want to see you…', 'A sweet DM to send.', 'あまい DM の ひとこと。', '{会|あ}いたいな'],
         ['いきたい な', 'ikitai na', 'I\'d love to go…', 'A soft hint.', 'やわらかい ヒント。', '{行|い}きたいな'],
-        ['いい な〜', 'ii na~', 'Lucky you! / That\'s nice~', 'When he tells you good news.', 'いい ニュース を きいた とき。', 'いいな〜']],
+        ['いい な〜', 'ii na~', 'Lucky you! / That\'s nice~', 'When a friend tells you good news.', 'いい ニュース を きいた とき。', 'いいな〜']],
       tip: 'Some men use な a lot when talking to themselves. For wishes like あいたい な, anyone can use it.',
       tipJa: 'ひとりごと で 「な」 を よく つかう おとこ の ひと も います。「あいたい な」 の ような ねがい は、だれ でも つかえます。' }
   ];
@@ -245,14 +245,14 @@
       ['さむい よ', 'samui yo', 'It\'s cold! (you\'ll need a coat)', 'さむい よ！（コート が いる よ）', '{寒|さむ}いよ'],
       ['さむい ね', 'samui ne', 'It\'s cold, isn\'t it? (we both feel it)', 'さむい ね（ふたり とも）', '{寒|さむ}いね'],
       ['さむい かな', 'samui ka na', 'I wonder if it will be cold.', 'さむい かなあ（まよい）', '{寒|さむ}いかな'],
-      ['さむい の？', 'samui no?', 'Are you cold? (asking him)', 'さむい の？（かれ に きく）', '{寒|さむ}いの？']] }
+      ['さむい の？', 'samui no?', 'Are you cold? (asking your friend)', 'さむい の？（ともだち に きく）', '{寒|さむ}いの？']] }
   ];
 
   /* 語尾クイズ。a が正解、w が まちがい（表示のときにシャッフルする） */
   const ENDING_QUIZ = [
     { id: 'e1', q: 'You tell a friend news they don\'t know: you have arrived.', qJa: 'ともだち が しらない ニュース：あなた は ついた。',
       a: ['ついた よ！', 'tsuita yo!'], w: [['ついた ね', 'tsuita ne'], ['ついた かな', 'tsuita ka na'], ['ついた の？', 'tsuita no?']],
-      why: 'よ = you give new information. He doesn\'t know you are there yet.', whyJa: '「よ」 = あたらしい じょうほう を つたえる。かれ は あなた が ついた こと を まだ しらない。' },
+      why: 'よ = you give new information. Your friend doesn\'t know you are there yet.', whyJa: '「よ」 = あたらしい じょうほう を つたえる。ともだち は あなた が ついた こと を まだ しらない。' },
     { id: 'e2', q: 'You are looking at the Christmas lights together. You share the feeling.', qJa: 'ふたり で イルミネーション を みて いる。きもち を わけあう。',
       a: ['きれい だね', 'kirei da ne'], w: [['きれい だよ', 'kirei da yo'], ['きれい かな', 'kirei ka na'], ['きれい なの？', 'kirei na no?']],
       why: 'ね = you both see it and feel it.', whyJa: '「ね」 = ふたり とも みて、かんじて いる。' },
@@ -267,7 +267,7 @@
       why: 'New info → よ. After -い words like おいしい, don\'t add だ: おいしい だよ is wrong.', whyJa: 'あたらしい じょうほう → 「よ」。「おいしい」 の あと に 「だ」 は いれない（おいしい だよ ✗）。' },
     { id: 'e6', q: 'Your friend is worried about you. Tell them you are fine.', qJa: 'ともだち が しんぱい して いる。だいじょうぶ だ と つたえる。',
       a: ['だいじょうぶ だよ', 'daijoubu da yo'], w: [['だいじょうぶ かな', 'daijoubu ka na'], ['だいじょうぶ の？', 'daijoubu no?'], ['だいじょうぶ だね', 'daijoubu da ne']],
-      why: 'You tell him something he doesn\'t know (you are OK) → だよ. だいじょうぶ is a na-word, so だ comes first.', whyJa: 'かれ が しらない こと を つたえる → 「だよ」。だいじょうぶ は 「な」 の ことば なので 「だ」 が はいる。' },
+      why: 'You tell your friend something they don\'t know (you are OK) → だよ. だいじょうぶ is a na-word, so だ comes first.', whyJa: 'ともだち が しらない こと を つたえる → 「だよ」。だいじょうぶ は 「な」 の ことば なので 「だ」 が はいる。' },
     { id: 'e7', q: 'You are both shivering on the street.', qJa: 'ふたり とも みち で ふるえて いる。',
       a: ['さむい ね', 'samui ne'], w: [['さむい よ', 'samui yo'], ['さむい かな', 'samui ka na'], ['さむい の？', 'samui no?']],
       why: 'You both feel it → ね.', whyJa: 'ふたり とも かんじて いる → 「ね」。' },
@@ -280,7 +280,7 @@
     { id: 'e10', q: 'Saying goodbye warmly: "See you tomorrow!"', qJa: 'あたたかい さようなら：「また あした！」',
       a: ['また あした ね', 'mata ashita ne'], w: [['また あした かな', 'mata ashita ka na'], ['また あした の？', 'mata ashita no?'], ['また あした だよ', 'mata ashita da yo']],
       why: 'ね makes a goodbye soft and warm.', whyJa: '「ね」 で さようなら が やわらかく、あたたかく なる。' },
-    { id: 'e11', q: 'Send him a DM: you miss him (a soft wish).', qJa: 'DM で 「あいたい」 きもち を おくる（やわらかい ねがい）。',
+    { id: 'e11', q: 'DM a close friend: you want to see them (a soft wish).', qJa: 'DM で 「あいたい」 きもち を おくる（やわらかい ねがい）。',
       a: ['あいたい な', 'aitai na'], w: [['あいたい だよ', 'aitai da yo'], ['あいたい の？', 'aitai no?'], ['あいたい かな', 'aitai ka na']],
       why: 'な = a soft feeling to yourself. あいたい ends in -い, so no だ.', whyJa: '「な」 = じぶん への やわらかい きもち。「あいたい」 は 「い」 で おわる ので 「だ」 は いらない。' },
     { id: 'e12', q: 'Your friend asks "げんき？". Answer that you are good.', qJa: 'ともだち が 「げんき？」 と きいた。げんき だ と こたえる。',

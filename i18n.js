@@ -143,6 +143,7 @@ window.CJ_I18N = {
   'rd.listening': ['🎙️ Listening… read now!', '🎙️ きいて います… よんで！'],
   'rd.heard': ['Heard: {t}', 'きこえた ことば：{t}'],
   'rd.pass': ['{s} points — great! 🎉', '{s}てん — すごい！ 🎉'],
+  'nu.label': ['Nuance', 'ニュアンス'],
   'rd.same': ['Different words, same meaning — that counts!', 'ことば は ちがう けど、いみ は おなじ — せいかい！'],
   'rd.retry': ['{s} points — try again 💪', '{s}てん — もう いちど 💪'],
   'rd.best': ['best {s}', 'さいこう {s}'],

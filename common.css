@@ -596,3 +596,7 @@ mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-v
 .wt-pop .wt-b { display: flex; gap: 6px; margin-top: 0.5rem; flex-wrap: wrap; }
 .wt-pop .wt-b button { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
 .wt-pop .wt-b button[data-wtx] { margin-left: auto; }
+
+/* 🎨 ニュアンス（v68） */
+.nu-note { font-size: 0.85rem; margin-top: 0.4rem; text-align: left; background: #eef6ff; border-left: 3px solid #60a5fa; border-radius: 10px; padding: 0.4rem 0.6rem; color: #1e3a5f; }
+.nu-note b { color: #1d4ed8; }

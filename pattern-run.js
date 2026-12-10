@@ -152,7 +152,7 @@
       '<div class="dr-en">' + esc(PT.enOf(p, i)) + '</div>';
     if (R.shown) {
       h += '<div class="pt-answer"><div class="k ja">' + answerHtml(p, i) + '</div><div class="romaji">' + esc(s.romaji) + '</div>' +
-        (nt[1] ? '<div class="dr-hint">💡 ' + esc(nt[1]) + '</div>' : '') + '</div>';
+        (nt[1] ? '<div class="dr-hint">💡 ' + esc(nt[1]) + '</div>' : '') + CJ.nuanceHtml('pt:' + p.id + ':' + i) + '</div>';
     }
     h += '<div class="pt-bar"><div id="ptBar"></div></div>' + dots;
     if (R.mode === 'tempo') {
@@ -196,7 +196,7 @@
       const s = PT.sentence(p, r.i), nt = PT.noteOf(p, r.i);
       return '<div class="pt-sum-row"><span class="pt-sum-mk">' + (R.mode === 'tempo' ? '・' : r.ok ? '⭕' : '❌') + '</span><div>' +
         '<div class="k ja">' + answerHtml(p, r.i) + ' ' + CJ.sayBtns(s.kana) + '</div><div class="muted">' + esc(PT.enOf(p, r.i)) + '</div>' +
-        (nt[1] ? '<div class="muted" style="font-size:0.8rem;">💡 ' + esc(nt[1]) + '</div>' : '') +
+        (nt[1] ? '<div class="muted" style="font-size:0.8rem;">💡 ' + esc(nt[1]) + '</div>' : '') + CJ.nuanceHtml('pt:' + p.id + ':' + r.i, true) +
         (r.score != null ? '<div class="muted" style="font-size:0.8rem;">🎙️ ' + r.score + ' ' + esc(L('points', 'てん')) + '</div>' : '') + '</div></div>';
     }).join('') + '</div>' +
       '<div class="dr-hint" style="margin-top:0.6rem;">🔑 <b>' + esc(L('Pattern point', 'かた の ポイント')) + ':</b> ' + esc(p.note) + '</div>';

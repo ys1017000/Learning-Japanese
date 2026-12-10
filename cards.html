@@ -43,6 +43,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="nuance-data.js"></script>
 <script src="common.js"></script>
 <script src="slang-data.js"></script>
 <script src="bank.js"></script>
@@ -109,6 +110,7 @@
       if (slangOf(c)) html += sideHtml(c, 's');   // 🔥 友だち どうし の もっと くだけた 言い方
       const note = CJ.tx(c, 'note');
       if (note) html += '<div class="note">💡 ' + esc(note) + '</div>';
+      html += CJ.nuanceHtml('card:' + c.id);
       if (c.r && c.r.length) {
         // こたえかた も タップ で 切り替え（ふつう → 🔥 スラング → ていねい）。ほか の ページ と 同じ カード
         html += '<div class="replies"><div class="t">' + esc(t('cards.howAnswer')) + '</div>' + c.r.map((r, ri) => {

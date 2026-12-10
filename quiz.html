@@ -27,6 +27,7 @@
 <script src="words-data.js"></script>
 <script src="basics-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="nuance-data.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -67,7 +68,7 @@
         const note = CJ.tx(c, 'note');
         return t(reg === 'polite' ? 'q.whyPolite' : 'q.whyCasual', { who: esc(CJ.tx(P, 'label')), tag }) +
           '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? esc(c.c[0]) : esc(c.p[0]) + ' ⇔ ' + esc(c.c[0])) + '</div>' +
-          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '');
+          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id);
       }
     };
   }
@@ -77,7 +78,7 @@
       opts: CJ.shuffle([{ t: q.a, ok: true }].concat(q.w.map(w => ({ t: w })))),
       answer: q.a[0],
       head: () => '<div class="q-who">💬</div><div class="q-text">' + esc(CJ.tx(q, 'q')) + '</div><div class="q-say">' + esc(t('q.whichRight')) + '</div>',
-      why: () => esc(CJ.tx(q, 'why'))
+      why: () => esc(CJ.tx(q, 'why')) + CJ.nuanceHtml('eq:' + q.id)
     };
   }
   // 漢字の読み上げ用（くんよみ、なければ おんよみ の最初）

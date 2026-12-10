@@ -65,7 +65,7 @@
       note: 'たのしい → たのしかった (past). Add ね to share the feeling: 〜が たのしかった ね',
       slots: [['Today\'s outing', '{今日|きょう}の おでかけ', 'きょう の おでかけ'], ['The trip to Kyoto', '{京都|きょうと} {旅行|りょこう}', 'きょうと りょこう'], ['The festival', 'お{祭|まつ}り', 'おまつり'],
         ['Cooking together', 'いっしょに {作|つく}るの', 'いっしょ に つくる の'], ['Karaoke', 'カラオケ', 'カラオケ']],
-      notes: [['Saying goodbye after a date', 'Also: きょう たのしかった ね！'], ['Talking after a trip', 'Also: また いきたい ね'], ['Walking home from a summer festival', 'Also: すごく たのしかった！'],
+      notes: [['Saying goodbye after a day out', 'Also: きょう たのしかった ね！'], ['Talking after a trip', 'Also: また いきたい ね'], ['Walking home from a summer festival', 'Also: すごく たのしかった！'],
         ['At home after dinner', 'Doing something = verb + の (つくる の)'], ['After a night out', 'Also: また いこう ね！']] },
     { id: 'wa-doko', chunk: '〜はどこ？', group: 'q', pre: '', post: 'は どこ？', join: ' ', en: 'Where is {}?',
       note: '〜は どこ？ = Where is ~? Polite (to staff): 〜は どこ ですか？',

@@ -46,6 +46,7 @@
 <script src="pattern-data.js"></script>
 <script src="slang-data.js"></script>
 <script src="bank.js"></script>
+<script src="nuance-data.js"></script>
 <script src="hints-data.js"></script>
 <script>
 (function () {
@@ -207,7 +208,7 @@
             '<div class="k ja">' + CJ.jaTapHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
           (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
           (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
-          hintHtml(x) +
+          hintHtml(x) + CJ.nuanceHtml(x.key) +
           '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
           // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
           '<div class="vc-tools">' +
