@@ -33,7 +33,7 @@
 (function () {
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const ROUND = 10;
-  const MODES = ['who', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
+  const MODES = ['who', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
   const WORDS = window.CJ_WORDS.WORDS, wordBy = {}; WORDS.forEach(w => { wordBy[w.id] = w; });
   const cardById = {}; D.CARDS.forEach(c => { cardById[c.id] = c; });
   const endById = {}; D.ENDING_QUIZ.forEach(q => { endById[q.id] = q; });
@@ -70,6 +70,21 @@
           '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? esc(c.c[0]) : esc(c.p[0]) + ' ⇔ ' + esc(c.c[0])) + '</div>' +
           (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id);
       }
+    };
+  }
+  /* 🎨 ニュアンス クイズ（v69）：場面 に いちばん 合う 言い方 を えらぶ。答え の あと、ぜんぶ の 選択肢 の 意味 を ならべて 見せる */
+  const NQ = window.CJ_NUANCE_QUIZ || [], nqById = {};
+  NQ.forEach(q => { nqById[q.id] = q; });
+  const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
+  function nuanceQuestion(q) {
+    const all = [{ t: [q.a[0], rj(q.a[0])], ok: true, m: q.a[1] }].concat(q.w.map(w => ({ t: [w[0], rj(w[0])], m: w[1] })));
+    return {
+      id: 'nu:' + q.id,
+      opts: CJ.shuffle(all),
+      answer: q.a[0],
+      head: () => '<div class="q-who">🎨</div><div class="q-text">' + esc(q.q) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>',
+      why: () => '<div class="nu-opts">' + all.map(o => '<div class="nu-opt' + (o.ok ? ' ok' : '') + '"><span class="mk">' + (o.ok ? '⭕' : '・') + '</span><span><span class="ja">' + esc(o.t[0]) + '</span> — ' + esc(o.m) + '</span></div>').join('') + '</div>' +
+        '<div class="nu-note">🎨 <b>' + esc(t('nu.label')) + ':</b> ' + esc(q.why) + '</div>'
     };
   }
   function endQuestion(q) {
@@ -184,6 +199,7 @@
     const m = id.split(':');
     if (m[0] === 'c' && cardById[m[1]] && !cardById[m[1]].only) return whoQuestion(cardById[m[1]], m[2]);
     if (m[0] === 'e' && endById[m[1]]) return endQuestion(endById[m[1]]);
+    if (m[0] === 'nu' && nqById[m[1]]) return nuanceQuestion(nqById[m[1]]);
     if (m[0] === 'pa' && BS.PARTICLE_Q[+m[1]]) return particleQuestion(+m[1]);
     if (m[0] === 'so' && BS.SOUNDS[+m[1]]) return soundQuestion(+m[1], +m[2] || 0);
     if (m[0] === 'k' && kanjiBy[m[1]]) return kanjiQuestion(kanjiBy[m[1]], m[2]);
@@ -195,6 +211,7 @@
 
   function start() {
     if (mode === 'who') qs = CJ.shuffle(D.CARDS.filter(c => !c.only)).slice(0, ROUND).map(c => whoQuestion(c));
+    else if (mode === 'nuance') qs = CJ.shuffle(NQ).slice(0, ROUND).map(nuanceQuestion);
     else if (mode === 'endings') qs = CJ.shuffle(D.ENDING_QUIZ).slice(0, ROUND).map(endQuestion);
     else if (mode === 'kanji') {
       // おぼえた漢字があれば、半分くらいはそこから出す

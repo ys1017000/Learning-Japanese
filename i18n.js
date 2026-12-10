@@ -29,6 +29,7 @@ window.CJ_I18N = {
   'home.m.kanji': ['Kanji', 'かんじ'],
   'home.m.read': ['Read aloud', 'こえ に だして よむ'],
   'home.m.quiz': ['Quiz', 'クイズ'],
+  'menu.nuQuiz': ['Nuance quiz', 'ニュアンス クイズ'],
   'home.m.mistakes': ['My mistakes', 'まちがい ふくしゅう'],
   'home.progress': ['📊 Your progress', '📊 がんばり きろく'],
   'st.cards': ['cards learned', 'おぼえた カード'],
@@ -160,6 +161,8 @@ window.CJ_I18N = {
 
   // クイズ
   'mode.who': ['👥 Who are you talking to?', '👥 だれ と はなしてる？'],
+  'mode.nuance': ['🎨 Nuance', '🎨 ニュアンス'],
+  'q.nuWhich': ['Which one fits best?', 'どれ が いちばん あう？'],
   'mode.endings': ['💬 Endings', '💬 ごび'],
   'mode.kanji': ['✍️ Kanji', '✍️ かんじ'],
   'mode.mistakes': ['🎯 My mistakes ({n})', '🎯 まちがい（{n}）'],
