@@ -605,3 +605,5 @@ mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-v
 .nu-opt.ok { color: #065f46; font-weight: 600; }
 .nu-opt .mk { flex: 0 0 1.2rem; }
 .feedback .nu-note b { display: inline; margin: 0; font-size: inherit; }
+.nq-goal { display: inline-block; font-size: 0.8rem; color: #1d4ed8; background: #eef6ff; border-radius: 999px; padding: 0.15rem 0.6rem; margin-bottom: 0.4rem; }
+.nq-label { font-size: 1rem; font-weight: 600; text-align: left; }

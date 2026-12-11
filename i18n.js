@@ -163,6 +163,8 @@ window.CJ_I18N = {
   'mode.who': ['👥 Who are you talking to?', '👥 だれ と はなしてる？'],
   'mode.nuance': ['🎨 Nuance', '🎨 ニュアンス'],
   'q.nuWhich': ['Which one fits best?', 'どれ が いちばん あう？'],
+  'q.nuWhat': ['What\'s the nuance?', 'どんな ニュアンス？'],
+  'q.nuAll': ['All of these say the same thing — only the feeling changes:', 'ぜんぶ おなじ いみ。かわる のは きもち だけ：'],
   'mode.endings': ['💬 Endings', '💬 ごび'],
   'mode.kanji': ['✍️ Kanji', '✍️ かんじ'],
   'mode.mistakes': ['🎯 My mistakes ({n})', '🎯 まちがい（{n}）'],

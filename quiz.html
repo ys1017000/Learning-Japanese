@@ -72,20 +72,30 @@
       }
     };
   }
-  /* 🎨 ニュアンス クイズ（v69）：場面 に いちばん 合う 言い方 を えらぶ。答え の あと、ぜんぶ の 選択肢 の 意味 を ならべて 見せる */
+  /* 🎨 ニュアンス クイズ（v70）：同じ こと を 言う 言い方 の セット から 出す。
+     a = 場面 を 読んで 言い方 を えらぶ ／ b = 言い方 を 見て ニュアンス を えらぶ。答え の あと、セット ぜんぶ を ならべて 見せる */
   const NQ = window.CJ_NUANCE_QUIZ || [], nqById = {};
   NQ.forEach(q => { nqById[q.id] = q; });
-  const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
-  function nuanceQuestion(q) {
-    const all = [{ t: [q.a[0], rj(q.a[0])], ok: true, m: q.a[1] }].concat(q.w.map(w => ({ t: [w[0], rj(w[0])], m: w[1] })));
+  const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…？！]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
+  function nuanceQuestion(set, idx, type) {
+    const f = set.forms[idx];
+    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0])] : [x[1], ''], ok: k === idx, en: type === 'b' }));
     return {
-      id: 'nu:' + q.id,
-      opts: CJ.shuffle(all),
-      answer: q.a[0],
-      head: () => '<div class="q-who">🎨</div><div class="q-text">' + esc(q.q) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>',
-      why: () => '<div class="nu-opts">' + all.map(o => '<div class="nu-opt' + (o.ok ? ' ok' : '') + '"><span class="mk">' + (o.ok ? '⭕' : '・') + '</span><span><span class="ja">' + esc(o.t[0]) + '</span> — ' + esc(o.m) + '</span></div>').join('') + '</div>' +
-        '<div class="nu-note">🎨 <b>' + esc(t('nu.label')) + ':</b> ' + esc(q.why) + '</div>'
+      id: 'nq:' + set.id + ':' + idx + ':' + type,
+      opts: CJ.shuffle(opts),
+      answer: f[0],
+      head: () => '<div class="q-who">🎨</div>' +
+        (type === 'a'
+          ? '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text">' + esc(f[2]) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>'
+          : '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text ja" style="font-size:1.5rem;">' + esc(f[0]) + ' ' + CJ.sayBtns(f[0]) + '</div><div class="q-say">' + esc(t('q.nuWhat')) + '</div>'),
+      why: () => '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div><div class="nu-opts">' + set.forms.map((x, k) =>
+          '<div class="nu-opt' + (k === idx ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭕' : '・') + '</span><span><span class="ja">' + esc(x[0]) + '</span> — ' + esc(x[1]) +
+          '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>'
     };
+  }
+  function nuanceRound() {
+    // セット が かぶらない ように 10 問。a と b は 半分 くらい ずつ
+    return CJ.shuffle(NQ).slice(0, ROUND).map(set => nuanceQuestion(set, Math.floor(Math.random() * set.forms.length), Math.random() < 0.6 ? 'a' : 'b'));
   }
   function endQuestion(q) {
     return {
@@ -199,7 +209,7 @@
     const m = id.split(':');
     if (m[0] === 'c' && cardById[m[1]] && !cardById[m[1]].only) return whoQuestion(cardById[m[1]], m[2]);
     if (m[0] === 'e' && endById[m[1]]) return endQuestion(endById[m[1]]);
-    if (m[0] === 'nu' && nqById[m[1]]) return nuanceQuestion(nqById[m[1]]);
+    if (m[0] === 'nq' && nqById[m[1]] && nqById[m[1]].forms[+m[2]]) return nuanceQuestion(nqById[m[1]], +m[2], m[3] === 'b' ? 'b' : 'a');
     if (m[0] === 'pa' && BS.PARTICLE_Q[+m[1]]) return particleQuestion(+m[1]);
     if (m[0] === 'so' && BS.SOUNDS[+m[1]]) return soundQuestion(+m[1], +m[2] || 0);
     if (m[0] === 'k' && kanjiBy[m[1]]) return kanjiQuestion(kanjiBy[m[1]], m[2]);
@@ -211,7 +221,7 @@
 
   function start() {
     if (mode === 'who') qs = CJ.shuffle(D.CARDS.filter(c => !c.only)).slice(0, ROUND).map(c => whoQuestion(c));
-    else if (mode === 'nuance') qs = CJ.shuffle(NQ).slice(0, ROUND).map(nuanceQuestion);
+    else if (mode === 'nuance') qs = nuanceRound();
     else if (mode === 'endings') qs = CJ.shuffle(D.ENDING_QUIZ).slice(0, ROUND).map(endQuestion);
     else if (mode === 'kanji') {
       // おぼえた漢字があれば、半分くらいはそこから出す
@@ -261,7 +271,7 @@
     box.innerHTML = q.head() + '<div class="options">' + q.opts.map((o, k) => {
       let cls = 'option-btn';
       if (answered >= 0) { if (o.ok) cls += ' correct'; else if (k === answered) cls += ' wrong'; }
-      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '><span class="k ja">' + esc(o.t[0]) + '</span>' +
+      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' : '<span class="k ja">') + esc(o.t[0]) + '</span>' +
         (o.t[1] ? '<span class="romaji">' + esc(o.t[1]) + '</span>' : '') + '</button>';
     }).join('') + '</div><div class="feedback" id="fb"></div>';
     if (answered >= 0) renderFeedback();
