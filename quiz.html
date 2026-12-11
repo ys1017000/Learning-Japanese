@@ -15,6 +15,7 @@
 
 <main class="container">
   <div class="chip-row" id="modeRow" role="group"></div>
+  <div id="jlRow" style="margin:0.4rem 0;"></div>
   <div class="counter"><span class="muted" id="counter"></span><span class="muted" id="scoreNow"></span></div>
   <div class="progress"><div id="progFill"></div></div>
   <div class="card" id="qBox"></div>
@@ -79,7 +80,8 @@
   const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…？！]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
   function nuanceQuestion(set, idx, type) {
     const f = set.forms[idx];
-    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0])] : [x[1], ''], ok: k === idx, en: type === 'b' }));
+    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0]), x[3]] : [x[1], ''], ok: k === idx, en: type === 'b' }));
+    const jh = x => CJ.jaHtml([x[0], '', x[3]]);
     return {
       id: 'nq:' + set.id + ':' + idx + ':' + type,
       opts: CJ.shuffle(opts),
@@ -87,9 +89,9 @@
       head: () => '<div class="q-who">🎨</div>' +
         (type === 'a'
           ? '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text">' + esc(f[2]) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>'
-          : '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text ja" style="font-size:1.5rem;">' + esc(f[0]) + ' ' + CJ.sayBtns(f[0]) + '</div><div class="q-say">' + esc(t('q.nuWhat')) + '</div>'),
+          : '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text ja" style="font-size:1.5rem;">' + jh(f) + ' ' + CJ.sayBtns(f[0]) + '</div><div class="q-say">' + esc(t('q.nuWhat')) + '</div>'),
       why: () => '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div><div class="nu-opts">' + set.forms.map((x, k) =>
-          '<div class="nu-opt' + (k === idx ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭕' : '・') + '</span><span><span class="ja">' + esc(x[0]) + '</span> — ' + esc(x[1]) +
+          '<div class="nu-opt' + (k === idx ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
           '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>'
     };
   }
@@ -254,7 +256,10 @@
   }
 
   document.addEventListener('change', e => { if (e.target.matches('[data-furi]')) { CJ.setPref('quizFuri', e.target.checked); render(); } });
+  // かな／ふりがな／漢字 を 切り替えたら 書き直す
+  document.addEventListener('cj:kanji', () => render());
   function render() {
+    const jl = document.getElementById('jlRow'); if (jl && !jl.firstChild) jl.innerHTML = CJ.levelSegHtml();
     renderModes();
     const box = $('qBox');
     if (!qs.length) {
@@ -271,7 +276,7 @@
     box.innerHTML = q.head() + '<div class="options">' + q.opts.map((o, k) => {
       let cls = 'option-btn';
       if (answered >= 0) { if (o.ok) cls += ' correct'; else if (k === answered) cls += ' wrong'; }
-      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' : '<span class="k ja">') + esc(o.t[0]) + '</span>' +
+      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' + esc(o.t[0]) : '<span class="k ja">' + (o.t[2] ? CJ.jaHtml(o.t) : esc(o.t[0]))) + '</span>' +
         (o.t[1] ? '<span class="romaji">' + esc(o.t[1]) + '</span>' : '') + '</button>';
     }).join('') + '</div><div class="feedback" id="fb"></div>';
     if (answered >= 0) renderFeedback();

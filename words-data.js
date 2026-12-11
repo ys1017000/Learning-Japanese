@@ -11,7 +11,8 @@
     { id: 'nature', label: '🌿 Nature & seasons', labelJa: '🌿 しぜん・きせつ' },
     { id: 'feel', label: '💕 Feelings & people', labelJa: '💕 きもち・ひと' },
     { id: 'work', label: '🏫 Work & school', labelJa: '🏫 しごと・がっこう' },
-    { id: 'hobby', label: '🔮 Hobbies & fun', labelJa: '🔮 しゅみ・あそび' }
+    { id: 'hobby', label: '🔮 Hobbies & fun', labelJa: '🔮 しゅみ・あそび' },
+    { id: 'yours', label: '💬 Your English words → Japanese', labelJa: '💬 えいご で よく つかう ことば を にほんご で' }
   ];
   const RAW = [
     // たべもの・のみもの
@@ -117,7 +118,42 @@
     ['{旅行|りょこう}', 'ryokou', 'trip, travel', 'hobby'],
     ['{日帰|ひがえ}り', 'higaeri', 'day trip', 'hobby'],
     ['{散歩|さんぽ}', 'sanpo', 'walk, stroll', 'hobby'],
-    ['{音楽|おんがく}', 'ongaku', 'music', 'hobby']
+    ['{音楽|おんがく}', 'ongaku', 'music', 'hobby'],
+    // 💬 マルちゃん が 英語 で よく 使う 言葉（形容詞・副詞・熟語）を 日本語 で（v71）
+    ["{価値観|かちかん}", "kachikan", "values (what matters to you)", "yours"],
+    ["{似|に}ている", "nite iru", "similar", "yours", "似"],
+    ["{違|ちが}う", "chigau", "different", "yours", "違"],
+    ["{文化|ぶんか}", "bunka", "culture", "yours"],
+    ["{考|かんが}え{方|かた}", "kangaekata", "way of thinking, mindset", "yours"],
+    ["{丁寧|ていねい}", "teinei", "polite", "yours"],
+    ["{気楽|きらく}", "kiraku", "relaxed, comfortable", "yours"],
+    ["{正直|しょうじき}", "shoujiki", "honest / to be honest", "yours"],
+    ["{率直|そっちょく}", "socchoku", "direct, frank", "yours"],
+    ["{意識|いしき}する", "ishiki suru", "be conscious of", "yours", "意識"],
+    ["{自由|じゆう}", "jiyuu", "free", "yours"],
+    ["{心|こころ}が{狭|せま}い", "kokoro ga semai", "narrow-minded", "yours", "心が狭"],
+    ["{不安|ふあん}", "fuan", "uneasy, unsure", "yours"],
+    ["{普通|ふつう}", "futsuu", "normal", "yours"],
+    ["{大変|たいへん}", "taihen", "hard, challenging", "yours"],
+    ["{自信|じしん}がない", "jishin ga nai", "not confident, unsure", "yours", "自信"],
+    ["{相性|あいしょう}", "aishou", "compatibility, a good match", "yours"],
+    ["ときどき", "tokidoki", "sometimes", "yours"],
+    ["{完全|かんぜん}に", "kanzen ni", "completely", "yours", "完全"],
+    ["{自然|しぜん}に", "shizen ni", "naturally", "yours", "自然に"],
+    ["むしろ", "mushiro", "rather (A rather than B)", "yours"],
+    ["ずっと", "zutto", "always, the whole time", "yours"],
+    ["だんだん", "dandan", "little by little, increasingly", "yours"],
+    ["かなり", "kanari", "quite, considerable", "yours"],
+    ["{賛成|さんせい}", "sansei", "agree", "yours"],
+    ["{誤解|ごかい}", "gokai", "misunderstanding", "yours"],
+    ["{慣|な}れる", "nareru", "get used to", "yours", "慣"],
+    ["{当|あ}たり{前|まえ}", "atarimae", "taken for granted, obvious", "yours"],
+    ["{共感|きょうかん}", "kyoukan", "relate to, empathy", "yours"],
+    ["{大切|たいせつ}にする", "taisetsu ni suru", "take good care of", "yours", "大切"],
+    ["{仲良|なかよ}くなる", "nakayoku naru", "get to know, become close", "yours", "仲良"],
+    ["わざと", "wazato", "on purpose (わざと じゃ ない = I didn't mean to)", "yours"],
+    ["{長|なが}い{目|め}で{見|み}る", "nagai me de miru", "in the long run", "yours", "長い目で見"],
+    ["{直接|ちょくせつ}", "chokusetsu", "directly, in person", "yours"]
   ];
   const plain = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$1');
   const reading = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
