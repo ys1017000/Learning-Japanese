@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v72';
+  const APP_VERSION = 'v73';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -84,10 +84,12 @@
   }
   // l：'en' ／ 'ja'（ひらがな）／ 'jk'（漢字(よみ)）
   function setLang(l) {
-    if (l === 'jk') { setPref('jaStyle', 'kanji'); setPref('lang', 'ja'); }
-    else if (l === 'ja') { setPref('jaStyle', 'kana'); setPref('lang', 'ja'); }
+    // 🌐 で ひらがな／漢字 を 選んだら、日本語 の 文（カード・クイズ など）の 見せ方（jaLevel）も そろえる（v73）
+    if (l === 'jk') { setPref('jaStyle', 'kanji'); setPref('lang', 'ja'); if (jaLevel() === 'kana') { setPref('jaLevel', 'ruby'); setPref('readKanji', true); } }
+    else if (l === 'ja') { setPref('jaStyle', 'kana'); setPref('lang', 'ja'); setPref('jaLevel', 'kana'); setPref('readKanji', false); }
     else setPref('lang', 'en');
-    applyI18n(); updateStreakBadge();
+    applyI18n(); updateStreakBadge(); syncLevelSegs();
+    document.dispatchEvent(new CustomEvent('cj:kanji'));
     document.dispatchEvent(new CustomEvent('cj:lang'));   // 各ページはこれを受けて、動きのある部分を描き直す
   }
   // ヘッダーに「🌐 あ / 🌐 EN」ボタンを入れる
