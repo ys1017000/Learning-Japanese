@@ -607,3 +607,12 @@ mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-v
 .feedback .nu-note b { display: inline; margin: 0; font-size: inherit; }
 .nq-goal { display: inline-block; font-size: 0.8rem; color: #1d4ed8; background: #eef6ff; border-radius: 999px; padding: 0.15rem 0.6rem; margin-bottom: 0.4rem; }
 .nq-label { font-size: 1rem; font-weight: 600; text-align: left; }
+.sw-scene { text-align: center; font-size: 0.85rem; color: #475569; margin: -0.2rem 0 0.5rem; }
+.sw-mean { font-size: 0.85rem; color: #334155; margin-top: 0.4rem; }
+.nq-also { font-size: 0.88rem; color: #065f46; margin-top: 0.3rem; }
+.sl-note { font-size: 0.85rem; margin-top: 0.4rem; text-align: left; background: #fff7ed; border-left: 3px solid #fb923c; border-radius: 10px; padding: 0.4rem 0.6rem; color: #7c2d12; }
+.sl-note b { color: #c2410c; }
+.sl-row { margin-top: 0.15rem; }
+.feedback .sl-note b { display: inline; margin: 0; font-size: inherit; }
+.wt-pos { display: inline-block; font-size: 0.72rem; color: #6b21a8; background: #f3e8ff; border-radius: 999px; padding: 0.05rem 0.5rem; margin: 0.15rem 0; }
+.wt-idiom { background: #fef9c3; border-radius: 8px; padding: 0.15rem 0.3rem; }

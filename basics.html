@@ -42,12 +42,12 @@
     $('secs').innerHTML = B.SECTIONS.map(s =>
       '<details class="card gr" data-s="' + s.id + '"' + (open.has(s.id) ? ' open' : '') + '><summary><span class="gr-num">' + s.icon + '</span><span style="flex:1;"><b>' + esc(CJ.tx(s, 'title')) + '</b></span></summary>' +
       '<div class="gr-body"><p>' + esc(CJ.tx(s, 'intro')) + '</p>' +
-      (s.table ? '<div style="overflow-x:auto;"><table class="gr-table ja bs-table"><tr>' + s.table.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' +
+      (s.table ? '<div style="overflow-x:auto;"><table class="gr-table ja bs-table" data-no-kj><tr>' + s.table.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' +
         s.table.rows.map(r => '<tr>' + r.map((c, i) => '<td' + (i ? ' data-say="' + esc(c.replace(/[⚠️\s]/g, '').replace('⚠', '')) + '"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></div>' +
         '<div class="muted" style="font-size:0.75rem;">' + esc(L('Tap a word to hear it.', 'ことば を タップ すると きけます。')) + '</div>' : '') +
       (s.rows ? s.rows.map(rowHtml).join('') : '') +
       (s.tips ? '<ul class="bs-tips">' + s.tips.map(x => '<li>💡 ' + esc(L(x[0], x[1])) + '</li>').join('') + '</ul>' : '') +
-      (s.pairsTitle ? '<div class="bs-pairs">' + B.SOUNDS.map(p => '<div class="bs-pair">' + p.map(w => '<div><b class="ja">' + esc(w[0]) + '</b> ' + CJ.sayBtns(w[0]) + '<div class="muted" style="font-size:0.8rem;">' + esc(w[1]) + '</div></div>').join('<span class="bs-vs">↔</span>') + '</div>').join('') + '</div>' : '') +
+      (s.pairsTitle ? '<div class="bs-pairs" data-no-kj>' + B.SOUNDS.map(p => '<div class="bs-pair">' + p.map(w => '<div><b class="ja">' + esc(w[0]) + '</b> ' + CJ.sayBtns(w[0]) + '<div class="muted" style="font-size:0.8rem;">' + esc(w[1]) + '</div></div>').join('<span class="bs-vs">↔</span>') + '</div>').join('') + '</div>' : '') +
       (s.id === 'particles' ? '<a class="btn" href="quiz.html?mode=particles" style="margin-top:0.6rem;">🧷 ' + esc(L('Particle quiz', 'じょし クイズ')) + '</a>' : '') +
       (s.id === 'sounds' ? '<a class="btn" href="quiz.html?mode=sounds" style="margin-top:0.6rem;">👂 ' + esc(L('Listening quiz: which one?', 'きく クイズ：どっち？')) + '</a>' : '') +
       '</div></details>').join('');

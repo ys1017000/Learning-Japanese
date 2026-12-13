@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v74';
+  const APP_VERSION = 'v75';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -300,6 +300,30 @@
     for (const c of cands) if (D[c]) return { head: c, en: D[c] };
     return null;
   }
+  /* 品詞（v75）：WT_POS（wt-dict.js）→ なければ 形 から 推測。活用 した 形 なら「過去」「ます形」など も */
+  function wtPos(head, k) {
+    let pos = (window.WT_POS || {})[head] || '';
+    if (!pos) {
+      if (/する$/.test(head)) pos = 'verb';
+      else if (head !== k && /[うくすつぬふむゆるぐぶ]$/.test(head)) pos = 'verb';
+      else if (head !== k && /い$/.test(head) && /(かった|くない|くなかった|くて|く|すぎ)$/.test(k)) pos = 'i';
+    }
+    let form = '';
+    if (pos === 'verb' && head !== k) {
+      const F = [[/ませんでした$/, 'negPolPast'], [/ませんか$/, 'invite'], [/ません$/, 'negPol'], [/ました$/, 'polPast'], [/ましょう(か)?$/, 'letsPol'], [/ます$/, 'pol'],
+        [/たかった$/, 'wantPast'], [/たい$/, 'want'], [/なかった$/, 'negPast'], [/ないで$/, 'dont'], [/ない$/, 'neg'], [/(ちゃう|ちゃった)$/, 'chau'],
+        [/[てで](る|いる|た|ました|ます)$/, 'teiru'], [/たら$/, 'tara'], [/[てで]$/, 'te'], [/[ただ]$/, 'past'], [/(よう|[おこごそとのぼもろ]う|[こごそとのぼもろ])$/, 'vol'], [/れる$/, 'can']];
+      const f = F.find(x => x[0].test(k)); if (f) form = f[1];
+    } else if (pos === 'i' && head !== k) {
+      const F = [[/くなかった$/, 'negPast'], [/かった$/, 'past'], [/くない$/, 'neg'], [/くて$/, 'te'], [/すぎ(る)?$/, 'too'], [/く$/, 'adv']];
+      const f = F.find(x => x[0].test(k)); if (f) form = f[1];
+    }
+    return { pos, form };
+  }
+  function wtPosHtml(head, k) {
+    const p = wtPos(head, k); if (!p.pos) return '';
+    return '<div class="wt-pos">' + esc(t('pos.' + p.pos)) + (p.form ? ' · ' + esc(t('form.' + p.form)) : '') + '</div>';
+  }
   function wtPatterns(sentence, k) {
     const s = String(sentence || ''), out = [];
     (window.WT_PATTERNS || []).slice().sort((a, b) => b[0].length - a[0].length).forEach(p => {
@@ -357,12 +381,16 @@
     wtBox = document.createElement('div');
     wtBox.className = 'wt-pop'; wtBox.setAttribute('role', 'dialog');
     const head = '<div class="wt-h"><b>' + esc(base) + '</b>' + (base !== k ? '　<span>' + esc(k) + '</span>' : '') + '　<i>' + esc(toRomaji(k)) + '</i></div>';
-    const body = hit ? '<div class="wt-m">' + esc(hit.en) + (hit.head !== k && hit.head !== k0 ? ' <small>（← ' + esc(hit.head) + '）</small>' : '') + '</div>'
-      : '<div class="wt-m" id="wtAuto">' + esc(t('wt.looking')) + '</div>';
-    const pat = pats.map(p => '<div class="wt-p">💡 <b>〜' + esc(p[0]) + '</b>　' + esc(p[1]) + (p[2] ? ' <small>(' + esc(p[2]) + ')</small>' : '') + '</div>').join('');
+    const body = (hit ? wtPosHtml(hit.head, k) + '<div class="wt-m">' + esc(hit.en) + (hit.head !== k && hit.head !== k0 ? ' <small>（← ' + esc(hit.head) + '）</small>' : '') + '</div>'
+      : '<div class="wt-m" id="wtAuto">' + esc(t('wt.looking')) + '</div>');
+    // 💡 文型 ／ 🧩 イディオム・決まり文句（p[2] に idiom・phrase が 入って いる もの）
+    const isIdiom = p => /idiom|phrase|slang/.test(p[2] || '');
+    const pat = pats.map(p => isIdiom(p)
+      ? '<div class="wt-p wt-idiom">🧩 <b>' + esc(p[0]) + '</b>　' + esc(p[1]) + ' <small>(' + esc(t('pos.idiom')) + ')</small></div>'
+      : '<div class="wt-p">💡 <b>〜' + esc(p[0]) + '</b>　' + esc(p[1]) + (p[2] ? ' <small>(' + esc(p[2]) + ')</small>' : '') + '</div>').join('');
     wtBox.innerHTML = head + body + pat +
       '<div class="wt-b"><button type="button" data-wts="' + esc(k) + '">🔊 ' + esc(base.length > 8 ? base.slice(0, 8) + '…' : base) + '</button>' +
-      (pats[0] ? '<button type="button" data-wts="' + esc(pats[0][0]) + '">🔊 〜' + esc(pats[0][0]) + '</button>' : '') +
+      (pats[0] ? '<button type="button" data-wts="' + esc(pats[0][0]) + '">🔊 ' + (isIdiom(pats[0]) ? '' : '〜') + esc(pats[0][0]) + '</button>' : '') +
       '<button type="button" data-wtx="1" aria-label="Close">✕</button></div>';
     document.body.appendChild(wtBox);
     wtPlace();
@@ -818,6 +846,15 @@
     SAME_MEANING.forEach(g => { for (let i = 1; i < g.length; i++) x = x.split(g[i]).join(g[0]); });
     return x;
   }
+  // 🔥 スラング で 言う と（slang-data.js が ある ページ だけ）。key = ふつう の 文 の かな（v75）
+  function slangHtml(casualKana) {
+    const S = window.CJ_SLANG || {}, M = window.CJ_SLANG_MORE || {}, list = [];
+    const main = S[casualKana]; if (main) list.push([main[0], main[2], main[3] || '']);
+    (M[casualKana] || []).forEach(x => list.push(x));
+    if (!list.length) return '';
+    return '<div class="sl-note">🔥 <b>' + esc(t('sl.label')) + '</b>' + list.map(x =>
+      '<div class="sl-row"><span class="ja">' + jaHtml([x[0], '', x[1]]) + '</span>' + (x[2] ? ' <span class="muted">— ' + esc(x[2]) + '</span>' : '') + '</div>').join('') + '</div>';
+  }
   // 🎨 ニュアンス（nuance-data.js が ある ページ だけ）
   function nuanceOf(key) { const N = window.CJ_NUANCE; return (N && key && N[key]) || ''; }
   function nuanceHtml(key, small) {
@@ -889,6 +926,52 @@
     }).join('');
   }
   function reading(s) { return String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$2'); }
+  /* ---- 漢字 モード の 自動 変換（v75）----
+     「漢字＋ふりがな」「漢字だけ」の とき、ページ の 中 の ひらがな の ことば（表・ヒント・説明 など）を
+     CJ_JK（ふりがな表）で 漢字 に する。スペース・句読点 で 区切った ことば が 表 に ある とき だけ。
+     ひらがな に もどす とき は data-orig の 元 の 文 に もどす */
+  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.no-kj,[data-no-kj],[contenteditable],.jl-seg,#langBtn';
+  function kjMarkup(text) {
+    const JK = window.CJ_JK || {};
+    let changed = false;
+    const out = String(text).split(/([ 　、。！？!?「」（）()・：:…—〜~→←＋/⇔↔,.']|[0-9０-９]+)/).map(w => {
+      if (!w || w.length < 2 || !/[ぁ-ゖ]/.test(w)) return w;
+      const v = JK[w]; if (!v || v === w) return w;
+      changed = true;
+      return v.replace(/([一-鿿々〆ヵヶ]+)\(([ぁ-ゖー]+)\)/g, '{$1|$2}');
+    }).join('');
+    return changed ? out : null;
+  }
+  function kjNode(node) {
+    const text = node.textContent;
+    if (!/[ぁ-ゖ]/.test(text)) return;
+    const el = node.parentElement; if (!el || el.closest(KJ_SKIP)) return;
+    const m = kjMarkup(esc(text)); if (!m) return;
+    const span = document.createElement('span');
+    span.className = 'kj-auto'; span.dataset.orig = text;
+    span.innerHTML = jaLevel() === 'kanji' ? plain(m) : m.replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+    node.replaceWith(span);
+  }
+  function kjScan(root) {
+    if (jaLevel() === 'kana' || !root) return;
+    if (root.nodeType === 3) return kjNode(root);
+    if (root.nodeType !== 1 || root.closest(KJ_SKIP) || root.classList.contains('kj-auto')) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(kjNode);
+  }
+  function kjReset() {
+    document.querySelectorAll('.kj-auto').forEach(s => s.replaceWith(document.createTextNode(s.dataset.orig || s.textContent)));
+    kjScan(document.querySelector('main') || document.body);
+  }
+  let kjObs = null;
+  function kjStart() {
+    const root = document.querySelector('main') || document.body; if (!root || kjObs) return;
+    kjScan(root);
+    kjObs = new MutationObserver(ms => { if (jaLevel() === 'kana') return; ms.forEach(m => m.addedNodes.forEach(nd => { if (nd.isConnected) kjScan(nd); })); });
+    kjObs.observe(root, { childList: true, subtree: true });
+    document.addEventListener('cj:kanji', () => setTimeout(kjReset, 0));
+  }
   function plain(s) { return String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1'); }
   // 「かんじ で みる」：どのページでも同じ設定（readKanji）。オンなら漢字＋ふりがな、オフならひらがな
   /* 日本語 の 見せ方 を 3段階 で（どのページ でも 同じ 設定 jaLevel）：
@@ -919,6 +1002,7 @@
   function syncKanjiToggles() { upgradeToggles(); syncLevelSegs(); }
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('[data-kanji-toggle]')) upgradeToggles(); }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => upgradeToggles());
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kjStart); else setTimeout(kjStart, 0);
 
   /* ---------- アプリの外で、ネイティブの使い方をさがす ---------- */
   // YouTube（動画検索）・YouGlish（その言葉を話している動画の場面にとぶ）・Instagram（ハッシュタグ）
@@ -1137,7 +1221,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, slangHtml, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

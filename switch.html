@@ -40,26 +40,44 @@
   const ROUND = 10;
   const box = $('box');
 
-  // 練習 に 使う 文：ふつう と ていねい が ちがう もの だけ（片方 だけ の 文 は 使わない）
-  const POOL = B.items.filter(it => !it.only && it.c[0] !== it.p[0] && ['card', 'rp', 'gr', 'rd', 'ex'].includes(it.src));
+  /* 方向（v75 で スラング を 追加）：cp ふつう→ていねい／pc ていねい→ふつう／cs ふつう→スラング／sc スラング→ふつう
+     1文字目 = もと、2文字目 = 答え。c = ふつう、p = ていねい、s = スラング */
+  const DIRS = ['cp', 'pc', 'cs', 'sc'];
+  const REG = { c: 'casual', p: 'polite', s: 'slang' };
+  const formOf = (it, k) => k === 'c' ? it.c : k === 'p' ? it.p : it.s;
+  const fromF = it => formOf(it, dir[0]), toF = it => formOf(it, dir[1]);
+  const isSlangDir = () => dir === 'cs' || dir === 'sc';
+  // 練習 に 使う 文：もと と 答え が ちがう もの だけ（片方 だけ の 文 は 使わない）
+  const BASE = B.items.filter(it => !it.only && ['card', 'rp', 'gr', 'rd', 'ex'].includes(it.src));
+  const poolFor = () => isSlangDir() ? BASE.filter(it => it.s && it.s[0] !== it.c[0]) : BASE.filter(it => it.c[0] !== it.p[0]);
+  // 記録 の キー：スラング の 方向 は べつ に（同じ 文 でも 別 の 練習）
+  const pracKey = it => (isSlangDir() ? 'sws:' : 'sw:') + it.key;
   const group = it => it.src === 'gr' ? 'gr:' + it.gid : it.src === 'rd' ? 'rd:' + it.pid : (it.src === 'card' || it.src === 'rp') ? 'c:' + it.key.split(':')[1] : 'ex';
 
   const pref = k => CJ.getPrefs()[k];
-  let dir = pref('swDir') === 'cp' || pref('swDir') === 'pc' ? pref('swDir') : 'cp';   // cp = ふつう → ていねい
+  let dir = DIRS.includes(pref('swDir')) ? pref('swDir') : 'cp';   // cp = ふつう → ていねい
   let mode = pref('swMode') === 'pick' ? 'pick' : 'say';
   let st = null;
 
   // 相手：ていねい に する とき は しごと・おみせ・はじめて の 人、ふつう に する とき は ともだち・かぞく
+  // 相手 は 文 に 合う 人 だけ（data.js の pwFor）。スラング は しんゆう だけ
   function pickPerson(it) {
-    let ids = dir === 'cp' ? ['boss', 'teacher', 'shop', 'new'] : ['yoh', 'friend'];
-    if (dir === 'cp' && it.pw && it.pw.length) ids = it.pw;
+    const ids = dir === 'cp' ? D.pwFor(it.key) : dir === 'cs' ? ['yoh'] : ['yoh', 'friend'];
     return ids[Math.floor(Math.random() * ids.length)];
+  }
+  // 場面（英語）。ていねい に する とき は「a friend」を「someone」に（相手 と 合わない ため）
+  function sceneOf(it) {
+    const h = window.CJ_HINTS && window.CJ_HINTS.get(it.key, it.pid);
+    let sc = h && h[0] ? h[0] : '';
+    if (sc && dir === 'cp') sc = sc.replace(/\b[Aa] friend's\b/g, "someone's").replace(/\b([Aa]) friend\b/g, (m, a) => a === 'A' ? 'Someone' : 'someone')
+      .replace(/\bwith a friend\b/g, 'with someone').replace(/\bfriends\b/g, 'people').replace(/ or the staff/, '');
+    return sc;
   }
 
   // 出題：まちがえた 文 を 先 に、あと は ランダム
   function buildQueue() {
     const d = CJ.getData(), weak = [], rest = [];
-    CJ.shuffle(POOL).forEach(it => { const r = d.prac['sw:' + it.key]; (r && r.l === 'ng' ? weak : rest).push(it); });
+    CJ.shuffle(poolFor()).forEach(it => { const r = d.prac[pracKey(it)]; (r && r.l === 'ng' ? weak : rest).push(it); });
     return weak.slice(0, 4).concat(rest).slice(0, ROUND).map(it => ({ it, who: pickPerson(it) }));
   }
 
@@ -99,15 +117,25 @@
   }
   // ていねい の 「〜です か」 から です だけ とる（すき か？ ✗ ぶっきらぼう）
   const DESUKA_KA = [[/\s?です\s?か$/, ' か'], [/ desu ka$/, ' ka'], [/ですか$/, 'か']];
+  /* 選択肢 ごと に 種類（k）を もつ → 答え の あと、それぞれ の「意味・なぜ 合わない か」を 出す（v75） */
   function makeOpts(it) {
-    const S = dir === 'cp' ? it.c : it.p, T = dir === 'cp' ? it.p : it.c;
+    const S = fromF(it), T = toF(it);
     const norm = s => String(s).replace(/[\s、。！？!?〜~]/g, '');
-    const opts = [{ f: T, ok: true }], seen = new Set([norm(T[0])]);
-    const cands = [S].concat(CJ.shuffle(dir === 'cp'
-      ? [morph(S, DA_DESU), morph(S, PART_DESU), plainDesu(S), addDa(S), morph(T, DESU_DA), morph(T, DESUKA_KA)]
-      : [morph(S, ADD_YO), morph(S, ADD_NE), morph(S, DESUKA_DAKA), morph(T, DA_DESU), morph(T, PART_DESU), plainDesu(T)]));
-    cands.forEach(f => { if (f && opts.length < 4 && !seen.has(norm(f[0]))) { seen.add(norm(f[0])); opts.push({ f, ok: false }); } });
+    const opts = [{ f: T, ok: true, k: 'ok' }], seen = new Set([norm(T[0])]);
+    const K = (f, k) => f ? { f, k } : null;
+    let cands;
+    if (dir === 'cp') cands = [K(S, 'srcC')].concat(CJ.shuffle([K(morph(S, DA_DESU), 'daDesu'), K(morph(S, PART_DESU), 'partDesu'), K(plainDesu(S), 'plainDesu'), K(addDa(S), 'addDa'), K(morph(T, DESU_DA), 'desuDa'), K(morph(T, DESUKA_KA), 'desuKa')]));
+    else if (dir === 'pc') cands = [K(S, 'srcP')].concat(CJ.shuffle([K(morph(S, ADD_YO), 'addYo'), K(morph(S, ADD_NE), 'addNe'), K(morph(S, DESUKA_DAKA), 'daKa'), K(morph(T, DA_DESU), 'daDesu'), K(morph(T, PART_DESU), 'partDesu'), K(plainDesu(T), 'plainDesu')]));
+    else if (dir === 'cs') cands = [K(S, 'srcCs'), K(it.p, 'pol')];
+    else cands = [K(S, 'srcS'), K(it.p, 'pol')];
+    cands.forEach(c => { if (c && opts.length < 4 && !seen.has(norm(c.f[0]))) { seen.add(norm(c.f[0])); opts.push({ f: c.f, ok: false, k: c.k }); } });
     return CJ.shuffle(opts);
+  }
+  // 答え の あと：選択肢 ごと の 意味
+  function optsNoteHtml(it) {
+    return '<div class="nu-opts" style="margin-top:0.5rem;">' + st.opts.map(op =>
+      '<div class="nu-opt' + (op.ok ? ' ok' : '') + '"><span class="mk">' + (op.ok ? '⭕' : '・') + '</span><span><span class="ja">' + CJ.jaHtml(op.f) + '</span><br>' +
+      '<span style="font-size:0.82rem;">' + esc(op.ok ? t('sw.k.ok', { r: t('reg.' + REG[dir[1]]) }) : t('sw.k.' + op.k)) + '</span></span></div>').join('') + '</div>';
   }
 
   /* ---- 変わった ところ を 見つける（文字 ごと の 最長共通部分列）。スペース は くらべない ---- */
@@ -127,9 +155,11 @@
     return { a: mark(A, ka, 'sw-del'), b: mark(Bc, kb, 'sw-add') };
   }
   function diffHtml(it) {
-    const from = dir === 'cp' ? it.c : it.p, to = dir === 'cp' ? it.p : it.c;
-    const d = diff(from[0], to[0]);
-    const fr = dir === 'cp' ? 'casual' : 'polite', tr = dir === 'cp' ? 'polite' : 'casual';
+    const from = fromF(it), to = toF(it);
+    // 漢字 モード なら 漢字 の 文 で くらべる（ふりがな は つけない）
+    const useK = CJ.jaLevel() !== 'kana' && from[2] && to[2];
+    const d = useK ? diff(CJ.plain(from[2]), CJ.plain(to[2])) : diff(from[0], to[0]);
+    const fr = REG[dir[0]], tr = REG[dir[1]];
     return '<div class="sw-diff">' +
       '<div><span class="reg ' + fr + '">' + esc(t('reg.' + fr)) + '</span> <span class="ja">' + d.a + '</span></div>' +
       '<div class="sw-arrow">↓</div>' +
@@ -144,7 +174,8 @@
     box.innerHTML = '<h2>' + esc(t('sw.title')) + '</h2><p class="muted">' + esc(t('sw.intro')) + '</p>' +
       '<div class="sw-label">' + esc(t('sw.dirQ')) + '</div>' +
       seg('dir', dir, [['cp', '🤝', 'sw.dirCP'], ['pc', '🤗', 'sw.dirPC']]) +
-      '<p class="muted" style="font-size:0.8rem; margin:0.3rem 0 0;">' + esc(t(dir === 'cp' ? 'sw.dirCPd' : 'sw.dirPCd')) + '</p>' +
+      '<div style="height:0.4rem;"></div>' + seg('dir', dir, [['cs', '🔥', 'sw.dirCS'], ['sc', '😊', 'sw.dirSC']]) +
+      '<p class="muted" style="font-size:0.8rem; margin:0.3rem 0 0;">' + esc(t('sw.dir' + dir.toUpperCase() + 'd')) + '</p>' +
       '<div class="sw-label">' + esc(t('sw.modeQ')) + '</div>' +
       seg('mode', mode, [['say', '🗣️', 'sw.modeSay'], ['pick', '👆', 'sw.modePick']]) +
       '<div style="margin-top:0.6rem;">' + CJ.levelSegHtml() + '</div>' +
@@ -160,14 +191,15 @@
     if (!st) return renderSetup();
     if (st.i >= st.q.length) return renderEnd();
     const o = st.q[st.i], it = o.it, P = D.PEOPLE[o.who];
-    const from = dir === 'cp' ? it.c : it.p, to = dir === 'cp' ? it.p : it.c, fr = dir === 'cp' ? 'casual' : 'polite';
+    const from = fromF(it), to = toF(it), fr = REG[dir[0]], sc = sceneOf(it);
     if (mode === 'pick' && !st.opts) st.opts = makeOpts(it);
     let h = '<div class="sw-top"><span class="muted">' + (st.i + 1) + ' / ' + st.q.length + '</span><button class="tiny-btn" data-a="quit">' + esc(t('sw.quit')) + '</button></div>' +
       '<div class="progress"><div class="progress-fill" style="width:' + (st.i / st.q.length * 100) + '%"></div></div>' +
       '<div class="sw-who">' + esc(t('sw.to')) + ' <b>' + P.icon + ' ' + esc(CJ.tx(P, 'label')) + '</b></div>' +
+      (sc ? '<div class="sw-scene">🎬 ' + esc(sc) + '</div>' : '') +
       '<div class="sw-src"><div><span class="reg ' + fr + '">' + esc(t('reg.' + fr)) + '</span></div>' +
         '<div class="k ja">' + CJ.jaTapHtml(from) + '</div><div class="romaji">' + esc(from[1]) + '</div><div class="e">' + esc(it.en) + '</div>' + CJ.sayBtns(from[0]) + '</div>' +
-      '<p class="sw-ask">' + esc(t(dir === 'cp' ? 'sw.askP' : 'sw.askC')) + '</p>';
+      '<p class="sw-ask">' + esc(t(dir[1] === 'p' ? 'sw.askP' : dir[1] === 's' ? 'sw.askS' : 'sw.askC')) + '</p>';
 
     if (mode === 'pick') {
       h += '<div class="options">' + st.opts.map((op, k) => {
@@ -178,6 +210,7 @@
       if (st.pick >= 0) {
         const ok = st.opts[st.pick].ok;
         h += '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '"><b>' + esc(ok ? t('sw.right') : t('sw.notQuite')) + '</b>' + diffHtml(it) +
+          '<div class="sw-mean">' + esc(t('sw.meaning', { t: it.en })) + '</div>' + optsNoteHtml(it) +
           '<div style="margin-top:0.4rem;">' + CJ.sayBtns(to[0]) + '</div>' +
           '<button class="btn" data-a="next" style="margin-top:0.7rem;">' + esc(t(st.i + 1 < st.q.length ? 'q.next' : 'q.seeScore')) + '</button></div>';
       }
@@ -186,7 +219,7 @@
         '<button class="btn btn-secondary" data-a="show" style="margin-top:0.5rem;">' + esc(t('sw.show')) + '</button>' +
         '<div id="vRes">' + voiceResHtml(st.vres) + '</div>';
     } else {
-      h += '<div class="sw-ans"><div class="k ja">' + CJ.jaTapHtml(to) + '</div><div class="romaji">' + esc(to[1]) + '</div>' + CJ.sayBtns(to[0]) + '</div>' +
+      h += '<div class="sw-ans"><div class="k ja">' + CJ.jaTapHtml(to) + '</div><div class="romaji">' + esc(to[1]) + '</div><div class="sw-mean">' + esc(t('sw.meaning', { t: it.en })) + '</div>' + CJ.sayBtns(to[0]) + '</div>' +
         diffHtml(it) + voiceResHtml(st.vres) +
         (CJ.recognitionSupported ? '<div class="vc-tools"><button class="tiny-btn" data-a="voice" id="vBtn">🎙️ ' + esc(t('vc.again')) + '</button></div>' : '') +
         '<p class="muted" style="text-align:center; margin:0.7rem 0 0.4rem;">' + esc(t('sw.selfQ')) + '</p>' +
@@ -206,7 +239,7 @@
 
   // 声 で 答える：聞き取ったら 答え を 出す（点数 も いっしょ に）
   function voice() {
-    const o = st.q[st.i], to = dir === 'cp' ? o.it.p : o.it.c, btn = $('vBtn');
+    const o = st.q[st.i], to = toF(o.it), btn = $('vBtn');
     if (btn) btn.classList.add('on');
     const r = $('vRes'); if (r) r.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening')) + '</div>';
     const rec = CJ.listen({
@@ -222,7 +255,7 @@
     CJ.abortListen();
     const o = st.q[st.i];
     st.res.push({ o, ok });
-    CJ.recordPrac('sw:' + o.it.key, ok);
+    CJ.recordPrac(pracKey(o.it), ok);
     st.i++; st.shown = false; st.pick = -1; st.opts = null; st.vres = null;
     render();
     window.scrollTo({ top: 0 });
@@ -242,8 +275,7 @@
     if (b.dataset.mode) { mode = b.dataset.mode; CJ.setPref('swMode', mode); return renderSetup(); }
     if (b.dataset.k !== undefined && st && st.pick < 0) {
       st.pick = +b.dataset.k; render();
-      const to = dir === 'cp' ? st.q[st.i].it.p : st.q[st.i].it.c;
-      CJ.autoSpeak(to[0]);
+      CJ.autoSpeak(toF(st.q[st.i].it)[0]);
       const nb = box.querySelector('[data-a="next"]');
       if (nb) { const navH = (document.querySelector('nav') || {}).offsetHeight || 60, over = nb.getBoundingClientRect().bottom - (window.innerHeight - navH - 12); if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' }); }
       return;
@@ -252,7 +284,7 @@
     if (a === 'start') start();
     else if (a === 'setup') renderSetup();
     else if (a === 'quit') { CJ.abortListen(); renderSetup(); }
-    else if (a === 'show') { CJ.abortListen(); st.shown = true; render(); CJ.autoSpeak((dir === 'cp' ? st.q[st.i].it.p : st.q[st.i].it.c)[0]); }
+    else if (a === 'show') { CJ.abortListen(); st.shown = true; render(); CJ.autoSpeak(toF(st.q[st.i].it)[0]); }
     else if (a === 'voice') voice();
     else if (a === 'next') grade(st.opts[st.pick].ok);
     else if (a === 'ok') grade(true);

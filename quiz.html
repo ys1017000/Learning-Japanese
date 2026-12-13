@@ -28,6 +28,7 @@
 <script src="words-data.js"></script>
 <script src="basics-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="slang-data.js"></script>
 <script src="nuance-data.js"></script>
 <script src="common.js"></script>
 <script>
@@ -53,7 +54,7 @@
   function whoQuestion(c, reg) {
     if (!reg) reg = c.pw.length && Math.random() < 0.5 ? 'polite' : 'casual';
     if (reg === 'polite' && !c.pw.length) reg = 'casual';
-    const P = D.PEOPLE[reg === 'polite' ? pick(c.pw) : (c.s === 'yoh' ? 'yoh' : pick(['yoh', 'friend']))];   // 🤗 の カード は しんゆう だけ
+    const P = D.PEOPLE[reg === 'polite' ? pick(D.pwFor('card:' + c.id)) : (c.s === 'yoh' ? 'yoh' : pick(['yoh', 'friend']))];   // 🤗 の カード は しんゆう だけ
     const right = reg === 'polite' ? c.p : c.c, other = reg === 'polite' ? c.c : c.p;
     const others = CJ.shuffle(D.CARDS.filter(x => x.id !== c.id && x.c[0] !== right[0]));
     const d1 = reg === 'polite' ? others[0].p : others[0].c;   // 同じていねいさ・違う意味
@@ -68,8 +69,8 @@
         const tag = '<span class="reg ' + reg + '">' + t(reg === 'polite' ? 'reg.polite' : 'reg.casual') + '</span>';
         const note = CJ.tx(c, 'note');
         return t(reg === 'polite' ? 'q.whyPolite' : 'q.whyCasual', { who: esc(CJ.tx(P, 'label')), tag }) +
-          '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? esc(c.c[0]) : esc(c.p[0]) + ' ⇔ ' + esc(c.c[0])) + '</div>' +
-          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id);
+          '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? CJ.jaHtml(c.c) : CJ.jaHtml(c.p) + ' ⇔ ' + CJ.jaHtml(c.c)) + '</div>' +
+          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id) + (c.only ? '' : CJ.slangHtml(c.c[0]));
       }
     };
   }
@@ -80,7 +81,8 @@
   const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…？！]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
   function nuanceQuestion(set, idx, type) {
     const f = set.forms[idx];
-    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0]), x[3]] : [x[1], ''], ok: k === idx, en: type === 'b' }));
+    const also = type === 'a' ? (f[4] || []) : [];   // 場面 に よって は ほか の 言い方 も 正解（ベスト は idx）
+    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0]), x[3]] : [x[1], ''], ok: k === idx || also.includes(k), best: k === idx, fi: k, en: type === 'b' }));
     const jh = x => CJ.jaHtml([x[0], '', x[3]]);
     return {
       id: 'nq:' + set.id + ':' + idx + ':' + type,
@@ -90,9 +92,13 @@
         (type === 'a'
           ? '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text">' + esc(f[2]) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>'
           : '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text ja" style="font-size:1.5rem;">' + jh(f) + ' ' + CJ.sayBtns(f[0]) + '</div><div class="q-say">' + esc(t('q.nuWhat')) + '</div>'),
-      why: () => '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div><div class="nu-opts">' + set.forms.map((x, k) =>
-          '<div class="nu-opt' + (k === idx ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
-          '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>'
+      why: () => {
+        const ch = answered >= 0 && qs[qi] && qs[qi].opts[answered], alsoPicked = ch && ch.ok && !ch.best;
+        return (alsoPicked ? '<div class="nq-also">' + esc(t('q.nuAlsoPicked')) + '</div>' : '') +
+          '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div><div class="nu-opts">' + set.forms.map((x, k) =>
+          '<div class="nu-opt' + (k === idx || also.includes(k) ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭐' : also.includes(k) ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
+          '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>';
+      }
     };
   }
   function nuanceRound() {
@@ -262,6 +268,8 @@
     const jl = document.getElementById('jlRow'); if (jl && !jl.firstChild) jl.innerHTML = CJ.levelSegHtml();
     renderModes();
     const box = $('qBox');
+    // 読み・音 の クイズ は 漢字 に かえない（答え が 見えて しまう ため）
+    const cq = qs[qi]; box.toggleAttribute('data-no-kj', !!(cq && /^(so|k|o):/.test(cq.id)));
     if (!qs.length) {
       $('counter').textContent = ''; $('scoreNow').textContent = ''; $('progFill').style.width = '0%';
       box.innerHTML = '<p>' + esc(t('q.noMistakes')) + '</p><p class="muted" style="margin-top:0.4rem;">' + esc(t('q.noMistakesSub')) + '</p>' +

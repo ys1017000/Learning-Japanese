@@ -23,6 +23,7 @@
     friend: { icon: '🧋', label: 'a close friend', labelJa: 'なかよし の ともだち', reg: 'casual' },
     boss: { icon: '👔', label: 'your boss at school', labelJa: 'がっこう の じょうし', reg: 'polite' },
     teacher: { icon: '📚', label: 'your Japanese teacher', labelJa: 'にほんご の せんせい', reg: 'polite' },
+    cowork: { icon: '👩‍💼', label: 'a coworker', labelJa: 'しょくば の ひと', reg: 'polite' },
     shop: { icon: '🛍️', label: 'a shop or restaurant staff member', labelJa: 'おみせ の ひと', reg: 'polite' },
     new: { icon: '🤝', label: 'someone you just met', labelJa: 'はじめて あった ひと', reg: 'polite' }
   };
@@ -290,5 +291,25 @@
 
   /* only: 'c' = したしい ひと と だけ（🤗）、'p' = しごと・おみせ で だけ（🏫）。もう一方 は 同じ文 に そろえる */
   CARDS.forEach(c => { if (c.only === 'c') { c.p = c.c; c.pw = []; } else if (c.only === 'p') c.c = c.p; });
-  window.CJ_DATA = { SCENES, PEOPLE, CARDS, ENDINGS, COMPARE, ENDING_QUIZ };
+
+  /* ていねい に 話す 相手（文 に 合う 人 だけ）。key = 練習 の 文 の key。ない 文 は PW_DEFAULT（v75）
+     言いかえ練習・クイズ「だれ と 話してる？」で 使う */
+  const PW_DEFAULT = ['cowork', 'teacher', 'new'];
+  const PW = {};
+  const pwSet = (keys, who) => keys.split(' ').forEach(k => { PW[k] = who; });
+  pwSet('card:doko card:tsuita card:okurete rd:meet:0 rd:meet:1 rd:meet:2 rd:meet:3 rd:meet:4 rp:doko:0 rp:doko:1 rp:doko:2 ex:e13 ex:e30 ex:e51 ex:e52 ex:e53 ex:e86 ex:e87', ['cowork']);
+  pwSet('gr:lets:4 ex:e05 card:taberu ex:e06 ex:e01 ex:e09 rd:dinner:0 rd:dinner:1 rd:dinner:3 rd:dinner:5 gr:lets:2 gr:lets:3 gr:want:3 rp:taberu:0 rp:taberu:1 rp:taberu:2 gr:comp:1', ['cowork', 'boss']);
+  pwSet('card:muri ex:e42 card:iku rp:iku:0 rp:iku:1 rp:iku:2', ['cowork']);
+  pwSet('ex:e29', ['boss', 'cowork']);
+  pwSet('card:gochisou', ['shop', 'boss', 'teacher']);
+  pwSet('card:arigatou card:samui', ['shop', 'cowork', 'teacher', 'new']);
+  pwSet('card:matte', ['shop', 'cowork', 'boss']);
+  pwSet('card:wakatta card:ohayou', ['boss', 'cowork', 'teacher']);
+  pwSet('rd:cafe:1', ['shop']);
+  pwSet('rd:intro:0 rd:intro:1 rd:intro:2 rd:intro:3 rd:intro:4 ex:e40 ex:e20 ex:e23 ex:e24 ex:e55 ex:e75 ex:e81 card:oyasumi', ['new']);
+  pwSet('ex:e39 ex:e43 ex:e62', ['new', 'cowork']);
+  pwSet('ex:e120', ['teacher', 'new']);
+  const pwFor = key => PW[key] || PW_DEFAULT;
+
+  window.CJ_DATA = { SCENES, PEOPLE, CARDS, ENDINGS, COMPARE, ENDING_QUIZ, pwFor };
 })();
