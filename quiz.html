@@ -96,7 +96,7 @@
       why: () => {
         const ch = answered >= 0 && qs[qi] && qs[qi].opts[answered], alsoPicked = ch && ch.ok && !ch.best;
         return (alsoPicked ? '<div class="nq-also">' + esc(t('q.nuAlsoPicked')) + '</div>' : '') +
-          '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div><div class="nu-opts">' + set.forms.map((x, k) =>
+          '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div>' + (also.length ? '<div class="nq-legend">' + esc(t('q.nuBest')) + '</div>' : '') + '<div class="nu-opts">' + set.forms.map((x, k) =>
           '<div class="nu-opt' + (k === idx || also.includes(k) ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭐' : also.includes(k) ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
           '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>';
       }

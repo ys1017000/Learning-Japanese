@@ -191,7 +191,7 @@ window.CJ_I18N = {
   'q.nuWhich': ['Which one fits best?', 'どれ が いちばん あう？'],
   'q.nuWhat': ['What\'s the nuance?', 'どんな ニュアンス？'],
   'q.nuAlsoPicked': ['⭕ That works here too! ⭐ is the best fit.', '⭕ それ も OK！ ⭐ が いちばん ぴったり。'],
-  'q.nuBest': ['⭐ best fit  ⭕ also OK', '⭐ いちばん ぴったり ⭕ これ も OK'],
+  'q.nuBest': ['⭐ = best fit · ⭕ = also correct here · ・ = doesn\'t fit', '⭐ ＝ いちばん ぴったり ・ ⭕ ＝ これ も せいかい ・ ・ ＝ あわない'],
   'q.nuAll': ['All of these say the same thing — only the feeling changes:', 'ぜんぶ おなじ いみ。かわる のは きもち だけ：'],
   'mode.endings': ['💬 Endings', '💬 ごび'],
   'mode.kanji': ['✍️ Kanji', '✍️ かんじ'],

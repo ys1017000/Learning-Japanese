@@ -643,3 +643,4 @@ details.nav-cat .nav-items .drawer-link { padding-top: 0.45rem; padding-bottom: 
 .po-note b { color: #1d4ed8; }
 .feedback .po-note b { display: inline; margin: 0; font-size: inherit; }
 .home-note { font-size: 0.78rem; text-align: center; margin: 0.8rem 0.4rem 1.2rem; line-height: 1.5; }
+.nq-legend { font-size: 0.8rem; font-weight: 700; color: #065f46; background: #ecfdf5; border-radius: 8px; padding: 0.25rem 0.5rem; margin-top: 0.3rem; }
