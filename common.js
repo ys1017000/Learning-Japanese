@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v77';
+  const APP_VERSION = 'v78';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -109,13 +109,37 @@
 
   /* ---------- ☰ メニュー（左上）。画面下 の バー の かわり ----------
      タップ で 左 から 開く。今 の ページ は 色 つき。かんり用 は data-dev（かくし モード の とき だけ） */
-  const MENU = [
-    [null, [['index.html', '🏠', 'nav.home'], ['practice.html', '🔥', 'home.m.today']]],
-    ['sub.gPractice', [['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['listen.html', '🎧', 'menu.listen'], ['kanji.html', '✍️', 'home.m.kanji'], ['words.html', '📝', 'home.m.words'], ['mywords.html', '💬', 'menu.mywords'], ['quiz.html', '❓', 'home.m.quiz'], ['quiz.html?mode=nuance', '🎨', 'menu.nuQuiz']]],
-    ['sub.gLearn', [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']]],
-    ['menu.gCulture', [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map']]],
-    [null, [['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '💌', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]]]
+  /* カテゴリ（v78）：☰ メニュー と ホーム で 同じ 分け方。カテゴリ を タップ → 練習 を タップ の 2回 で 着く。
+     [リンク, アイコン（'' なら ラベル に 絵文字 が ある）, ラベル の i18n キー, かんり用] */
+  const NAV_CATS = [
+    { id: 'speak', icon: '🗣️', key: 'cat.speak', items: [['practice.html', '🔥', 'home.m.today'], ['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']] },
+    { id: 'words', icon: '📝', key: 'cat.words', items: [['mywords.html', '💬', 'menu.mywords'], ['words.html', '📝', 'home.m.words'], ['kanji.html', '✍️', 'home.m.kanji']] },
+    { id: 'listen', icon: '🎧', key: 'cat.listen', items: [['listen.html', '🎧', 'menu.listen'], ['quiz.html?mode=sounds', '', 'mode.sounds']] },
+    { id: 'quiz', icon: '❓', key: 'cat.quiz', items: [['quiz.html?mode=who', '', 'mode.who'], ['quiz.html?mode=nuance', '', 'mode.nuance'], ['quiz.html?mode=endings', '', 'mode.endings'], ['quiz.html?mode=particles', '', 'mode.particles'],
+      ['quiz.html?mode=sounds', '', 'mode.sounds'], ['quiz.html?mode=kanji', '', 'mode.kanji'], ['quiz.html?mode=onkun', '', 'mode.onkun'], ['quiz.html?mode=words', '', 'mode.words'], ['quiz.html?mode=mistakes', '', 'nav.mistakes']] },
+    { id: 'learn', icon: '📚', key: 'cat.learn', items: [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']] },
+    { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map']] }
   ];
+  const NAV_BOTTOM = [['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '💌', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
+  const hereHref = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
+  const isHere = href => { const h = hereHref(); return href === h || (href.indexOf('?') < 0 && href === h.split('?')[0] && h.indexOf('?') < 0); };
+  function navLink(m, cls) {
+    return '<a href="' + m[0] + '" class="' + cls + (isHere(m[0]) ? ' active' : '') + '"' + (m[3] ? ' data-dev' : '') + '>' +
+      (m[1] ? '<span class="di">' + m[1] + '</span>' : '') + '<span data-i18n="' + m[2] + '"></span></a>';
+  }
+  // カテゴリ の アコーディオン（☰ と ホーム で 共通）
+  function navCatsHtml(cls) {
+    return NAV_CATS.map(c => '<details class="nav-cat ' + cls + '" data-cat="' + c.id + '"' + (c.items.some(m => isHere(m[0])) ? ' open' : '') + '>' +
+      '<summary><span class="di">' + c.icon + '</span><span data-i18n="' + c.key + '"></span><span class="nav-n">' + c.items.length + '</span></summary>' +
+      '<div class="nav-items">' + c.items.map(m => navLink(m, 'drawer-link')).join('') + '</div></details>').join('');
+  }
+  // 1つ 開いたら ほか は 閉じる（目的 の 練習 だけ 見える）
+  function navOneOpen(root) {
+    root.addEventListener('toggle', e => {
+      const d = e.target; if (!d.matches || !d.matches('details.nav-cat') || !d.open) return;
+      root.querySelectorAll('details.nav-cat[open]').forEach(x => { if (x !== d) x.open = false; });
+    }, true);
+  }
   function addMenu() {
     const head = document.querySelector('header');
     if (!head || document.getElementById('menuBtn')) return;
@@ -130,10 +154,12 @@
     drawer.id = 'drawer'; drawer.className = 'drawer';
     drawer.innerHTML = '<div class="drawer-bg" data-close="1"></div><aside class="drawer-panel" role="navigation">' +
       '<div class="drawer-head"><span class="logo">🌸 マルちゃんのペースでいいよ</span><button type="button" class="drawer-x" data-close="1" aria-label="Close">✕</button></div>' +
-      MENU.map(g => (g[0] ? '<div class="drawer-sec" data-i18n="' + g[0] + '"></div>' : '<div class="drawer-gap"></div>') +
-        g[1].map(m => '<a href="' + m[0] + '" class="drawer-link' + (m[0] === here ? ' active' : '') + '"' + (m[3] ? ' data-dev' : '') + '><span class="di">' + m[1] + '</span><span data-i18n="' + m[2] + '"></span></a>').join('')).join('') +
+      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') +
+      '<div class="drawer-gap"></div>' + navCatsHtml('') +
+      '<div class="drawer-gap"></div>' + NAV_BOTTOM.map(m => navLink(m, 'drawer-link')).join('') +
       '</aside>';
     document.body.appendChild(drawer);
+    navOneOpen(drawer);
     const open = on => { document.body.classList.toggle('drawer-open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
     btn.addEventListener('click', () => open(!document.body.classList.contains('drawer-open')));
     drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) open(false); });
@@ -1223,7 +1249,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, slangHtml, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, slangHtml, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

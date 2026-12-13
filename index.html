@@ -29,6 +29,11 @@
     <div class="slot-row" id="homeSlots"></div>
   </div>
 
+  <div class="card home-nav" id="homeNav">
+    <h2 data-i18n="nav.pick"></h2>
+    <div id="homeCats"></div>
+  </div>
+
   <div class="card">
     <h2 data-i18n="home.progress"></h2>
     <div class="stats-grid two">
@@ -55,6 +60,8 @@
 <script>
 (function () {
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  // 🧭 カテゴリ → 練習（☰ メニュー と 同じ 分け方）
+  $('homeCats').innerHTML = CJ.navCatsHtml(''); CJ.navOneOpen($('homeCats')); CJ.applyI18n && CJ.applyI18n();
 
   // 🔥 れんぞく きろく：日数 と、この 1週間 の ○●。🧊 = おやすみ チケット で まもった 日
   // 曜日：漢字 モード は 日 月 火…（「か」 など は 辞書 で かえられない ので ここ で）

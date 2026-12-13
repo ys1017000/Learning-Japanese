@@ -14,7 +14,7 @@
 <header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
 
 <main class="container">
-  <div class="chip-row" id="modeRow" role="group"></div>
+  <details class="q-modes" id="modeBox"><summary id="modeSum"></summary><div class="chip-row" id="modeRow" role="group"></div></details>
   <div id="jlRow" style="margin:0.4rem 0;"></div>
   <div class="counter"><span class="muted" id="counter"></span><span class="muted" id="scoreNow"></span></div>
   <div class="progress"><div id="progFill"></div></div>
@@ -43,6 +43,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   let mode = new URLSearchParams(location.search).get('mode');
+  const modeFromUrl = !!mode;   // メニュー から 種類 を えらんで 来た
   if (!MODES.includes(mode)) mode = 'who';
   let qs = [], qi = 0, score = 0, answered = -1, lastOk = false, rightMsg = '';
 
@@ -257,6 +258,10 @@
 
   function renderModes() {
     const n = mistakeIds().length;
+    // 今 の クイズ 名 ＋「かえる ▾」。種類 が 決まって いない とき は 開いて おく（v78）
+    $('modeSum').innerHTML = (mode ? '<b>' + esc(t('mode.' + mode, { n })) + '</b> ' : '') + '<span class="muted">' + esc(t('q.change')) + '</span>';
+    if (!modeFromUrl && !renderModes.done) $('modeBox').open = true;
+    renderModes.done = true;
     $('modeRow').innerHTML = MODES.map(m => '<button class="chip' + (m === mode ? ' active' : '') + '" data-m="' + m + '">' +
       esc(t('mode.' + m, { n })) + '</button>').join('');
   }
@@ -326,7 +331,7 @@
       '<a class="btn btn-secondary" href="cards.html" style="margin-top:0.6rem;">' + esc(t('q.backCards')) + '</a>';
   }
 
-  $('modeRow').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; start(); });
+  $('modeRow').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; $('modeBox').open = false; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });
   $('qBox').addEventListener('click', e => {
     const opt = e.target.closest('.option-btn');
     if (opt) { answer(Number(opt.dataset.k)); return; }
