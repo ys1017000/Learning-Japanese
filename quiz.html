@@ -82,7 +82,7 @@
   const rj = k => CJ.toRomaji(k).replace(/(^| )ha(?= |[?!.,…？！]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e').replace(/(^| )wo(?= |$)/g, '$1o');
   function nuanceQuestion(set, idx, type) {
     const f = set.forms[idx];
-    const also = type === 'a' ? (f[4] || []) : [];   // 場面 に よって は ほか の 言い方 も 正解（ベスト は idx）
+    const also = f[4] || [];   // ほか の 言い方 も 正解（a：その 場面 で 使える 言い方 ／ b：その 言い方 に も 合う ニュアンス）。ベスト は idx
     const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0]), x[3]] : [x[1], ''], ok: k === idx || also.includes(k), best: k === idx, fi: k, en: type === 'b' }));
     const jh = x => CJ.jaHtml([x[0], '', x[3]]);
     return {
