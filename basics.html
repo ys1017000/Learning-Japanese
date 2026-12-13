@@ -47,7 +47,7 @@
         '<div class="muted" style="font-size:0.75rem;">' + esc(L('Tap a word to hear it.', 'ことば を タップ すると きけます。')) + '</div>' : '') +
       (s.rows ? s.rows.map(rowHtml).join('') : '') +
       (s.tips ? '<ul class="bs-tips">' + s.tips.map(x => '<li>💡 ' + esc(L(x[0], x[1])) + '</li>').join('') + '</ul>' : '') +
-      (s.pairsTitle ? '<div class="bs-pairs" data-no-kj>' + B.SOUNDS.map(p => '<div class="bs-pair">' + p.map(w => '<div><b class="ja">' + esc(w[0]) + '</b> ' + CJ.sayBtns(w[0]) + '<div class="muted" style="font-size:0.8rem;">' + esc(w[1]) + '</div></div>').join('<span class="bs-vs">↔</span>') + '</div>').join('') + '</div>' : '') +
+      (s.pairsTitle ? '<div class="bs-pairs" data-kj-ruby>' + B.SOUNDS.map(p => '<div class="bs-pair">' + p.map(w => '<div><b class="ja">' + (w[2] && CJ.jaLevel() !== 'kana' ? CJ.ruby(w[2]) : esc(w[0])) + '</b> ' + CJ.sayBtns(w[0]) + '<div class="muted" style="font-size:0.8rem;">' + esc(w[1]) + '</div></div>').join('<span class="bs-vs">↔</span>') + '</div>').join('') + '</div>' : '') +
       (s.id === 'particles' ? '<a class="btn" href="quiz.html?mode=particles" style="margin-top:0.6rem;">🧷 ' + esc(L('Particle quiz', 'じょし クイズ')) + '</a>' : '') +
       (s.id === 'sounds' ? '<a class="btn" href="quiz.html?mode=sounds" style="margin-top:0.6rem;">👂 ' + esc(L('Listening quiz: which one?', 'きく クイズ：どっち？')) + '</a>' : '') +
       '</div></details>').join('');

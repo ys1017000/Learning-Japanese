@@ -205,7 +205,7 @@
     const pr = BS.SOUNDS[i], w = pr[k];
     return {
       id: 'so:' + i + ':' + k,
-      opts: CJ.shuffle(pr.map((x, j) => ({ t: [x[0] + '  (' + x[1] + ')', ''], ok: j === k }))),
+      opts: CJ.shuffle(pr.map((x, j) => ({ t: [x[0] + '  (' + x[1] + ')', '', x[2] ? x[2] + '  (' + x[1] + ')' : ''], ok: j === k, rb: true }))),   // 漢字 は いつも ふりがな つき
       answer: w[0],
       head: () => '<div class="q-text">' + esc(t('q.sound')) + '</div><div class="u-listen"><button class="u-play" data-say="' + esc(w[0]) + '">🔊</button>' +
         '<button class="tiny-btn" data-say="' + esc(w[0]) + '" data-slow="1">🐢</button></div>',
@@ -268,8 +268,9 @@
     const jl = document.getElementById('jlRow'); if (jl && !jl.firstChild) jl.innerHTML = CJ.levelSegHtml();
     renderModes();
     const box = $('qBox');
-    // 読み・音 の クイズ は 漢字 に かえない（答え が 見えて しまう ため）
-    const cq = qs[qi]; box.toggleAttribute('data-no-kj', !!(cq && /^(so|k|o):/.test(cq.id)));
+    // 漢字 の 読み の クイズ は 漢字 に かえない（答え が 見えて しまう ため）。
+    // 音 の 聞き分け は 読み が 大事 なので、漢字 に する とき は いつも ふりがな つき
+    const cq = qs[qi]; box.toggleAttribute('data-no-kj', !!(cq && /^(k|o):/.test(cq.id))); box.toggleAttribute('data-kj-ruby', !!(cq && /^so:/.test(cq.id)));
     if (!qs.length) {
       $('counter').textContent = ''; $('scoreNow').textContent = ''; $('progFill').style.width = '0%';
       box.innerHTML = '<p>' + esc(t('q.noMistakes')) + '</p><p class="muted" style="margin-top:0.4rem;">' + esc(t('q.noMistakesSub')) + '</p>' +
@@ -284,7 +285,7 @@
     box.innerHTML = q.head() + '<div class="options">' + q.opts.map((o, k) => {
       let cls = 'option-btn';
       if (answered >= 0) { if (o.ok) cls += ' correct'; else if (k === answered) cls += ' wrong'; }
-      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' + esc(o.t[0]) : '<span class="k ja">' + (o.t[2] ? CJ.jaHtml(o.t) : esc(o.t[0]))) + '</span>' +
+      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' + esc(o.t[0]) : '<span class="k ja">' + (o.rb && o.t[2] && CJ.jaLevel() !== 'kana' ? CJ.ruby(o.t[2]) : o.t[2] ? CJ.jaHtml(o.t) : esc(o.t[0]))) + '</span>' +
         (o.t[1] ? '<span class="romaji">' + esc(o.t[1]) + '</span>' : '') + '</button>';
     }).join('') + '</div><div class="feedback" id="fb"></div>';
     if (answered >= 0) renderFeedback();

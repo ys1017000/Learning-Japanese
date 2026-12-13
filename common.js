@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v75';
+  const APP_VERSION = 'v76';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -949,7 +949,8 @@
     const m = kjMarkup(esc(text)); if (!m) return;
     const span = document.createElement('span');
     span.className = 'kj-auto'; span.dataset.orig = text;
-    span.innerHTML = jaLevel() === 'kanji' ? plain(m) : m.replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+    // data-kj-ruby の 中（音 の 聞き分け など）は「漢字だけ」でも ふりがな を つける
+    span.innerHTML = jaLevel() === 'kanji' && !el.closest('[data-kj-ruby]') ? plain(m) : m.replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
     node.replaceWith(span);
   }
   function kjScan(root) {
