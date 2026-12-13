@@ -67,7 +67,8 @@
   const BS = window.CJ_BASICS, PTD = window.CJ_PATTERNS;
   if (BS) BS.SOUNDS.forEach(p => p.forEach(w => add('sounds', w[0], w[0], w[1])));
   // 🔁 型 の 練習 の 文（v34 の 型）
-  if (PTD && PTD.PATTERNS) PTD.PATTERNS.forEach(p => p.slots.forEach((sl, i) => { const x = PTD.sentence(p, i); add('patterns', x.kana, x.kj, PTD.enOf(p, i)); }));
+  // 型：ふつう・ていねい・スラング（v77）の 3つ とも 録音 できる
+  if (PTD && PTD.PATTERNS) ['c', 'p', 's'].forEach(rg => PTD.PATTERNS.forEach(p => { if (!PTD.hasReg(p, rg)) return; p.slots.forEach((sl, i) => { const x = PTD.sentence(p, i, rg); add('patterns', x.kana, x.kj, PTD.enOf(p, i)); }); }));
   // 🧱 きほん の 例文 と 助詞 クイズ の 文
   if (BS) {
     BS.SECTIONS.forEach(sec => (sec.rows || []).forEach(r => add('basics', r[2], r[5], r[4])));

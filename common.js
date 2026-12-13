@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v76';
+  const APP_VERSION = 'v77';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -111,7 +111,7 @@
      タップ で 左 から 開く。今 の ページ は 色 つき。かんり用 は data-dev（かくし モード の とき だけ） */
   const MENU = [
     [null, [['index.html', '🏠', 'nav.home'], ['practice.html', '🔥', 'home.m.today']]],
-    ['sub.gPractice', [['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['listen.html', '🎧', 'menu.listen'], ['kanji.html', '✍️', 'home.m.kanji'], ['words.html', '📝', 'home.m.words'], ['quiz.html', '❓', 'home.m.quiz'], ['quiz.html?mode=nuance', '🎨', 'menu.nuQuiz']]],
+    ['sub.gPractice', [['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['listen.html', '🎧', 'menu.listen'], ['kanji.html', '✍️', 'home.m.kanji'], ['words.html', '📝', 'home.m.words'], ['mywords.html', '💬', 'menu.mywords'], ['quiz.html', '❓', 'home.m.quiz'], ['quiz.html?mode=nuance', '🎨', 'menu.nuQuiz']]],
     ['sub.gLearn', [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']]],
     ['menu.gCulture', [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map']]],
     [null, [['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '💌', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]]]
@@ -930,16 +930,17 @@
      「漢字＋ふりがな」「漢字だけ」の とき、ページ の 中 の ひらがな の ことば（表・ヒント・説明 など）を
      CJ_JK（ふりがな表）で 漢字 に する。スペース・句読点 で 区切った ことば が 表 に ある とき だけ。
      ひらがな に もどす とき は data-orig の 元 の 文 に もどす */
-  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.no-kj,[data-no-kj],[contenteditable],.jl-seg,#langBtn';
+  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.no-kj,[data-no-kj],[data-i18n],[contenteditable],.jl-seg,#langBtn';
   function kjMarkup(text) {
     const JK = window.CJ_JK || {};
     let changed = false;
-    const out = String(text).split(/([ 　、。！？!?「」（）()・：:…—〜~→←＋/⇔↔,.']|[0-9０-９]+)/).map(w => {
+    // すでに「漢字(よみ)」に なって いる ところ（画面 の 日本語 表示）は さわらない
+    const out = String(text).split(/([一-鿿々〆ヵヶ]+[(（][ぁ-ゖー\s]+[)）])/).map((seg, si) => si % 2 ? seg : seg.split(/([ 　、。！？!?「」（）()・：:…—〜~→←＋/⇔↔,.']|[0-9０-９]+)/).map(w => {
       if (!w || w.length < 2 || !/[ぁ-ゖ]/.test(w)) return w;
       const v = JK[w]; if (!v || v === w) return w;
       changed = true;
       return v.replace(/([一-鿿々〆ヵヶ]+)\(([ぁ-ゖー]+)\)/g, '{$1|$2}');
-    }).join('');
+    }).join('')).join('');
     return changed ? out : null;
   }
   function kjNode(node) {

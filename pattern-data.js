@@ -128,16 +128,44 @@
     }
     return out.replace(/ha( |$)(?=)/g, (m, sp) => m);   // （は を wa に する の は 下 の particle で）
   }
+  /* ていねい・スラング の 型（v77）：post だけ を かえる。[ていねい, スラング]。スラング が ない 型 は null（スラング の 練習 に 出ない） */
+  const REG_POST = {
+    'te-mo-ii': ['も いい です か？', 'いい？'],
+    'te-kureru': ['もらえます か？', 'くんない？'],
+    'kudasai': ['お{願|ねが}いします', 'ちょうだい！'],
+    'tai': ['たい です', 'たすぎる！'],
+    'ni-ikou': ['に {行|い}きましょう！', 'に {行|い}こ！'],
+    'shinai': ['しません か？', 'しよっか？'],
+    'ga-suki': ['が {好|す}き です', 'めっちゃ {好|す}き'],
+    'ga-oishii': ['が おいしい です！', 'めっちゃ うまい！'],
+    'ga-tanoshikatta': ['が {楽|たの}しかった です', 'めっちゃ {楽|たの}しかった！'],
+    'wa-doko': ['は どこ です か？', 'どこ？'],
+    'wa-nani': ['は {何|なん} です か？', '{何|なに}？'],
+    'wa-dou': ['は どう です か？', 'どう？'],
+    'ta-koto-aru': ['こと が あります か？', null],
+    'tsumori': ['つもり です', null],
+    'kara-made': ['まで です', null]
+  };
+  // reg：'c' ふつう（もと の 型）／ 'p' ていねい ／ 's' スラング。指定 が ない とき は window.CJ_PT_REG（型 の 練習 ページ が 決める）
+  const curReg = r => r || window.CJ_PT_REG || 'c';
+  function postOf(p, reg) {
+    const r = curReg(reg), x = REG_POST[p.id];
+    if (r === 'p' && x && x[0]) return x[0];
+    if (r === 's' && x && x[1]) return x[1];
+    return p.post;
+  }
+  const hasReg = (p, reg) => curReg(reg) !== 's' || !!(REG_POST[p.id] && REG_POST[p.id][1]);
   const kanaOf = s => String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
   // 助詞「は」「へ」は wa / e と 読む（単語 として スペース で 区切られて いる とき）
   const particle = r => r.replace(/(^| )ha(?= |[?!.,]|$)/g, '$1wa').replace(/(^| )he(?= |$)/g, '$1e');
 
   // 完成 した 日本語：{ kj: ふりがな 書き方, kana: ひらがな（スペース 区切り）, romaji }
-  function sentence(p, s) {
-    const slot = Array.isArray(s) ? s : p.slots[s];
-    const sep = p.join == null ? ' ' : p.join;
-    const kj = ((p.pre ? p.pre + ' ' : '') + slot[1] + sep + p.post).replace(/ /g, '');   // 漢字 の 表示 は スペース なし
-    const kana = (p.pre ? kanaOf(p.pre) + ' ' : '') + slot[2] + sep + kanaOf(p.post);
+  function sentence(p, s, reg) {
+    const slot = Array.isArray(s) ? s : p.slots[s], post = postOf(p, reg);
+    // スラング で「が」「は」を おとす 型（めっちゃ 好き・どこ？ など）は スペース で つなぐ
+    const sep = p.join == null ? ' ' : (post !== p.post && p.join === '' && !/^[もた]/.test(kanaOf(post)) ? ' ' : p.join);
+    const kj = ((p.pre ? p.pre + ' ' : '') + slot[1] + sep + post).replace(/ /g, '');   // 漢字 の 表示 は スペース なし
+    const kana = (p.pre ? kanaOf(p.pre) + ' ' : '') + slot[2] + sep + kanaOf(post);
     return { kj, kana, romaji: particle(romaji(kana)) };
   }
   function enOf(p, s) { const slot = Array.isArray(s) ? s : p.slots[s]; return p.en.split('{}').join(slot[0]); }
@@ -147,6 +175,6 @@
   // 読み上げ（自然な 音）用：ほか の ファイル と 同じ 形 [かな, ローマ字, 漢字]
   const items = [];
   PATTERNS.forEach(p => p.slots.forEach((sl, i) => { const s = sentence(p, i); const f = [s.kana, s.romaji, s.kj]; items.push({ key: 'pt:' + p.id + ':' + i, c: f, p: f, en: enOf(p, i) }); }));
-  window.CJ_PATTERNS = { GROUPS, PATTERNS, byId, sentence, enOf, noteOf, romaji: k => particle(romaji(k)), items,
+  window.CJ_PATTERNS = { GROUPS, PATTERNS, byId, sentence, enOf, noteOf, postOf, hasReg, REG_POST, romaji: k => particle(romaji(k)), items,
     NOTES: Object.fromEntries(PATTERNS.map(p => [p.id, p.notes])) };
 })();

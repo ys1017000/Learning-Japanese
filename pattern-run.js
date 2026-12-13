@@ -14,12 +14,12 @@
   const kj = () => CJ.showKanji();
   const jp = s => kj() ? CJ.rubyL(s) : esc(String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$2'));
   function frameHtml(p) {   // 「［　　］ ＋ てもいい？」
-    return (p.pre ? '<span class="pt-frm">' + jp(p.pre) + '</span>' : '') + '<span class="pt-blank">　　</span><span class="pt-frm">' + jp(p.post) + '</span>';
+    return (p.pre ? '<span class="pt-frm">' + jp(p.pre) + '</span>' : '') + '<span class="pt-blank">　　</span><span class="pt-frm">' + jp(PT.postOf(p)) + '</span>';
   }
   function answerHtml(p, i) {   // 答え：入れ替え 部分 を 色つき
     const sl = p.slots[i];
     const slot = kj() ? CJ.rubyL(sl[1]) : esc(sl[2]);
-    return (p.pre ? jp(p.pre) + ' ' : '') + '<span class="pt-ans-slot">' + slot + '</span>' + (p.join === '' ? '' : ' ') + jp(p.post);
+    return (p.pre ? jp(p.pre) + ' ' : '') + '<span class="pt-ans-slot">' + slot + '</span>' + (p.join === '' && PT.postOf(p) === p.post ? '' : ' ') + jp(PT.postOf(p));
   }
 
   /* ---------- セットアップ 画面 ---------- */
@@ -28,13 +28,18 @@
     stopAll();
     $('run').style.display = 'none'; $('setup').style.display = '';
     const rec = CJ.getPtRec(), g = pref('ptGroup', 'all'), mode = pref('ptMode', 'card'), secs = Number(pref('ptSecs', 4)), cnt = Number(pref('ptCount', 5));
-    const list = PT.PATTERNS.filter(p => g === 'all' || p.group === g);
+    const reg = window.CJ_PT_REG = ['c', 'p', 's'].includes(pref('ptReg', 'c')) ? pref('ptReg', 'c') : 'c';   // ふつう／ていねい／スラング（v77）
+    const list = PT.PATTERNS.filter(p => (g === 'all' || p.group === g) && PT.hasReg(p));
     const weak = PT.PATTERNS.filter(p => CJ.isWeakPattern(rec[p.id]));
     const seg = (key, vals, cur) => '<span class="seg">' + vals.map(v => '<button data-set="' + key + '" data-v="' + v[0] + '" class="' + (String(cur) === String(v[0]) ? 'active' : '') + '">' + esc(v[1]) + '</button>').join('') + '</span>';
     $('setup').innerHTML =
       (daily ? '<div class="past-head">🌙 ' + esc(L('Tonight: patterns', 'よる：かた の れんしゅう')) + '</div>' : '') +
       '<div class="card"><h2>🔁 ' + esc(L('Patterns — say it in a row', 'かた — つづけて いう')) + '</h2>' +
         '<p class="muted">' + esc(L('A pattern (chunk) stays the same — only the part in ［ ］ changes. See the English and say it in Japanese, one after another.', 'かた は そのまま、［ ］ の ところ だけ かわります。えいご を みて、にほんご で つぎつぎ いって みよう。')) + '</p>' +
+        // 🗣 どの 言い方 で 練習 する か（ふつう／ていねい／スラング）
+        '<div class="pt-reg">' + [['c', 'reg.casual'], ['p', 'reg.polite'], ['s', 'reg.slang']].map(v =>
+          '<button type="button" data-set="ptReg" data-v="' + v[0] + '" class="reg ' + (v[0] === 'c' ? 'casual' : v[0] === 'p' ? 'polite' : 'slang') + (reg === v[0] ? ' on' : '') + '">' + esc(t(v[1])) + '</button>').join('') + '</div>' +
+        (reg === 's' ? '<p class="muted" style="font-size:0.78rem; margin:0.2rem 0 0;">' + esc(L('Slang is only for your best friend. (Some patterns have no slang version.)', 'スラング は しんゆう だけ。（スラング が ない かた も あります）')) + '</p>' : '') +
         // 設定 は タップ で 折りたたみ（開いて いる か は 端末 に 記憶）
         '<details class="pt-set"' + (pref('ptSetOpen', false) ? ' open' : '') + '><summary>⚙️ ' + esc(L('Settings', 'せってい')) + ' <span class="muted">' + (mode === 'card' ? '🃏 ' + esc(L('Cards', 'カード')) : '⏱ ' + esc(L('Tempo', 'テンポ'))) + ' · ' + secs + 's · ' + cnt + '</span></summary>' +
         '<div class="setting-row"><span>' + esc(L('Mode', 'モード')) + '</span>' + seg('ptMode', [['card', '🃏 ' + L('Cards', 'カード')], ['tempo', '⏱ ' + L('Tempo', 'テンポ')]], mode) + '</div>' +
@@ -85,6 +90,9 @@
 
   function startRun(ids) {
     if (!ids.length) return;
+    window.CJ_PT_REG = ['c', 'p', 's'].includes(pref('ptReg', 'c')) ? pref('ptReg', 'c') : 'c';
+    ids = ids.filter(id => PT.byId[id] && PT.hasReg(PT.byId[id]));
+    if (!ids.length) { renderSetup(); return; }
     R = { ids, pi: 0, mode: pref('ptMode', 'card'), secs: Number(pref('ptSecs', 4)), cnt: Number(pref('ptCount', 5)), sum: [] };
     startPattern();
   }
