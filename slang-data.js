@@ -181,4 +181,24 @@
     "いく？": [["いこ いこ！", "{行|い}こ{行|い}こ！", "\"Let's go, let's go!\""]],
     "だいじょうぶ？": [["へいき？", "{平気|へいき}？", "\"You OK?\""]],
   };
+
+  /* ていねい の ほか の 言い方（説明 の「🙇 ていねい だと」で 出す。v79）：キー = ふつう の 文。値 = [[かな, 漢字(よみ), メモ], …] */
+  window.CJ_POLITE_MORE = {
+    "げんき？": [["おかわり ありませんか？", "お{変|か}わりありませんか？", "Very polite — to someone older you haven't seen for a while"]],
+    "なに たべる？": [["なに に なさいますか？", "{何|なに}になさいますか？", "Very polite — what staff say to customers"]],
+    "いま どこ？": [["いま どちら に いらっしゃいますか？", "{今|いま}どちらにいらっしゃいますか？", "Very polite (honorific) — to a boss or client"]],
+    "ちょっと まって！": [["しょうしょう おまち ください", "{少々|しょうしょう}お{待|ま}ちください", "Very polite — staff to customers"]],
+    "おくれて ごめん！": [["おくれて もうしわけ ありません", "{遅|おく}れて{申|もう}し{訳|わけ}ありません", "Very polite and serious — to a boss or client"]],
+    "ありがとう！": [["どうも ありがとう ございます", "どうもありがとうございます", "A bit warmer and more polite"], ["ありがとう ございました", "ありがとうございました", "Past form — thanks for something that is finished"]],
+    "ごめん ね": [["もうしわけ ありません", "{申|もう}し{訳|わけ}ありません", "Very polite and serious"]],
+    "わかった！": [["しょうち しました", "{承知|しょうち}しました", "Very polite — at work"], ["かしこまりました", "かしこまりました", "Very polite — staff to customers"]],
+    "いい よ！": [["もちろん です", "もちろんです", "\"Of course\" (polite)"], ["だいじょうぶ です よ", "{大丈夫|だいじょうぶ}ですよ", "\"That's fine\" — soft and polite"]],
+    "おいしい！": [["とても おいしい です", "とてもおいしいです", "Polite and warm — good to tell the cook"]],
+    "またね！": [["しつれい します", "{失礼|しつれい}します", "Polite goodbye at work"], ["また よろしく おねがい します", "またよろしくお{願|ねが}いします", "Polite — \"I look forward to next time\""]],
+    "おやすみ〜": [["おやすみ なさい", "おやすみなさい", "The full, polite good night"]],
+    "がんばって ね！": [["がんばって ください", "{頑張|がんば}ってください", "Polite"], ["おうえん して います", "{応援|おうえん}しています", "\"I'm cheering for you\" — polite and kind to anyone"]],
+    "だいじょうぶ？": [["だいじょうぶ です か？", "{大丈夫|だいじょうぶ}ですか？", "Polite"]],
+    "ほんと？": [["ほんとう です か？", "{本当|ほんとう}ですか？", "Polite surprise"]],
+    "そう だね": [["そう です ね", "そうですね", "Polite agreeing"], ["おっしゃる とおり です", "おっしゃるとおりです", "Very polite — \"You're exactly right\" (to a boss)"]],
+  };
 })();

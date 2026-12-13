@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v78';
+  const APP_VERSION = 'v79';
   const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
   const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
@@ -881,6 +881,15 @@
     return '<div class="sl-note">🔥 <b>' + esc(t('sl.label')) + '</b>' + list.map(x =>
       '<div class="sl-row"><span class="ja">' + jaHtml([x[0], '', x[1]]) + '</span>' + (x[2] ? ' <span class="muted">— ' + esc(x[2]) + '</span>' : '') + '</div>').join('') + '</div>';
   }
+  // 🙇 ていねい だと（v79）：pf = その 文 の ていねい [かな, ローマ字, 漢字]。ほか の ていねい な 言い方 も（CJ_POLITE_MORE）
+  function politeHtml(casualKana, pf) {
+    const M = window.CJ_POLITE_MORE || {}, list = [];
+    if (pf && pf[0] && pf[0] !== casualKana) list.push([pf[0], pf[2], '']);
+    (M[casualKana] || []).forEach(x => { if (!list.some(y => y[0] === x[0])) list.push(x); });
+    if (!list.length) return '';
+    return '<div class="po-note">🙇 <b>' + esc(t('po.label')) + '</b>' + list.map(x =>
+      '<div class="sl-row"><span class="ja">' + jaHtml([x[0], '', x[1]]) + '</span>' + (x[2] ? ' <span class="muted">— ' + esc(x[2]) + '</span>' : '') + '</div>').join('') + '</div>';
+  }
   // 🎨 ニュアンス（nuance-data.js が ある ページ だけ）
   function nuanceOf(key) { const N = window.CJ_NUANCE; return (N && key && N[key]) || ''; }
   function nuanceHtml(key, small) {
@@ -972,6 +981,7 @@
   function kjNode(node) {
     const text = node.textContent;
     if (!/[ぁ-ゖ]/.test(text)) return;
+    if (/[一-鿿々][(（][ぁ-ゖー]+[)）]/.test(text)) return;   // 画面 の 日本語（もう 漢字(よみ) に なって いる）
     const el = node.parentElement; if (!el || el.closest(KJ_SKIP)) return;
     const m = kjMarkup(esc(text)); if (!m) return;
     const span = document.createElement('span');
@@ -1249,7 +1259,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, slangHtml, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, slangHtml, politeHtml, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

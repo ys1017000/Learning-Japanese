@@ -71,7 +71,7 @@
         const note = CJ.tx(c, 'note');
         return t(reg === 'polite' ? 'q.whyPolite' : 'q.whyCasual', { who: esc(CJ.tx(P, 'label')), tag }) +
           '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? CJ.jaHtml(c.c) : CJ.jaHtml(c.p) + ' ⇔ ' + CJ.jaHtml(c.c)) + '</div>' +
-          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id) + (c.only ? '' : CJ.slangHtml(c.c[0]));
+          (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id) + (c.only ? '' : CJ.politeHtml(c.c[0], c.p) + CJ.slangHtml(c.c[0]));
       }
     };
   }

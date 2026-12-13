@@ -639,3 +639,7 @@ details.nav-cat .nav-items .drawer-link { padding-top: 0.45rem; padding-bottom: 
 .q-modes > summary::-webkit-details-marker { display: none; }
 .q-modes > summary::after { content: ' ▾'; color: var(--text-muted); }
 .q-modes[open] > summary::after { content: ' ▴'; }
+.po-note { font-size: 0.85rem; margin-top: 0.4rem; text-align: left; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 10px; padding: 0.4rem 0.6rem; color: #1e3a8a; }
+.po-note b { color: #1d4ed8; }
+.feedback .po-note b { display: inline; margin: 0; font-size: inherit; }
+.home-note { font-size: 0.78rem; text-align: center; margin: 0.8rem 0.4rem 1.2rem; line-height: 1.5; }
