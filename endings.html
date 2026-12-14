@@ -17,7 +17,7 @@
   <div class="card">
     <h2 data-i18n="end.title"></h2>
     <p data-i18n="end.intro"></p>
-    <div class="jump-row" id="jumpRow" style="margin-top:0.7rem;"></div>
+    <div id="jumpRow" style="margin-top:0.7rem;"></div>
     <div style="margin-top:0.7rem;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle> <span data-i18n="rd.kanji"></span></label></div>
   </div>
 
@@ -41,8 +41,9 @@
   const D = window.CJ_DATA, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t, ja = () => CJ.lang() === 'ja';
 
   function render() {
-    $('jumpRow').innerHTML = D.ENDINGS.map(e => '<a class="chip ja" href="#end-' + e.id + '" style="text-decoration:none;">' + esc(e.mark) + '</a>').join('') +
-      '<a class="chip" href="#compare" style="text-decoration:none;">' + esc(t('end.cmpChip')) + '</a>';
+    // 見たい 語尾 へ ジャンプ（v84：プルダウン）
+    $('jumpRow').innerHTML = '<select class="pick" style="margin:0;" id="jumpSel" aria-label="Jump"><option value="">' + esc(t('end.jump')) + '</option>' +
+      D.ENDINGS.map(e => '<option value="end-' + e.id + '">' + esc(e.mark) + '</option>').join('') + '<option value="compare">' + esc(t('end.cmpChip')) + '</option></select>';
 
     $('endList').innerHTML = D.ENDINGS.map(e =>
       '<div class="card" id="end-' + e.id + '">' +
@@ -63,6 +64,7 @@
   render();
   // ページを開いたら学習した日として記録
   CJ.markStudied();
+  document.addEventListener('change', e => { if (e.target.id === 'jumpSel' && e.target.value) { const el = document.getElementById(e.target.value); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.target.value = ''; } });
 })();
 </script>
 </body>

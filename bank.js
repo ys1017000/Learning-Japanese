@@ -1,6 +1,6 @@
 /* マルちゃんのペースでいいよ - 文の倉庫（アプリの文を全部ひとつにまとめて、漢字・単語と自動でつなぐ）
    読み込む順番：data.js, grammar-data.js, read-data.js, examples-data.js, kanji-data.js, words-data.js, common.js, bank.js
-   item = { key, src: 'card'|'rp'|'gr'|'rd'|'ex', en, c: [ひらがな, ローマ字, 漢字の書き方], p: [...], tag: 文法タグ, txt: 漢字の文（さがす用） } */
+   item = { key, src: 'card'|'rp'|'gr'|'rd'|'ex'|'pk'（同梱 パック）|'my'（追加 ファイル）, en, c: [ひらがな, ローマ字, 漢字の書き方], p: [...], tag: 文法タグ, txt: 漢字の文（さがす用） } */
 (function () {
   "use strict";
   const D = window.CJ_DATA, G = window.CJ_GRAMMAR ? window.CJ_GRAMMAR.GRAMMAR : [], R = window.CJ_READ ? window.CJ_READ.PASSAGES : [];
@@ -15,9 +15,17 @@
   G.forEach(g => g.ex.forEach((e, i) => items.push({ key: 'gr:' + g.id + ':' + i, src: 'gr', en: e[0], c: [e[1], e[2], e[5]], p: [e[3], e[4], e[6]], tag: g.tag, gid: g.id, only: e[7] })));
   R.forEach(p => p.lines.forEach((l, i) => items.push({ key: 'rd:' + p.id + ':' + i, src: 'rd', en: l[0], c: l[1], p: l[2], tag: '', pid: p.id, only: l[3] })));
   E.forEach(e => items.push({ key: 'ex:' + e[0], src: 'ex', en: e[1], c: e[2], p: e[3], tag: '', only: e[4] }));
+  // 📦 同梱 パック（packs-data.js）と ➕ 追加 ファイル の カード（保存 データ の custom）（v84）
+  const addCard = (key, src, x, pack) => {
+    const c = x.c || x.p, p = x.p || x.c; if (!c) return;
+    items.push({ key, src, en: x.en, c, p, tag: '', only: x.only || (!x.c ? 'p' : !x.p ? 'c' : undefined), pack, note: x.note || '', sOwn: x.s || null });
+  };
+  (window.CJ_PACKS || []).forEach(pk => (pk.cards || []).forEach(x => addCard('pk:' + pk.id + ':' + x.id, 'pk', x, pk.id)));
+  (CJ.getData().custom || []).forEach(x => addCard('my:' + x.id, 'my', x, 'my'));
   // 🔥 スラング（slang-data.js）：ふつう の 文 が 同じ なら つける（ていねい だけ の 文 には つけない）
   const SL = window.CJ_SLANG || {};
   items.forEach(it => { const s = it.only !== 'p' && SL[it.c[0]]; if (s) { it.s = [s[0], s[1], s[2]]; it.sNote = s[3] || ''; } });
+  items.forEach(it => { if (it.sOwn && !it.s) it.s = it.sOwn; delete it.sOwn; });
   items.forEach(it => { it.txt = CJ.plain(it.c[2]) + '\n' + CJ.plain(it.p[2]); });
   const byKey = {}; items.forEach(it => { byKey[it.key] = it; });
   const kanjiBy = {}; K.forEach(k => { kanjiBy[k.k] = k; });

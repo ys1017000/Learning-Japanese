@@ -644,3 +644,32 @@ details.nav-cat .nav-items .drawer-link { padding-top: 0.45rem; padding-bottom: 
 .feedback .po-note b { display: inline; margin: 0; font-size: inherit; }
 .home-note { font-size: 0.78rem; text-align: center; margin: 0.8rem 0.4rem 1.2rem; line-height: 1.5; }
 .nq-legend { font-size: 0.8rem; font-weight: 700; color: #065f46; background: #ecfdf5; border-radius: 8px; padding: 0.25rem 0.5rem; margin-top: 0.3rem; }
+
+/* ---------- v84：カード の 裏 の 追加（文法 ミニ 解説・言いかえ・メモ・道具）と プルダウン ---------- */
+.ct-box { text-align: left; margin-top: 0.5rem; }
+.ct-gr { border: 1px solid var(--border); border-radius: 10px; padding: 0.35rem 0.6rem; margin-top: 0.3rem; background: #fffaf5; }
+.ct-gr summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; }
+.ct-body { font-size: 0.85rem; margin-top: 0.3rem; line-height: 1.5; }
+.ct-swap { border: 1px dashed var(--border); border-radius: 10px; padding: 0.4rem 0.6rem; }
+.ct-h { font-size: 0.8rem; color: var(--muted, #888); margin-bottom: 0.2rem; }
+.ct-row { margin: 0.25rem 0; }
+.ct-chip { display: inline-block; margin: 2px 4px 2px 0; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: #fff; font-family: inherit; font-size: 0.85rem; cursor: pointer; color: var(--text); }
+.ct-chip small { color: #888; font-size: 0.72rem; }
+.ct-chip.opp { background: #f3f0ff; }
+.ct-out { margin-top: 0.3rem; font-weight: 700; }
+.ct-out:empty { display: none; }
+.ct-note { text-align: left; margin-top: 0.5rem; background: #fffbe6; border: 1px solid #f3e3a1; border-radius: 10px; padding: 0.4rem 0.6rem; font-size: 0.88rem; white-space: pre-wrap; }
+.ct-note textarea { width: 100%; box-sizing: border-box; font: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem; margin-bottom: 0.3rem; }
+.ct-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 0.6rem; }
+.ct-tools .tiny-btn.on { background: #fde2ea; border-color: #f9a8c0; font-weight: 700; }
+select.sel { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); margin-top: 0.2rem; }
+.sel-grid { display: grid; gap: 0.5rem; }
+.sel-grid label { font-size: 0.8rem; color: #777; font-weight: 700; }
+.sel-wrap { margin: 0.4rem 0 0.6rem; }
+.sel-wrap label { font-size: 0.8rem; color: #777; font-weight: 700; display: block; }
+.dr-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding: 0.45rem 0; }
+.dr-m { font-size: 1.2rem; font-weight: 800; width: 1.4rem; text-align: center; }
+.dr-m.m-o { color: var(--ok, #16a34a); } .dr-m.m-a { color: #d97706; } .dr-m.m-n { color: var(--bad, #be123c); }
+.dayrev summary { cursor: pointer; }
+.wt-ex { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; font-size: 0.85rem; }
+.wt-ex div { margin: 0.15rem 0; }

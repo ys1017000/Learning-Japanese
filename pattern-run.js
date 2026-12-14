@@ -49,7 +49,8 @@
         '<div style="margin-top:0.6rem;">' + CJ.levelSegHtml() + '</div>' +
         '</details>' +
       '</div>' +
-      '<div class="chip-row" style="margin:0.4rem 0;">' + [['all', L('All', 'ぜんぶ')]].concat(PT.GROUPS.map(x => [x.id, CJ.tx(x, 'label')])).map(x => '<button class="chip' + (g === x[0] ? ' active' : '') + '" data-group="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
+      // ジャンル は プルダウン で えらぶ（v84。ボタン が ならぶ と 画面 が せまく なる ため）。数 は その ジャンル の 型 の 数
+      '<label class="sel-wrap"><span>' + esc(L('Genre', 'ジャンル')) + '</span><select class="pick" style="margin:0.2rem 0 0;" id="ptGroupSel">' + [['all', L('All', 'ぜんぶ'), PT.PATTERNS.length]].concat(PT.GROUPS.map(x => [x.id, CJ.tx(x, 'label'), PT.PATTERNS.filter(p => p.group === x.id).length])).map(x => '<option value="' + x[0] + '"' + (g === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '（' + x[2] + '）</option>').join('') + '</select></label>' +
       '<div class="btn-row" style="margin-bottom:0.6rem;">' +
         '<button class="btn" data-start="weak"' + (weak.length ? '' : ' disabled') + '>🔥 ' + esc(L('Practice weak ones', 'にがて を れんしゅう')) + ' (' + weak.length + ')</button>' +
         '<button class="btn btn-secondary" data-start="rand">🎲 ' + esc(L('3 random', 'ランダム 3つ')) + '</button></div>' +
@@ -63,6 +64,7 @@
       }).join('');
   }
   $('setup').addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.pt-set')) CJ.setPref('ptSetOpen', e.target.open); }, true);
+  $('setup').addEventListener('change', e => { if (e.target.id === 'ptGroupSel') { CJ.setPref('ptGroup', e.target.value); renderSetup(); } });
   $('setup').addEventListener('click', e => {
     const s = e.target.closest('[data-set]');
     if (s) { const v = s.dataset.v; CJ.setPref(s.dataset.set, /^\d+$/.test(v) ? Number(v) : v); renderSetup(); return; }

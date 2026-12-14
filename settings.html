@@ -51,6 +51,7 @@
     </div>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
     <div class="status-msg" id="importStatus"></div>
+    <p class="muted" style="font-size:0.78rem; margin-top:0.4rem;" data-i18n="bk.packNote"></p>
   </div>
 </main>
 
@@ -125,7 +126,7 @@
     if (mode === 'replace' && !confirm(t('bk.confirm'))) { e.target.value = ''; return; }
     const r = new FileReader();
     r.onload = () => {
-      try { const d = CJ.importBackup(String(r.result), mode); st.className = 'status-msg ok'; st.textContent = t('bk.loaded', { c: d.learned.length, k: d.kanji.length }); }
+      try { const d = CJ.importBackup(String(r.result), mode); st.className = 'status-msg ok'; st.textContent = d.added != null ? t('bk.added', { n: d.added }) : t('bk.loaded', { c: d.learned.length, k: d.kanji.length }); }
       catch (err) { st.className = 'status-msg error'; st.textContent = err.message; }
       e.target.value = '';
     };

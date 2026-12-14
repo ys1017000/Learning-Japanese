@@ -14,7 +14,7 @@
 <header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
 
 <main class="container">
-  <details class="q-modes" id="modeBox"><summary id="modeSum"></summary><div class="chip-row" id="modeRow" role="group"></div></details>
+  <label class="sel-wrap"><span data-i18n="q.type"></span><select class="pick" style="margin:0.2rem 0 0;" id="modeSel"></select></label>
   <div id="jlRow" style="margin:0.4rem 0;"></div>
   <div class="counter"><span class="muted" id="counter"></span><span class="muted" id="scoreNow"></span></div>
   <div class="progress"><div id="progFill"></div></div>
@@ -258,12 +258,8 @@
 
   function renderModes() {
     const n = mistakeIds().length;
-    // 今 の クイズ 名 ＋「かえる ▾」。種類 が 決まって いない とき は 開いて おく（v78）
-    $('modeSum').innerHTML = (mode ? '<b>' + esc(t('mode.' + mode, { n })) + '</b> ' : '') + '<span class="muted">' + esc(t('q.change')) + '</span>';
-    if (!modeFromUrl && !renderModes.done) $('modeBox').open = true;
-    renderModes.done = true;
-    $('modeRow').innerHTML = MODES.map(m => '<button class="chip' + (m === mode ? ' active' : '') + '" data-m="' + m + '">' +
-      esc(t('mode.' + m, { n })) + '</button>').join('');
+    // クイズ の 種類 は プルダウン で えらぶ（v84）
+    $('modeSel').innerHTML = MODES.map(m => '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(t('mode.' + m, { n })) + '</option>').join('');
   }
 
   document.addEventListener('change', e => { if (e.target.matches('[data-furi]')) { CJ.setPref('quizFuri', e.target.checked); render(); } });
@@ -331,7 +327,7 @@
       '<a class="btn btn-secondary" href="cards.html" style="margin-top:0.6rem;">' + esc(t('q.backCards')) + '</a>';
   }
 
-  $('modeRow').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; $('modeBox').open = false; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });
+  $('modeSel').addEventListener('change', e => { mode = e.target.value; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });
   $('qBox').addEventListener('click', e => {
     const opt = e.target.closest('.option-btn');
     if (opt) { answer(Number(opt.dataset.k)); return; }

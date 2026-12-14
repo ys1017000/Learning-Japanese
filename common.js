@@ -4,10 +4,12 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v83';
-  const DATA_VERSION = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
+  const APP_VERSION = 'v84';
+  const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
+  const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
-  const BACKUP_VERSION = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
+  const BACKUP_VERSION = 6;           // v6：fav・rest・srs・notes・custom を 追加。v1〜v5 の バックアップ も 読み込める
+  const BACKUP_VERSION_OLD = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
   const KEY_PT = 'cj_pt';             // 🔁 型 の 記録（⭕△❌ の 回数・最後 の 結果・日付）。バックアップ 対象
 
   /* ---------- 基本ユーティリティ ---------- */
@@ -411,16 +413,33 @@
       : '<div class="wt-m" id="wtAuto">' + esc(t('wt.looking')) + '</div>');
     // 💡 文型 ／ 🧩 イディオム・決まり文句（p[2] に idiom・phrase が 入って いる もの）
     const isIdiom = p => /idiom|phrase|slang/.test(p[2] || '');
-    const pat = pats.map(p => isIdiom(p)
+    // 🧩 イディオム を 先 に（意味 より 上）、💡 文型 は 意味 の 下
+    const patI = pats.filter(isIdiom), patG = pats.filter(p => !isIdiom(p));
+    const patHtml = list => list.map(p => isIdiom(p)
       ? '<div class="wt-p wt-idiom">🧩 <b>' + esc(p[0]) + '</b>　' + esc(p[1]) + ' <small>(' + esc(t('pos.idiom')) + ')</small></div>'
       : '<div class="wt-p">💡 <b>〜' + esc(p[0]) + '</b>　' + esc(p[1]) + (p[2] ? ' <small>(' + esc(p[2]) + ')</small>' : '') + '</div>').join('');
-    wtBox.innerHTML = head + body + pat +
+    // 📝 アプリ の 中 の 例文（この ことば が 入って いる 文 を 1〜2つ。いま の 文 は のぞく）
+    const exs = wtExamples(base, k0, sentence);
+    const exHtml = exs.length ? '<div class="wt-ex"><b>' + esc(t('wt.examples')) + '</b>' + exs.map(x => '<div><button type="button" data-wts="' + esc(x.c[0]) + '">🔊</button> <span class="ja">' + esc(x.c[0]) + '</span> <small>' + esc(x.en) + '</small></div>').join('') + '</div>' : '';
+    wtBox.innerHTML = head + patHtml(patI) + body + patHtml(patG) + exHtml +
       '<div class="wt-b"><button type="button" data-wts="' + esc(k) + '">🔊 ' + esc(base.length > 8 ? base.slice(0, 8) + '…' : base) + '</button>' +
       (pats[0] ? '<button type="button" data-wts="' + esc(pats[0][0]) + '">🔊 ' + (isIdiom(pats[0]) ? '' : '〜') + esc(pats[0][0]) + '</button>' : '') +
       '<button type="button" data-wtx="1" aria-label="Close">✕</button></div>';
     document.body.appendChild(wtBox);
     wtPlace();
     if (!hit) wtAuto(base, k);
+  }
+  function wtExamples(base, k0, sentence) {
+    const B = window.CJ_BANK; if (!B || !B.items) return [];
+    const words = Array.from(new Set([base, k0].filter(w => w && w.length >= 2))), cur = String(sentence || '').replace(/\s/g, ''), out = [], seen = new Set();
+    for (const x of B.items) {
+      if (out.length >= 2) break;
+      const toks = String(x.c[0] || '').split(/\s+/).map(w => w.replace(/[？?！!。、〜ー…]+$/, ''));
+      const flat = String(x.c[0] || '').replace(/\s/g, '');
+      if (flat === cur || seen.has(flat) || flat.length > 24) continue;
+      if (words.some(w => toks.some(tk => tk === w || (w.length >= 3 && tk.startsWith(w))))) { out.push(x); seen.add(flat); }
+    }
+    return out;
   }
   async function wtAuto(q, k) {
     const el = () => wtBox && wtBox.querySelector('#wtAuto');
@@ -462,7 +481,9 @@
        prac: { 練習カードのキー: { ok: 言えた回数, ng: 出なかった回数, l: 'ok'|'ng' 最後の結果, d: 最後の日 } },
        daily: { 'YYYY-MM-DD': { lunch: { k: [キー], r: ['c'|'p'], s: [言えた数, 枚数] or null }, night: {…} } },
        asks: [{ id, t: 時刻, type: 種類, text: 本文, ctx: どこから, done: 解決した }],  pref: [覚えた都道府県], words: [覚えた単語] */
-  function defaultData() { return { v: DATA_VERSION, learned: [], kanji: [], wrong: {}, history: {}, quiz: { correct: 0, total: 0 }, read: {}, prac: {}, daily: {}, asks: [], pref: [], words: [] }; }
+  /* ⏰ 間隔反復（v84）：箱 0〜6。言えたら 1つ 上 の 箱 → その 日数 後 に また 出る。言えなかったら 箱 0（その 日 の うち に もう いちど） */
+  const SRS_DAYS = [0, 1, 2, 4, 7, 15, 30];
+  function defaultData() { return { v: DATA_VERSION, learned: [], kanji: [], wrong: {}, history: {}, quiz: { correct: 0, total: 0 }, read: {}, prac: {}, daily: {}, asks: [], pref: [], words: [], fav: [], rest: [], srs: {}, notes: {}, custom: [] }; }
   const ASK_TYPES = ['say', 'read', 'kanji', 'voice', 'q', 'feature', 'other'];
   function normAsks(list) {
     const seen = new Set(), out = [];
@@ -482,7 +503,10 @@
     const r = k.map((x, i) => (Array.isArray(v.r) && v.r[i] === 'p') ? 'p' : 'c');
     let sc = null;
     if (Array.isArray(v.s) && v.s.length === 2) { const t = Math.max(0, Math.min(30, Math.floor(Number(v.s[1]) || 0))); sc = [Math.max(0, Math.min(t, Math.floor(Number(v.s[0]) || 0))), t]; }
-    return { k, r, s: sc };
+    // x：カード ごと の 結果（v84）。o ＝ 1回目 で 言えた ／ a ＝ 2回目 以降 で 言えた ／ n ＝ 言えなかった
+    let x = null;
+    if (v.x && typeof v.x === 'object') { x = {}; k.forEach(kk => { const y = v.x[kk]; if (y === 'o' || y === 'a' || y === 'n') x[kk] = y; }); }
+    return x ? { k, r, s: sc, x } : { k, r, s: sc };
   }
   function strList(a, max, maxLen) { return Array.from(new Set((Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x && x.length < maxLen))).slice(0, max); }
   function normalizeData(s) {
@@ -513,7 +537,38 @@
     d.asks = normAsks(s.asks);
     d.pref = strList(s.pref, 100, 10);
     d.words = strList(s.words, 3000, 30);
+    // v5（アプリ v84）
+    d.fav = strList(s.fav, 2000, 100);
+    d.rest = strList(s.rest, 2000, 100);
+    if (s.srs && typeof s.srs === 'object' && !Array.isArray(s.srs)) Object.keys(s.srs).slice(0, 4000).forEach(k => {
+      const e = s.srs[k]; if (!e || typeof e !== 'object' || k.length >= 100) return;
+      d.srs[k] = { b: Math.max(0, Math.min(SRS_DAYS.length - 1, Math.floor(Number(e.b) || 0))), due: isDate(e.due) ? e.due : dateKey() };
+    });
+    if (s.notes && typeof s.notes === 'object' && !Array.isArray(s.notes)) Object.keys(s.notes).slice(0, 2000).forEach(k => {
+      const v = s.notes[k]; if (typeof v === 'string' && v.trim() && k.length < 100) d.notes[k] = v.trim().slice(0, 300);
+    });
+    d.custom = normCustom(s.custom);
     return d;
+  }
+  // ➕ 追加カード（追加 ファイル から 読みこんだ カード）。[かな, ローマ字, 漢字(よみ)] の 形
+  function normForm(f) {
+    if (!Array.isArray(f) || typeof f[0] !== 'string' || !f[0].trim()) return null;
+    return [f[0].trim().slice(0, 200), typeof f[1] === 'string' ? f[1].slice(0, 200) : '', typeof f[2] === 'string' && f[2] ? f[2].slice(0, 300) : f[0].trim().slice(0, 200)];
+  }
+  function normCustom(list) {
+    const seen = new Set(), out = [];
+    (Array.isArray(list) ? list : []).forEach(x => {
+      if (!x || typeof x !== 'object' || typeof x.en !== 'string' || !x.en.trim()) return;
+      const c = normForm(x.c), p = normForm(x.p); if (!c && !p) return;
+      const id = String(x.id || ('u' + (c || p)[0])).slice(0, 60); if (seen.has(id)) return; seen.add(id);
+      const o = { id, en: x.en.trim().slice(0, 200), c: c || p, p: p || c };
+      const s = normForm(x.s); if (s) o.s = s;
+      if (typeof x.tag === 'string' && x.tag) o.tag = x.tag.slice(0, 40);
+      if (typeof x.note === 'string' && x.note) o.note = x.note.slice(0, 300);
+      if (!c) o.only = 'p'; else if (!p) o.only = 'c';
+      out.push(o);
+    });
+    return out.slice(0, 1000);
   }
   function getData() { try { return normalizeData(JSON.parse(safeGet(KEY_DATA))); } catch (e) { return defaultData(); } }
   function saveData(d) { return safeSet(KEY_DATA, JSON.stringify(normalizeData(d))); }
@@ -564,7 +619,32 @@
     const d = getData(), e = d.prac[key] || { ok: 0, ng: 0, l: 'ok', d: '' };
     if (ok) e.ok++; else e.ng++;
     e.l = ok ? 'ok' : 'ng'; e.d = dateKey();
-    d.prac[key] = e; touchToday(d); saveData(d); updateStreakBadge();
+    d.prac[key] = e;
+    srsStep(d, key, ok);
+    touchToday(d); saveData(d); updateStreakBadge();
+  }
+  function addDays(n) { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + n); return dateKey(x); }
+  function srsStep(d, key, ok) {
+    const cur = d.srs[key], b = ok ? Math.min(SRS_DAYS.length - 1, (cur ? cur.b : 0) + 1) : 0;
+    d.srs[key] = { b, due: addDays(SRS_DAYS[b]) };
+  }
+  // ⏰ 今日 復習 する カード（お休み の カード は 出さない）。古い 順
+  function dueKeys(filter) {
+    const d = getData(), today = dateKey(), rest = new Set(d.rest);
+    return Object.keys(d.srs).filter(k => d.srs[k].due <= today && !rest.has(k) && (!filter || filter(k))).sort((a, b) => d.srs[a].due < d.srs[b].due ? -1 : 1);
+  }
+  // ☆ お気に入り ／ 💤 お休み
+  const isFav = key => getData().fav.includes(key);
+  const isResting = key => getData().rest.includes(key);
+  function toggleFav(key) { const d = getData(), i = d.fav.indexOf(key); if (i >= 0) d.fav.splice(i, 1); else d.fav.push(key); saveData(d); return i < 0; }
+  function toggleRest(key) { const d = getData(), i = d.rest.indexOf(key); if (i >= 0) d.rest.splice(i, 1); else d.rest.push(key); saveData(d); return i < 0; }
+  // ✏️ 自分 の メモ（カード の 裏 に 出る）
+  const noteOfKey = key => getData().notes[key] || '';
+  function setNote(key, text) { const d = getData(); const v = String(text || '').trim(); if (v) d.notes[key] = v.slice(0, 300); else delete d.notes[key]; saveData(d); }
+  // ➕ 追加 ファイル（partial: true）の カード を 足す。もどり値 = 足した 数
+  function addCustomCards(cards) {
+    const d = getData(), have = new Set(d.custom.map(x => x.id)), inc = normCustom(cards).filter(x => !have.has(x.id));
+    d.custom = d.custom.concat(inc); saveData(d); return inc.length;
   }
   // 日替わりの練習（ひる／よる）を保存。s を入れると「おわった」になる
   function saveDailySlot(date, slot, v) {
@@ -1170,6 +1250,8 @@
   function importBackup(text, mode) {
     let obj;
     try { obj = JSON.parse(text); } catch (e) { throw new Error(t('err.json')); }
+    // ➕ 追加 ファイル（partial: true ＋ cards）：カード だけ 足して おわり（ほか の 記録 は さわらない）
+    if (obj && obj.partial && Array.isArray(obj.cards)) { const n = addCustomCards(obj.cards); const d = getData(); d.added = n; return d; }
     if (!obj || obj.app !== BACKUP_APP_ID || typeof obj.data !== 'object') throw new Error(t('err.app'));
     if (Number(obj.version) > BACKUP_VERSION) throw new Error(t('err.newer'));
     const inc = normalizeData(obj.data);   // v1 のファイルには kanji / read が無いので空で読む
@@ -1197,6 +1279,13 @@
       out.asks = normAsks(cur.asks.concat(inc.asks));
       out.pref = Array.from(new Set(cur.pref.concat(inc.pref)));
       out.words = Array.from(new Set(cur.words.concat(inc.words)));
+      // v5（アプリ v84）：古い バックアップ には ない ので、そのとき は 今 の まま
+      out.fav = Array.from(new Set(cur.fav.concat(inc.fav)));
+      out.rest = Array.from(new Set(cur.rest.concat(inc.rest)));
+      out.srs = Object.assign({}, inc.srs, cur.srs);
+      Object.keys(inc.srs).forEach(k => { const a = cur.srs[k], b = inc.srs[k]; if (a && b.due > a.due) out.srs[k] = b; });
+      out.notes = Object.assign({}, inc.notes, cur.notes);
+      out.custom = normCustom(cur.custom.concat(inc.custom));
       out.daily = Object.assign({}, inc.daily);
       Object.keys(cur.daily).forEach(k => {
         const a = cur.daily[k], b = out.daily[k];
@@ -1259,7 +1348,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, slangHtml, politeHtml, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
