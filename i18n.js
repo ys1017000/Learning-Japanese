@@ -145,7 +145,7 @@ window.CJ_I18N = {
   'rd.listening': ['🎙️ Listening… read now!', '🎙️ きいて います… よんで！'],
   'rd.heard': ['Heard: {t}', 'きこえた ことば：{t}'],
   'rd.pass': ['{s} points — great! 🎉', '{s}てん — すごい！ 🎉'],
-  'home.notPerfect': ['🙏 This app is not perfect — some explanations, translations or the computer voice may be wrong or a little unnatural. If something feels strange, ask with 💌 Ask a question.', '🙏 この アプリ は かんぺき では ありません。せつめい・やく・きかい の こえ が まちがって いる こと も あります。へん だな と おもったら 💌 しつもん する で きいて ね。'],
+  'home.notPerfect': ['🙏 This app is not perfect — some explanations, translations or the computer voice may be wrong or a little unnatural. If something feels strange, ask with ✉️ Ask a question.', '🙏 この アプリ は かんぺき では ありません。せつめい・やく・きかい の こえ が まちがって いる こと も あります。へん だな と おもったら ✉️ しつもん する で きいて ね。'],
   'po.label': ['Polite:', 'ていねい だと：'],
   'sl.label': ['In slang:', 'スラング だと：'],
   'pos.noun': ['noun', 'めいし（名詞）'], 'pos.verb': ['verb', 'どうし（動詞）'], 'pos.i': ['い-adjective', 'いけいようし（い形容詞）'], 'pos.na': ['な-adjective', 'なけいようし（な形容詞）'],
@@ -358,7 +358,7 @@ window.CJ_I18N = {
 
   // v4: しつもん する（インスタ の DM で おくる）
   'ask.btn': ['Ask about this', 'これ に ついて しつもん'],
-  'ask.title': ['💌 Ask a question', '💌 しつもん する'],
+  'ask.title': ['✉️ Ask a question', '✉️ しつもん する'],
   'ask.intro': ['Want to say something but don\'t know how? Can\'t read a kanji? Want a new feature? Write it here and send it on Instagram. It can then be added to the app for you.', 'いいたい こと が ある けど いいかた が わからない？ かんじ が よめない？ ほしい きのう が ある？ ここ に かいて、インスタ の DM で おくって ね。アプリ に ついか されます。'],
   'ask.type': ['What is it about?', 'なに に ついて？'],
   'ask.t.say': ['💬 I want to say this', '💬 これ を いいたい'],
@@ -424,8 +424,8 @@ window.CJ_I18N = {
   'vmode.natural': ['Natural', 'しぜん'],
   'vmode.kana': ['Exact kana', 'ひらがな どおり'],
   'set.vmodeHelp': ['"Natural" reads the sentence with its kanji, so the voice knows where words start and end — the intonation is usually much better. "Exact kana" reads the hiragana letter by letter.', '「しぜん」 は かんじ の ぶん を よむ ので、ことば の くぎり が わかり、イントネーション が ずっと しぜん に なります。「ひらがな どおり」 は ひらがな を そのまま よみます。'],
-  'set.voiceHelp': ['<b>🤖 This is a computer voice.</b> It is good for practice, but sometimes the intonation (pitch) is not natural. To learn real intonation:<br>• Tap 🎧 YouGlish to hear real people say it<br>• Ask a native speaker to say it (💌 → "The voice sounded strange")<br><br><b>Get a better voice (free):</b><br>• iPhone: Settings → Accessibility → Spoken Content → Voices → Japanese → download an "Enhanced" or "Premium" voice (e.g. Kyoko, O-ren), then choose it above<br>• Android: Settings → Text-to-speech → Google → install Japanese voice data',
-    '<b>🤖 これ は きかい の こえ です。</b> れんしゅう には べんり です が、イントネーション（こえ の たかさ） が しぜん で ない こと が あります。ほんとう の イントネーション は：<br>• 🎧 YouGlish で ほんもの の ひと の こえ を きく<br>• にほんじん に いって もらう（💌 →「こえ が へん だった」）<br><br><b>もっと いい こえ（むりょう）：</b><br>• iPhone：せってい → アクセシビリティ → よみあげコンテンツ → こえ → にほんご →「かくちょう」 や 「プレミアム」 の こえ（Kyoko、O-ren など） を ダウンロード して、うえ で えらぶ<br>• Android：せってい → テキストよみあげ → Google → にほんご の こえ を いれる'],
+  'set.voiceHelp': ['<b>🤖 This is a computer voice.</b> It is good for practice, but sometimes the intonation (pitch) is not natural. To learn real intonation:<br>• Tap 🎧 YouGlish to hear real people say it<br>• Ask a native speaker to say it (✉️ → "The voice sounded strange")<br><br><b>Get a better voice (free):</b><br>• iPhone: Settings → Accessibility → Spoken Content → Voices → Japanese → download an "Enhanced" or "Premium" voice (e.g. Kyoko, O-ren), then choose it above<br>• Android: Settings → Text-to-speech → Google → install Japanese voice data',
+    '<b>🤖 これ は きかい の こえ です。</b> れんしゅう には べんり です が、イントネーション（こえ の たかさ） が しぜん で ない こと が あります。ほんとう の イントネーション は：<br>• 🎧 YouGlish で ほんもの の ひと の こえ を きく<br>• にほんじん に いって もらう（✉️ →「こえ が へん だった」）<br><br><b>もっと いい こえ（むりょう）：</b><br>• iPhone：せってい → アクセシビリティ → よみあげコンテンツ → こえ → にほんご →「かくちょう」 や 「プレミアム」 の こえ（Kyoko、O-ren など） を ダウンロード して、うえ で えらぶ<br>• Android：せってい → テキストよみあげ → Google → にほんご の こえ を いれる'],
   'voice.caution': ['🤖 Computer voice — the intonation can be a little off. For real voices, use 🎧 YouGlish or ask a native speaker.', '🤖 きかい の こえ です。イントネーション が すこし ちがう ことも。ほんもの の こえ は 🎧 YouGlish か にほんじん に きいて ね。'],
   'ask.t.voice': ['🤖 The voice sounded strange', '🤖 こえ が へん だった'],
   // v9: ろくおん した こえ

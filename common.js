@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v84';
+  const APP_VERSION = 'v85';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -122,7 +122,7 @@
     { id: 'learn', icon: '📚', key: 'cat.learn', items: [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']] },
     { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map']] }
   ];
-  const NAV_BOTTOM = [['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '💌', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
+  const NAV_BOTTOM = [['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '✉️', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
   const hereHref = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
   const isHere = href => { const h = hereHref(); return href === h || (href.indexOf('?') < 0 && href === h.split('?')[0] && h.indexOf('?') < 0); };
   function navLink(m, cls) {
@@ -597,7 +597,7 @@
     }
     touchToday(d); saveData(d); updateStreakBadge();
   }
-  // 💌 質問・おねがい
+  // ✉️ 質問・おねがい
   function addAsk(type, text, ctx) {
     const d = getData();
     const a = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), type, text, ctx: ctx || '', done: false };
@@ -1135,8 +1135,8 @@
       (tag.length <= 20 ? a('https://www.instagram.com/explore/tags/' + encodeURIComponent(tag) + '/', '# Instagram', 'Instagram: ' + tag) : '') +
       '</span>';
   }
-  // 💌 質問 する（ask.html に、いま見ているものを書いて開く）
-  function askLink(ctx) { return '<a class="ask-link" href="ask.html?ctx=' + encodeURIComponent(String(ctx || '').slice(0, 200)) + '" aria-label="' + esc(t('ask.btn')) + '">💌</a>'; }
+  // ✉️ 質問 する（ask.html に、いま見ているものを書いて開く）
+  function askLink(ctx) { return '<a class="ask-link" href="ask.html?ctx=' + encodeURIComponent(String(ctx || '').slice(0, 200)) + '" aria-label="' + esc(t('ask.btn')) + '">✉️</a>'; }
 
   /* ---------- タップで ふつう ⇔ ていねい が切り替わるカード（ぶんぽう・かんじ・たんご・ガイド で共通） ----------
      it = { en, c: [ひらがな, ローマ字, 漢字], p: [...] }。isP = ていねい を表示中。extra = カードの下に足す HTML */
