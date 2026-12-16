@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v93';
+  const APP_VERSION = 'v94';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -511,7 +511,9 @@
     // x：カード ごと の 結果（v84）。o ＝ 1回目 で 言えた ／ a ＝ 2回目 以降 で 言えた ／ n ＝ 言えなかった
     let x = null;
     if (v.x && typeof v.x === 'object') { x = {}; k.forEach(kk => { const y = v.x[kk]; if (y === 'o' || y === 'a' || y === 'n') x[kk] = y; }); }
-    return x ? { k, r, s: sc, x } : { k, r, s: sc };
+    const o = x ? { k, r, s: sc, x } : { k, r, s: sc };
+    if (typeof v.lv === 'string' && /^(all|n[1-5])[+]?$/.test(v.lv)) o.lv = v.lv;   // 作った とき の レベル（v94）
+    return o;
   }
   function strList(a, max, maxLen) { return Array.from(new Set((Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x && x.length < maxLen))).slice(0, max); }
   function normalizeData(s) {
@@ -1365,8 +1367,11 @@
   // ならびかえ：えらんだ レベル（P）と 下 の レベル（L）を P P L P P L P P P L … の じゅん に まぜる（だいたい 7：3）
   function levelMix(list, lvOf) {
     const cur = studyLevel(); if (cur === 'all') return list;
-    const P = [], L = []; list.forEach(x => { const n = lvNum(lvOf(x)); if (n === lvNum(cur)) P.push(x); else if (n < lvNum(cur)) L.push(x); });
+    const P = [], L = [];
+    const mix = getPrefs().lvMix !== false;   // 下 の レベル を まぜる か（設定。ふだん は まぜる）
+    list.forEach(x => { const n = lvNum(lvOf(x)); if (n === lvNum(cur)) P.push(x); else if (n < lvNum(cur)) L.push(x); });
     const out = []; let i = 0;
+    if (!mix) return P;
     while (P.length || L.length) { const takeL = (i % 10 === 2 || i % 10 === 5 || i % 10 === 9); out.push((takeL ? L.shift() : P.shift()) || (takeL ? P.shift() : L.shift())); i++; }
     return out.filter(Boolean);
   }
@@ -1376,14 +1381,20 @@
     const cur = studyLevel();
     return '<label class="lv-pick"><span class="lv-pick-h">📚 ' + esc(t('set.level').replace(/^\S+\s/, '')) + '</span><select class="pick" data-lv-pick>' +
       '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + esc(t('lv.all')) + '</option>' +
-      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></label>';
+      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></label>' +
+      (cur === 'all' ? '' : '<label class="lv-mix"><input type="checkbox" data-lv-mix' + (getPrefs().lvMix !== false ? ' checked' : '') + '> ' + esc(t('lv.mix')) + '</label>');
   }
-  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-lv-pick]'); if (!s) return; setPref('stLevel', s.value); document.dispatchEvent(new CustomEvent('cj:level')); });
+  document.addEventListener('change', e => {
+    const s = e.target.closest && e.target.closest('[data-lv-pick]'), m = e.target.closest && e.target.closest('[data-lv-mix]');
+    if (s) setPref('stLevel', s.value); else if (m) setPref('lvMix', m.checked); else return;
+    document.dispatchEvent(new CustomEvent('cj:level'));
+  });
+  const levelKey = () => studyLevel() + (studyLevel() !== 'all' && getPrefs().lvMix !== false ? '+' : '');   // 今日 の カード を 作りなおす か の めじるし
   const levelBadge = lv => LV_N[lv] ? '<span class="lv-badge lv-' + lv + '">' + (LEVELS.find(x => x.id === lv) || { jlpt: lv.toUpperCase() }).jlpt + '</span>' : '';
 
   window.CJ = {
     jaLevel, rubyL, levelSegHtml,
-    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelPickHtml,
+    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelPickHtml, levelKey,
     focusOf, setFocus, focusChips, FOCUS_ICON,
     jaText, jaStyle,
     getPtRec, recordPattern, isWeakPattern,

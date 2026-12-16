@@ -949,3 +949,7 @@ Object.assign(window.CJ_I18N, {
   'nav.grpLearn': ['📖 Learn & explore', '📖 まなぶ・しる'],
   'cat.learn': ['Grammar & basics', 'ぶんぽう・きほん']
 });
+Object.assign(window.CJ_I18N, {
+  'lv.mix': ['Mix in some easier cards for review (about 30%)', 'やさしい カード も すこし まぜる（ふくしゅう・やく 3わり）'],
+  'set.levelHelp': ['JLPT / CEFR. Daily cards, quizzes, words, kanji, grammar and patterns follow this level. Turn off "mix in easier cards" to get only your level.', 'JLPT ／ CEFR。まいにち の カード・クイズ・たんご・かんじ・ぶんぽう・かた が この レベル に なります。「やさしい カード も まぜる」を オフ に すると、じぶん の レベル だけ に なります。']
+});

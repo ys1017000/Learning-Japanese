@@ -102,11 +102,12 @@
     if (slot === 'lunch') { add(weakOld.slice(0, 2)); add(fresh); add(old); }
     else { add(weakToday); add(weakOld.slice(0, 3)); add(fresh.filter(x => !lunchKeys.has(x.key))); add(old.filter(x => !lunchKeys.has(x.key))); add(fresh); }
     pick = seededShuffle(pick, rnd);
-    return { k: pick.map(x => x.key), r: pick.map(() => 'c'), s: null };
+    return { k: pick.map(x => x.key), r: pick.map(() => 'c'), s: null, lv: CJ.levelKey() };
   }
   function getSlot(date, slot) {
     const d = CJ.getData(), cur = d.daily[date] && d.daily[date][slot];
-    if (cur && cur.k.every(k => byKey[k])) return cur;
+    // まだ やって いない セット は、レベル を かえたら 作りなおす（v94）。やった セット は そのまま
+    if (cur && cur.k.every(k => byKey[k]) && (cur.s || cur.lv === CJ.levelKey())) return cur;
     const v = buildSlot(date, slot);
     CJ.saveDailySlot(date, slot, v);
     return v;
