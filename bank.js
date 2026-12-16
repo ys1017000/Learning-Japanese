@@ -34,7 +34,17 @@
   items.forEach(it => { if (it.sOwn && !it.s) it.s = it.sOwn; delete it.sOwn; });
   items.forEach(it => { it.txt = CJ.plain(it.c[2]) + '\n' + CJ.plain(it.p[2]); });
   // レベル：レベル別 カード は その レベル、文法 の 例文 は 文法 の レベル、ほか は N5（まいにち の きほん）
-  items.forEach(it => { if (!it.lv) it.lv = (it.src === 'gr' && LV && LV.GRAMMAR_LV[it.gid]) || 'n5'; });
+  // v91：レベル別 カード 以外 は 自動 で きめる（文法・レベル別 単語・漢字）。文法 の 例文 は 文法 の レベル より 下 に しない。見直し で なおした もの は LV_FIX
+  const NUM = { n5: 1, n4: 2, n3: 3 };
+  items.forEach(it => {
+    if (it.lv) return;
+    if (!LV) { it.lv = 'n5'; return; }
+    if (LV.LV_FIX[it.key]) { it.lv = LV.LV_FIX[it.key]; return; }
+    const forms = it.only === 'c' ? [it.c] : it.only === 'p' ? [it.p] : [it.c, it.p];
+    let lv = LV.classify(forms); const g = it.src === 'gr' && LV.GRAMMAR_LV[it.gid];
+    if (g && NUM[g] > NUM[lv]) lv = g;
+    it.lv = lv;
+  });
   const byKey = {}; items.forEach(it => { byKey[it.key] = it; });
   const kanjiBy = {}; K.forEach(k => { kanjiBy[k.k] = k; });
   const wordBy = {}; W.forEach(w => { wordBy[w.id] = w; });

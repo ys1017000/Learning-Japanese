@@ -227,7 +227,7 @@
   function renderUnderstand() {
     const box = $('drill'), o = st.queue[st.i], x = o.x, f = st.pol ? x.p : x.c, opts = meanOpts(o), listen = st.focus === 'listen';
     const picked = st.mpick != null ? opts[st.mpick] : null;
-    let h = '<div class="counter"><span class="muted">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + '</span>' +
+    let h = '<div class="counter"><span class="muted">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + CJ.levelBadge(st.queue[st.i].x.lv) + '</span>' +
       '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
     if (listen && !picked) {
       h += '<div class="u-listen"><button class="u-play" data-say="' + esc(f[0]) + '" aria-label="' + esc(t('u.play')) + '">🔊</button>' +
@@ -258,7 +258,7 @@
     const o = st.queue[st.i], x = o.x;
     st.pol = CJ.regState(x, st.pol);   // 片方だけ の文（じこしょうかい は ていねい、など）。's' ＝ スラング
     const ans = CJ.regForm(x, st.pol), same = x.c[0] === x.p[0];
-    box.innerHTML = '<div class="counter"><span class="muted">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + '</span>' +
+    box.innerHTML = '<div class="counter"><span class="muted">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + CJ.levelBadge(st.queue[st.i].x.lv) + '</span>' +
       '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' +
       '<div style="text-align:center;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle' + (CJ.showKanji() ? ' checked' : '') + '> ' + esc(t('rd.kanji')) + '</label></div>' +
       sceneHtml(x) +

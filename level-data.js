@@ -215,5 +215,41 @@
   };
   PATTERNS.forEach(p => { PATTERN_LV[p.id] = p.lv; });
 
-  window.CJ_LV = { romaji, form, reading, hash, WORDS, KANJI, GRAMMAR_LV, PATTERN_LV, FILL, PATTERNS, PT_REG, PT_GROUP };
+  /* ---------- 🤖 もと から ある 文 の レベル を 自動 で きめる（v91） ----------
+     いちばん 高い もの に する：① 文法 の 形（下 の 一覧）② レベル別 単語（上 の WORDS）（漢字 は ふりがな が つく ので 見ない） */
+  const GR_RULES = {
+    n4: [/[っんいきしちにびみりぎ][ただ]ら(?!ない|ず)/, /(?<!ん)[てで]も(いい|だいじょうぶ)|くても/, /ながら/, /[いきしちにひみりえけせてねめれげべ]そう(だ|です|！|!|。|$|な|に)/, 
+      /かもしれ|かも[。！？!?ね]?$/, /ほうが(いい|いいです)/, /つもり/, /[てで]おく|[てで]おいた|[とど]く(ね|よ)?$/, /[てで]しま[うっい]|ちゃ[うっ]|じゃ[うっ]/, /なきゃ|なければ|なくちゃ/, /[ただ]ことが?(ある|あります|ない)/,
+      /[っいきしちにびみりぎ][ただ]り/, /ように(なっ|なる|なり|して|する|し)/, /ことに(する|した|しま)/, /すぎ/, /[いきしちにみりびぎえけせてねめれ]にくい/, /[てで](くれ|もらっ|もらえ|あげ)/, /いただけ|くださって|いらっしゃ|おります|いたします|まいります|もうします/,
+      /られ(る|ない|ます|ません)/, /のに/, /[けれせてえ]ば(いい|いいの)/],
+    n3: [/はず/, /わけ(じゃ|では|だ|です|ない)/, /ばかり/, /たところ|るところ/, /(?<![たばずぶめや])らしい/, /っぽい/, /のせいで/, /おかげ/, /によって|によると|にとって|について|として/, /(?<!お)うちに/, /まま/, /っけ/, /[わかさたなまらが]ずに/,
+      /[わかさたなまらが]せて(ください|くれ|もらう|いただ)|させて/, /させられ|[わかさたなまらが]され(た|る)/, /たびに/, /くせに/, /ついでに/, /(?<![たっ])ことは?ない/, /どうせ|せっかく|さすが/, /しだい/, /かわりに/]
+  };
+  const LVW = { n4: new Set(), n3: new Set() };
+  const SKIP_W = new Set(['あいて', 'キャンプ']);   // 空いて と まちがえる
+  WORDS.forEach(r => { const w = r[0].replace(/\{([^|}]+)\|([^}]+)\}/g, '$1'); if (r[5] !== 'n5' && !SKIP_W.has(w) && (w.length >= 3 || /[\u4e00-\u9fff]/.test(w))) LVW[r[5]].add(w); });   // 2文字 の かな（なく・すく など）は まちがい やすい ので 使わない
+  // もと から ある 文 に 出て くる ことば で、レベル が 高い もの
+  ['営業中', '営業', 'えいぎょうちゅう', 'えいぎょう', 'かいさつ', 'まどぐち', 'のりば', 'ちゅうし', 'えんき', 'げんてい', 'ほうふ'].forEach(w => LVW.n3.add(w));
+  function why(forms) { const out = []; const flat = forms.map(f => String(f[0] || '').replace(/[\s、。]/g, '')); ['n3', 'n4'].forEach(lv => GR_RULES[lv].forEach(r => { if (flat.some(s => r.test(s))) out.push(lv + ' ' + r); })); const toks = new Set(); forms.forEach(f => String(f[0]).split(/\s+/).forEach(t => toks.add(t.replace(/[？?！!。、〜ー…]+$/, '')))); ['n3', 'n4'].forEach(lv => LVW[lv].forEach(w => { if (toks.has(w)) out.push(lv + ' word ' + w); })); return out; }
+  function classify(forms) {
+    let n = 1;
+    const kanaAll = forms.map(f => String(f[0] || '')), flat = kanaAll.map(k => k.replace(/[\s、。]/g, ''));
+    const toks = new Set(); kanaAll.forEach(k => k.split(/\s+/).forEach(tk => toks.add(tk.replace(/[？?！!。、〜ー…]+$/, ''))));
+    const kjTxt = forms.map(f => String(f[2] || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1')).join(' ');
+    if (GR_RULES.n3.some(r => flat.some(s => r.test(s)))) n = 3;
+    else if (GR_RULES.n4.some(r => flat.some(s => r.test(s)))) n = 2;
+    if (n < 3 && Array.from(LVW.n3).some(w => toks.has(w) || (w.length > 1 && /[\u4e00-\u9fff]/.test(w) && kjTxt.includes(w)))) n = 3;
+    if (n < 2 && Array.from(LVW.n4).some(w => toks.has(w) || (w.length > 1 && /[\u4e00-\u9fff]/.test(w) && kjTxt.includes(w)))) n = 2;
+    return ['', 'n5', 'n4', 'n3'][n];
+  }
+
+  // 👀 見直し で なおした レベル（自動 の けっか より こちら が 優先。v91）
+  const LV_FIX = {
+    // N4
+    'card:osaki': 'n4', 'card:tasukarimasu': 'n4', 'card:shoushou': 'n4', 'rp:daijoubu:1': 'n4', 'rp:nanishiteru:1': 'n4', 'rd:dinner:2': 'n4', 'rd:intro:2': 'n4', 'ex:e11': 'n4', 'ex:e19': 'n4', 'ex:e21': 'n4', 'ex:e22': 'n4', 'ex:e23': 'n4', 'ex:e31': 'n4', 'ex:e55': 'n4', 'ex:e58': 'n4', 'ex:e61': 'n4', 'ex:e63': 'n4', 'ex:e68': 'n4', 'ex:e69': 'n4', 'ex:e71': 'n4', 'ex:e73': 'n4', 'ex:e74': 'n4', 'ex:e78': 'n4', 'ex:e84': 'n4', 'ex:e88': 'n4', 'ex:e92': 'n4', 'ex:e93': 'n4', 'ex:e98': 'n4', 'ex:e101': 'n4', 'ex:e112': 'n4', 'ex:e114': 'n4', 'ex:e119': 'n4', 'ex:e124': 'n4', 'ex:e43': 'n4', 'ex:e59': 'n4',
+    // N3
+    'rd:cafe:4': 'n3', 'ex:e24': 'n3', 'ex:e45': 'n3', 'ex:e80': 'n3', 'ex:e91': 'n3', 'ex:e94': 'n3', 'ex:e96': 'n3', 'ex:e97': 'n3', 'ex:e100': 'n3', 'ex:e102': 'n3', 'ex:e103': 'n3', 'ex:e105': 'n3', 'ex:e107': 'n3', 'ex:e109': 'n3', 'ex:e113': 'n3', 'ex:e116': 'n3', 'ex:e117': 'n3', 'ex:e118': 'n3', 'ex:e120': 'n3', 'ex:e121': 'n3', 'ex:e123': 'n3'
+  };
+
+  window.CJ_LV = { romaji, form, reading, hash, WORDS, KANJI, GRAMMAR_LV, PATTERN_LV, FILL, PATTERNS, PT_REG, PT_GROUP, classify, why, LV_FIX };
 })();
