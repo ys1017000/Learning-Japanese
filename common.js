@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v85';
+  const APP_VERSION = 'v86';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1123,14 +1123,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kjStart); else setTimeout(kjStart, 0);
 
   /* ---------- アプリの外で、ネイティブの使い方をさがす ---------- */
-  // YouTube（動画検索）・YouGlish（その言葉を話している動画の場面にとぶ）・Instagram（ハッシュタグ）
+  // YouGlish（その言葉を話している動画の場面にとぶ）・Instagram（ハッシュタグ）。YouTube 検索 は v86 で 削除
   function extLinks(f) {
     const q = plain(f && f[2] ? f[2] : (f ? f[0] : '')).replace(/[\s　〜~]/g, '');
     if (!q) return '';
     const tag = q.replace(/[、。！？!?「」…・,.\s]/g, '');
     const a = (href, label, aria) => '<a class="ext-link" href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="' + esc(aria) + '">' + label + '</a>';
     return '<span class="ext-links">' +
-      a('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '▶ YouTube', 'YouTube: ' + q) +
       a('https://youglish.com/pronounce/' + encodeURIComponent(q) + '/japanese', '🎧 YouGlish', 'YouGlish: ' + q) +
       (tag.length <= 20 ? a('https://www.instagram.com/explore/tags/' + encodeURIComponent(tag) + '/', '# Instagram', 'Instagram: ' + tag) : '') +
       '</span>';

@@ -53,7 +53,6 @@
   function links(h) {
     const a = (href, label) => '<a class="ext-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + label + '</a>';
     return '<div class="omi-sub">' + esc(t('tv.more')) + '</div><span class="ext-links">' +
-      a('https://www.youtube.com/results?search_query=' + encodeURIComponent(h.q), '▶ YouTube') +
       a('https://www.google.com/search?q=' + encodeURIComponent(h.q), '🔎 Google') +
       a('https://www.instagram.com/explore/tags/' + encodeURIComponent(h.tag) + '/', '# Instagram') + '</span>';
   }

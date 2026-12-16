@@ -22,7 +22,7 @@
     </div>
     <div id="dayHead"></div>
     <div id="focusBox"></div>
-    <div class="slot-row" id="slots"></div>
+    <div id="slots"></div>
     <a class="btn btn-secondary" href="pattern.html" style="margin-top:0.6rem;"><span data-i18n="sub.patterns"></span></a>
     <div id="dayRev"></div>
     <div class="card" id="dueBox" style="margin-top:1rem;"></div>
@@ -117,22 +117,17 @@
     const today = CJ.dateKey(), d = CJ.getData(), day = d.daily[selDate] || {}, past = selDate !== today;
     const sd = new Date(selDate + 'T00:00:00');
     $('dayHead').innerHTML = past ? '<div class="past-head">📅 ' + esc(t('pr.pastDay', { d: (sd.getMonth() + 1) + '/' + sd.getDate() })) + ' <button class="tiny-btn" data-today="1">' + esc(t('pr.backToday')) + '</button></div>' : '';
-    const nowSlot = past ? '' : new Date().getHours() < 16 ? 'lunch' : 'night';
     const fm = CJ.focusOf(selDate);
-    $('focusBox').innerHTML = CJ.focusChips(selDate) + '<div class="muted" style="font-size:0.78rem;">' + esc(t('focus.note')) + '</div>';
-    // ひる：1つ。よる：「よる の カード」 か 「型 の れんしゅう」 を えらぶ（どちらか おわれば よる は できた）
-    const lv = day.lunch, ldone = lv && lv.s, nv = day.night, pv = day.pat;
-    const ndone = (nv && nv.s) || (pv && pv.s);
+    $('focusBox').innerHTML = CJ.focusChips(selDate);
+    // きょう の カード（v86：ひる／よる に わけない。1セット目 → もう1セット の じゅん。やりかた は 上 で えらんだ もの）
+    const lv = day.lunch, ldone = lv && lv.s, nv = day.night, ndone = nv && nv.s;
+    const next = !ldone ? 'lunch' : !ndone ? 'night' : 'lunch';
+    const stat = [lv, nv].map((v, i) => v && v.s ? '✓ ' + t('slot.setN', { n: i + 1 }) + ' ' + v.s[0] + '/' + v.s[1] : '').filter(Boolean).join('　');
     $('slots').innerHTML =
-      '<div class="slot' + (ldone ? ' done' : '') + (nowSlot === 'lunch' && !ldone ? ' now' : '') + '">' +
-        '<div class="nm">' + esc(t('slot.lunch')) + ' ' + CJ.FOCUS_ICON[fm] + '</div>' +
-        '<div class="st">' + esc(ldone ? t('slot.done', { s: lv.s[0], t: lv.s[1] }) : t('focus.desc.' + fm) + ' · ' + t('slot.todo', { n: N })) + '</div>' +
-        '<button class="btn' + (ldone ? ' btn-secondary' : '') + '" data-slot="lunch">' + esc(t(ldone ? 'slot.redo' : 'slot.start')) + '</button></div>' +
-      '<div class="slot' + (ndone ? ' done' : '') + (nowSlot === 'night' && !ndone ? ' now' : '') + '">' +
-        '<div class="nm">' + esc(t('slot.night')) + '</div>' +
-        '<div class="st">' + esc(t('slot.nightPick')) + '</div>' +
-        '<button class="btn' + (nv && nv.s ? ' btn-secondary' : '') + '" data-slot="night" style="margin-bottom:6px;">' + esc(t('slot.nightCards')) + (nv && nv.s ? ' ✓ ' + nv.s[0] + '/' + nv.s[1] : '') + '</button>' +
-        '<button class="btn' + (pv && pv.s ? ' btn-secondary' : '') + '" data-slot="pat">' + esc(t('slot.pat')) + (pv && pv.s ? ' ✓ ' + pv.s[0] + '/' + pv.s[1] : '') + '</button></div>';
+      '<div class="slot' + (ldone ? ' done' : ' now') + '">' +
+        '<div class="nm">' + esc(t('slot.today')) + ' ' + CJ.FOCUS_ICON[fm] + '</div>' +
+        '<div class="st">' + esc(t('focus.desc.' + fm) + ' · ' + t('slot.todo', { n: N })) + (stat ? '<br><b>' + esc(stat) + '</b>' : '') + '</div>' +
+        '<button class="btn' + (ldone && ndone ? ' btn-secondary' : '') + '" data-slot="' + next + '">' + esc(t(!ldone ? 'slot.start' : !ndone ? 'slot.more' : 'slot.redo')) + '</button></div>';
     // こんしゅう：7日分の ☀️ / 🌙
     const days = [];
     for (let i = 13; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); days.push(x); }
@@ -140,7 +135,7 @@
       const k = CJ.dateKey(x), v = d.daily[k] || {};
       const l = v.lunch && v.lunch.s, n = (v.night && v.night.s) || (v.pat && v.pat.s);
       return '<button class="rm-day' + (k === today ? ' today' : '') + (k === selDate ? ' sel' : '') + '" data-day="' + k + '">' + (x.getMonth() + 1) + '/' + x.getDate() +
-        '<b>' + (l ? '☀️' : '・') + (n ? '🌙' : '・') + '</b></button>';
+        '<b>' + (l ? '✓' : '・') + (n ? '✓' : '・') + '</b></button>';
     }).join('');
     renderDayRev(day, sd); renderDue(); renderFree(); renderRest();
   }
@@ -204,7 +199,7 @@
     const seen = new Set();
     const items = keys.map(k => ({ x: byKey[k], reg: 'c' })).filter(o => o.x && !seen.has(o.x.key) && seen.add(o.x.key));
     const dt = date || CJ.dateKey();
-    st = { marks: {}, title, slot, date: dt, focus: slot === 'lunch' ? CJ.focusOf(dt) : 'speak', items, round: 1, queue: CJ.shuffle(items), i: 0, res: [], hist: [], phase: 'card', shown: false, pol: false };
+    st = { marks: {}, title, slot, date: dt, focus: slot === 'lunch' || slot === 'night' ? CJ.focusOf(dt) : 'speak', items, round: 1, queue: CJ.shuffle(items), i: 0, res: [], hist: [], phase: 'card', shown: false, pol: false };
     $('menu').style.display = 'none'; $('drill').style.display = '';
     renderDrill(); window.scrollTo({ top: 0 });
   }
@@ -311,8 +306,7 @@
       '<button class="tiny-btn' + (fav ? ' on' : '') + '" data-a="fav">' + esc(t(fav ? 'ct.faved' : 'ct.fav')) + '</button>' +
       '<button class="tiny-btn' + (rest ? ' on' : '') + '" data-a="rest">' + esc(t(rest ? 'ct.resting' : 'ct.rest')) + '</button>' +
       '<button class="tiny-btn" data-a="noteEdit">' + esc(t('ct.note')) + '</button></div>' +
-      (rest ? '<div class="muted" style="font-size:0.75rem;">' + esc(t('ct.restNote')) + '</div>' : '') +
-      (st && st.retried ? '<div class="muted" style="font-size:0.75rem;">' + esc(t('ct.retryNote')) + '</div>' : '');
+      '';   // v86：ボタン の 説明文 は 出さない（じょうちょう なので）
   }
   // 声 の 採点 結果：点数・聞き取った 文・文字ごと の 〇×
   function voiceResHtml(v) {
@@ -470,7 +464,7 @@
     const sl = b.dataset.slot;
     if (sl === 'pat') { location.href = 'pattern.html?daily=' + selDate; return; }   // 🔁 型 は 型 の ページ で（終わったら その日 の よる に 記録）
     const v = getSlot(selDate, sl);
-    startDrill(sl === 'pat' ? t('slot.pat') : t('slot.' + sl), v.k, v.r, sl, selDate);
+    startDrill(t('slot.today'), v.k, v.r, sl, selDate);
   });
   // こんしゅう の 日 を タップ → その日 を えらぶ（上 の ひる／よる が その日 の セット に なる）
   $('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDate = b.dataset.day; renderMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); });

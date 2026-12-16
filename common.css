@@ -673,3 +673,6 @@ select.sel { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6
 .dayrev summary { cursor: pointer; }
 .wt-ex { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; font-size: 0.85rem; }
 .wt-ex div { margin: 0.15rem 0; }
+/* v86：ことば タップ の イディオム は 黄色 の 上 に こい 文字（白 文字 は 見えにくい） */
+.wt-pop .wt-idiom, .wt-pop .wt-idiom b, .wt-pop .wt-idiom small { color: #3f2a00; }
+.wt-pop .wt-idiom { border-top: none; padding: 0.3rem 0.45rem; }

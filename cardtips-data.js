@@ -40,76 +40,26 @@
   }
 
   /* 🔄 言いかえ・反対：キー = 文 の 中 の ことば（スペース で 区切った かな）。a = 代わり に 使える、o = 反対、t = ひとこと */
+  // v86：入れかえ ても 文 が 正しい まま の「にた ことば（言い方 の ちがい）」だけ。反対 の ことば は、文 が へん に なる こと が ある ので 出さない
   const SWAP = {
-    'すごく': { a: [['とても', 'very (polite / written)'], ['めっちゃ', 'super (casual)']], t: 'とても is safe everywhere; めっちゃ is for friends.' },
+    'すごく': { a: [['とても', 'very (polite / written)'], ['めっちゃ', 'super (casual)']] },
     'とても': { a: [['すごく', 'very (spoken)'], ['めっちゃ', 'super (casual)']] },
     'めっちゃ': { a: [['すごく', 'very'], ['とても', 'very (polite)']] },
-    'ちょっと': { a: [['すこし', 'a little (a bit more proper)']], o: [['すごく', 'very']] },
-    'すこし': { a: [['ちょっと', 'a little (spoken)']], o: [['たくさん', 'a lot']] },
-    'おいしい': { a: [['うまい', 'tasty (casual, rough)']], o: [['まずい', 'tastes bad']] },
-    'さむい': { o: [['あつい', 'hot (weather)']] },
-    'あつい': { o: [['さむい', 'cold (weather)']] },
-    'つめたい': { o: [['あたたかい', 'warm']] },
-    'たのしい': { a: [['おもしろい', 'interesting / funny']], o: [['つまらない', 'boring']] },
-    'たのしかった': { a: [['よかった', 'it was good']], o: [['つまらなかった', 'it was boring']] },
-    'おもしろい': { a: [['たのしい', 'fun']], o: [['つまらない', 'boring']] },
-    'すき': { a: [['だいすき', 'love']], o: [['きらい', 'hate (strong)'], ['にがて', 'not my thing (soft)']] },
-    'だいすき': { a: [['すき', 'like']], o: [['だいきらい', 'really hate']] },
-    'いい': { a: [['よさそう', 'looks good']], o: [['わるい', 'bad']] },
-    'おおきい': { o: [['ちいさい', 'small']] },
-    'ちいさい': { o: [['おおきい', 'big']] },
-    'たかい': { o: [['やすい', 'cheap'], ['ひくい', 'low']] },
-    'やすい': { o: [['たかい', 'expensive']] },
-    'はやい': { o: [['おそい', 'slow / late']] },
-    'はやく': { o: [['ゆっくり', 'slowly']] },
-    'あたらしい': { o: [['ふるい', 'old (things)']] },
-    'きれい': { a: [['すてき', 'lovely']], o: [['きたない', 'dirty']] },
-    'しずか': { o: [['にぎやか', 'lively'], ['うるさい', 'noisy']] },
-    'ちかい': { o: [['とおい', 'far']] },
-    'ちかく': { o: [['とおく', 'far away']] },
-    'いそがしい': { o: [['ひま', 'free (not busy)']] },
-    'ひま': { a: [['あいてる', 'free (schedule)']], o: [['いそがしい', 'busy']] },
-    'うれしい': { o: [['かなしい', 'sad']] },
-    'げんき': { o: [['つかれてる', 'tired']] },
-    'あさ': { o: [['よる', 'night']] },
-    'よる': { o: [['あさ', 'morning']] },
-    'きょう': { a: [['あした', 'tomorrow'], ['こんど', 'next time']] },
-    'あした': { a: [['きょう', 'today'], ['あさって', 'the day after tomorrow']], o: [['きのう', 'yesterday']] },
-    'きのう': { a: [['おととい', 'the day before yesterday']], o: [['あした', 'tomorrow']] },
-    'いま': { a: [['あとで', 'later']] },
-    'ごはん': { a: [['ランチ', 'lunch'], ['ばんごはん', 'dinner']] },
-    'カフェ': { a: [['きっさてん', 'old-style café'], ['レストラン', 'restaurant']] },
-    'ラーメン': { a: [['うどん', 'udon'], ['すし', 'sushi'], ['カレー', 'curry']] },
-    'いく': { a: [['くる', 'come']], o: [['かえる', 'go home']] },
-    'いこう': { a: [['かえろう', "let's go home"]] },
-    'くる': { o: [['いく', 'go']] },
-    'ある': { o: [['ない', 'there isn\'t']] },
-    'ない': { o: [['ある', 'there is']] },
-    'わかる': { o: [['わからない', "don't understand"]] },
+    'ちょっと': { a: [['すこし', 'a little (a bit more proper)']] },
+    'すこし': { a: [['ちょっと', 'a little (spoken)']] },
+    'おいしい': { a: [['うまい', 'tasty (casual, a bit rough)']] },
+    'たくさん': { a: [['いっぱい', 'lots (casual)']] },
+    'いっぱい': { a: [['たくさん', 'a lot']] },
+    'ほんと': { a: [['マジ', 'for real (slang)'], ['ほんとう', 'really (a bit more proper)']] },
+    'ほんとう': { a: [['ほんと', 'really (spoken)']] },
+    'マジ': { a: [['ほんと', 'really']] },
+    'だいじょうぶ': { a: [['へいき', 'fine (casual)']] },
+    'へいき': { a: [['だいじょうぶ', "it's OK"]] },
     'わかった': { a: [['りょうかい', 'roger (casual)']] },
-    'あける': { o: [['しめる', 'close']] },
-    'つける': { o: [['けす', 'turn off']] },
-    'はじまる': { o: [['おわる', 'end']] },
-    'かう': { o: [['うる', 'sell']] },
-    'みる': { a: [['ながめる', 'gaze at (views)']] },
-    'ほんと': { a: [['マジ', 'for real (slang)']] },
-    'ともだち': { a: [['なかま', 'buddies, team'], ['しんゆう', 'best friend']] },
-    'たくさん': { a: [['いっぱい', 'lots (casual)']], o: [['すこし', 'a little']] },
-    'いっぱい': { a: [['たくさん', 'a lot']], o: [['ちょっと', 'a little']] },
     'みんな': { a: [['みなさん', 'everyone (polite)']] },
-    'あとで': { o: [['いま', 'now']] },
-    'まえ': { o: [['あと', 'after']] },
-    'うえ': { o: [['した', 'below']] },
-    'みぎ': { o: [['ひだり', 'left']] },
-    'ひだり': { o: [['みぎ', 'right']] },
-    'あまい': { o: [['からい', 'spicy'], ['にがい', 'bitter']] },
-    'からい': { o: [['あまい', 'sweet']] },
-    'ながい': { o: [['みじかい', 'short']] },
-    'おもい': { o: [['かるい', 'light']] },
-    'むずかしい': { a: [['たいへん', 'hard, tough']], o: [['かんたん', 'easy']] },
-    'かんたん': { o: [['むずかしい', 'difficult']] },
-    'だいじょうぶ': { a: [['へいき', 'fine (casual)']] }
+    'やっぱり': { a: [['やっぱ', 'as expected (casual)']] }
   };
+
   // 文 の ことば（スペース 区切り）から 見つける（最大 3つ）
   function swapFor(kana) {
     const toks = String(kana || '').split(/\s+/), out = [];
@@ -122,7 +72,7 @@
     if (!hits.length) return '';
     const chip = (h, y, kind) => '<button type="button" class="ct-chip ' + kind + '" data-swap="' + esc(form[0]) + '" data-sw-w="' + esc(h.w) + '" data-sw-to="' + esc(y[0]) + '">' + (kind === 'opp' ? '↔ ' : '≈ ') + esc(y[0]) + ' <small>' + esc(y[1]) + '</small></button>';
     return '<div class="ct-box ct-swap"><div class="ct-h">🔄 ' + esc(CJ.t('ct.swap')) + '</div>' + hits.map(h =>
-      '<div class="ct-row"><b class="ja">' + esc(h.w) + '</b> ' + (h.e.a || []).map(y => chip(h, y, 'alt')).join('') + (h.e.o || []).map(y => chip(h, y, 'opp')).join('') +
+      '<div class="ct-row"><b class="ja">' + esc(h.w) + '</b> ' + (h.e.a || []).map(y => chip(h, y, 'alt')).join('') + 
       (h.e.t ? '<div class="muted" style="font-size:0.75rem;">' + esc(h.e.t) + '</div>' : '') + '</div>').join('') + '<div class="ct-out ja"></div></div>';
   }
   // チップ を タップ → 入れかえた 文 を 出して 読み上げ（どの ページ でも 使える）
