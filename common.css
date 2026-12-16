@@ -686,3 +686,7 @@ button[hidden] { display: none !important; }
 .lv-line { font-size: 0.8rem; color: #777; margin-top: 0.2rem; }
 .nav-grp { font-size: 0.75rem; font-weight: 800; color: #999; letter-spacing: 0.04em; margin: 0.9rem 0.2rem 0.3rem; }
 .nav-grp:first-child { margin-top: 0.2rem; }
+/* v93：ホーム の レベル えらび（大きめ） */
+.lv-pick { display: flex; align-items: center; gap: 10px; background: #fff7fa; border: 1.5px solid var(--primary); border-radius: 12px; padding: 0.55rem 0.7rem; }
+.lv-pick-h { font-weight: 800; font-size: 1rem; white-space: nowrap; }
+.lv-pick select.pick { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; padding: 0.55rem 0.6rem; }

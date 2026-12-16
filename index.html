@@ -109,7 +109,7 @@
   // きょう の れんしゅう（ひる／よる）の状況
   function renderToday() {
     const v = CJ.getData().daily[CJ.dateKey()] || {};
-    $('homeLv').innerHTML = CJ.levelLine();
+    $('homeLv').innerHTML = CJ.levelPickHtml();
     // v87：ホーム は いま の じかん の ほう だけ（16時 まで ☀️ひる、それ以降 🌙よる）。タップ した 先 で ひる・よる どちら も えらべる
     const sl = new Date().getHours() < 16 ? 'lunch' : 'night';
     const x = sl === 'night' ? ((v.night && v.night.s) ? v.night : v.pat) : v[sl], done = x && x.s;
@@ -118,6 +118,7 @@
   }
   function renderAll() { renderStreak(); renderToday(); renderStats(); }
   document.addEventListener('cj:lang', renderAll);
+  document.addEventListener('cj:level', renderAll);
   renderAll();
 })();
 </script>
