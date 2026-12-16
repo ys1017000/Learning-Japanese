@@ -21,6 +21,7 @@
   </div>
 
   <select class="pick" id="pSel" aria-label="Conversation"></select>
+  <div id="lvLine"></div>
 
   <div class="card" id="pBox">
     <div class="rd-head">
@@ -60,7 +61,12 @@
 (function () {
   const R = window.CJ_READ, K = window.CJ_KANJI, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   let pid = new URLSearchParams(location.search).get('p');
-  if (!R.PASSAGES.some(p => p.id === pid)) pid = R.PASSAGES[0].id;
+  // 📚 レベル（v97）：行 の レベル は 文 の 倉庫 から。会話 の レベル は「3分の1 以上 の 行 が とどく いちばん 上 の レベル」
+  const NUM = { n5: 1, n4: 2, n3: 3 };
+  const lineLv = (p, n) => (B.byKey['rd:' + p.id + ':' + n] || {}).lv || 'n5';
+  const pLv = p => { const ns = p.lines.map((l, n) => NUM[lineLv(p, n)] || 1); let lv = 1; [2, 3].forEach(k => { if (ns.filter(x => x >= k).length * 3 >= ns.length) lv = k; }); return ['', 'n5', 'n4', 'n3'][lv]; };
+  const sorted = () => CJ.levelFirst(R.PASSAGES, pLv);
+  if (!R.PASSAGES.some(p => p.id === pid)) pid = sorted()[0].id;
   let playing = false, listeningIdx = -1, curRec = null;
   const openExt = {};     // 行番号 → 🎬（アプリの外のリンク）を開いているか
   let regs = {};          // 行番号 → 'c'（ふつう）/ 'p'（ていねい）。カードをタップで切り替え
@@ -84,7 +90,8 @@
 
   // 会話は「えらぶ」（セレクト）にする
   function renderTabs() {
-    $('pSel').innerHTML = R.PASSAGES.map(p => '<option value="' + p.id + '"' + (p.id === pid ? ' selected' : '') + '>' + p.icon + ' ' + esc(CJ.tx(p, 'title')) + '</option>').join('');
+    $('pSel').innerHTML = sorted().map(p => '<option value="' + p.id + '"' + (p.id === pid ? ' selected' : '') + '>' + p.icon + ' ' + esc(CJ.tx(p, 'title')) + ' · ' + pLv(p).toUpperCase() + '</option>').join('');
+    $('lvLine').innerHTML = CJ.levelLineIf();
   }
 
   function resultHtml(n) {
@@ -100,7 +107,7 @@
   function render() {
     renderTabs();
     const p = P(), best = CJ.getData().read;
-    $('pTitle').textContent = p.icon + ' ' + CJ.tx(p, 'title');
+    $('pTitle').innerHTML = esc(p.icon + ' ' + CJ.tx(p, 'title')) + CJ.levelBadge(pLv(p));
     $('playAll').textContent = t(playing ? 'rd.stop' : 'rd.playAll');
     const allReg = p.lines.every((l, n) => l[3] || regOf(n) === 'p') ? 'p' : p.lines.every((l, n) => l[3] || regOf(n) === 'c') ? 'c' : '';
     const fixed = p.lines.every(l => l[3]);   // ぜんぶ 片方だけ の場面（じこしょうかい）は 切り替えボタン を出さない
@@ -109,7 +116,7 @@
     $('lines').innerHTML = p.lines.map((l, n) => {
       const f = form(l, n), st = stOf(regOf(n)), same = l[1][0] === l[2][0], b = best[key(n)], sl = slOf(l);
       return '<div class="rd-line flip ' + CJ.regCls(st) + '" id="line' + n + '" data-line="' + n + '">' +
-        '<div class="flip-top">' + CJ.regTop(l[3], st, same, !!sl) + '</div>' +
+        '<div class="flip-top">' + CJ.regTop(l[3], st, same, !!sl) + (lineLv(p, n) !== pLv(p) ? CJ.levelBadge(lineLv(p, n)) : '') + '</div>' +
         '<div class="k ja">' + CJ.jaTapHtml(f) + '</div>' +
         '<div class="romaji">' + esc(f[1]) + '</div>' + (st === 's' && sl[3] ? '<div class="slang-note">🔥 ' + esc(sl[3]) + '</div>' : '') + '<div class="e">' + esc(l[0]) + '</div>' +
         '<div class="rd-tools">' + CJ.sayBtns(f[0]) +
@@ -183,6 +190,7 @@
   $('allC').addEventListener('click', () => setAll('c'));
   $('allP').addEventListener('click', () => setAll('p'));
   document.addEventListener('cj:kanji', render);
+  document.addEventListener('cj:level', render);
   document.addEventListener('cj:lang', render);
   render();
 })();

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v96';
+  const APP_VERSION = 'v97';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1390,11 +1390,18 @@
     document.dispatchEvent(new CustomEvent('cj:level'));
   });
   const levelKey = () => studyLevel() + (studyLevel() !== 'all' && getPrefs().lvMix === true ? '+' : '');   // 今日 の カード を 作りなおす か の めじるし
+  // ならびかえ（かくさない）：えらんだ レベル → 下 の レベル（近い じゅん）→ 上 の レベル。おなじ レベル の 中 は もと の じゅん（v97）
+  function levelFirst(list, lvOf) {
+    const cur = studyLevel(); if (cur === 'all') return list.slice();
+    const c = lvNum(cur), rank = x => { const n = lvNum(lvOf(x)); return n === c ? 0 : n < c ? c - n : 10 + n; };
+    return list.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  }
+  const levelLineIf = () => studyLevel() === 'all' ? '' : levelLine();
   const levelBadge = lv => LV_N[lv] ? '<span class="lv-badge lv-' + lv + '">' + (LEVELS.find(x => x.id === lv) || { jlpt: lv.toUpperCase() }).jlpt + '</span>' : '';
 
   window.CJ = {
     jaLevel, rubyL, levelSegHtml,
-    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelPickHtml, levelKey,
+    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,
     focusOf, setFocus, focusChips, FOCUS_ICON,
     jaText, jaStyle,
     getPtRec, recordPattern, isWeakPattern,

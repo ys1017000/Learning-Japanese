@@ -15,6 +15,7 @@
 
 <main class="container">
   <select class="pick" id="filterSel" aria-label="Category"></select>
+  <div id="lvLine"></div>
   <div class="tool-row">
     <label class="kj-toggle"><input type="checkbox" data-kanji-toggle> <span data-i18n="rd.kanji"></span></label>
     <button class="chip" id="dirBtn"></button>
@@ -61,9 +62,10 @@
   let filter = 'all', dir = 'pc', deck = [], i = 0, shown = false;
   const rflip = {};   // こたえかた の 表示（false ふつう ／ true ていねい ／ 's' スラング）
 
+  const lvOf = c => (B.byKey['card:' + c.id] || {}).lv || 'n5';
   function buildDeck(keepId) {
     const learned = new Set(CJ.getData().learned);
-    deck = D.CARDS.filter(c => filter === 'all' ? true : filter === 'todo' ? !learned.has(c.id) : c.s === filter);
+    deck = CJ.levelFirst(D.CARDS.filter(c => filter === 'all' ? true : filter === 'todo' ? !learned.has(c.id) : c.s === filter), lvOf);   // 📚 えらんだ レベル を さき に（かくさない。v97）
     i = 0;
     if (keepId) { const k = deck.findIndex(c => c.id === keepId); if (k >= 0) i = k; }
     shown = false;
@@ -89,6 +91,7 @@
 
   function render() {
     renderFilters();
+    $('lvLine').innerHTML = CJ.levelLineIf();
     const box = $('flash');
     if (!deck.length) {
       box.innerHTML = '<p>' + esc(t(filter === 'todo' ? 'cards.allDone' : 'cards.none')) + '</p>' +
@@ -107,7 +110,7 @@
     $('learnBtn').textContent = t(learned ? 'cards.unknow' : 'cards.know');
     $('learnBtn').className = 'btn ' + (learned ? 'btn-secondary' : 'btn-ok');
 
-    let html = '<div class="en">“' + esc(c.en) + '”</div>' + sideHtml(c, a);
+    let html = '<div class="en">“' + esc(c.en) + '”' + CJ.levelBadge(lvOf(c)) + '</div>' + sideHtml(c, a);
     if (!shown && !c.only) {
       html += '<button class="btn reveal-btn" id="revealBtn">' + esc(t(b === 'c' ? 'cards.showCasual' : 'cards.showPolite')) + '</button>';
     } else {
@@ -161,6 +164,7 @@
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);
+  document.addEventListener('cj:level', () => { const c = deck[i]; buildDeck(c && c.id); render(); });
 
   // ?card=ID で特定のカードを開く
   const want = new URLSearchParams(location.search).get('card');
