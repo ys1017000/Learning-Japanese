@@ -916,13 +916,11 @@ Object.assign(window.CJ_I18N, {
   'q.type': ['Quiz type', 'クイズ の しゅるい'],
   'end.jump': ['Jump to an ending…', 'みたい ごび へ…']
 });
-/* v86：ひる／よる を 1つ に まとめた */
+/* v86 */
 Object.assign(window.CJ_I18N, {
   'slot.today': ['📅 Today\'s cards', '📅 きょう の カード'],
   'slot.setN': ['Set {n}', '{n}セットめ'],
   'slot.more': ['One more set ▶', 'もう 1セット ▶'],
   'slot.doneSets': ['✓ {n} set(s) done', '✓ {n}セット できた'],
-  'focus.title': ['How to practice — pick one (it changes daily by itself)', 'やりかた — 1つ えらぶ（まいにち じどう で かわります）'],
-  'ct.swap': ['Say it another way', 'べつ の いいかた'],
-  'pr.intro': ['Read the English, then say it in casual Japanese out loud within {s} seconds. The cards change every day. If you have time, do one more set.', 'えいご を みて、{s} びょういない に ふつう の にほんご で こえ に だして いおう。カード は まいにち かわります。じかん が あれば もう 1セット。']
+  'ct.swap': ['Say it another way', 'べつ の いいかた']
 });

@@ -105,10 +105,11 @@
   // きょう の れんしゅう（ひる／よる）の状況
   function renderToday() {
     const v = CJ.getData().daily[CJ.dateKey()] || {};
-    // v86：ひる／よる に わけず「きょう の カード」1つ
-    const n = ['lunch', 'night'].filter(sl => v[sl] && v[sl].s).length, fm = CJ.focusOf(CJ.dateKey());
-    $('homeSlots').innerHTML = '<a class="slot' + (n ? ' done' : ' now') + '" href="practice.html" style="text-decoration:none; color:inherit;">' +
-      '<div class="nm">' + esc(t('slot.today')) + ' ' + CJ.FOCUS_ICON[fm] + '</div><div class="st" style="margin-bottom:0;">' + esc(n ? t('slot.doneSets', { n }) : t('slot.start')) + '</div></a>';
+    // v87：ホーム は いま の じかん の ほう だけ（16時 まで ☀️ひる、それ以降 🌙よる）。タップ した 先 で ひる・よる どちら も えらべる
+    const sl = new Date().getHours() < 16 ? 'lunch' : 'night';
+    const x = sl === 'night' ? ((v.night && v.night.s) ? v.night : v.pat) : v[sl], done = x && x.s;
+    $('homeSlots').innerHTML = '<a class="slot' + (done ? ' done' : ' now') + '" href="practice.html" style="text-decoration:none; color:inherit;">' +
+      '<div class="nm">' + esc(t('slot.' + sl)) + (sl === 'lunch' ? ' ' + CJ.FOCUS_ICON[CJ.focusOf(CJ.dateKey())] : '') + '</div><div class="st" style="margin-bottom:0;">' + esc(done ? t('slot.done', { s: x.s[0], t: x.s[1] }) : t('slot.start')) + '</div></a>';
   }
   function renderAll() { renderStreak(); renderToday(); renderStats(); }
   document.addEventListener('cj:lang', renderAll);
