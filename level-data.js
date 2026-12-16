@@ -147,7 +147,7 @@
     ['n4', 'I can read hiragana.', 'ひらがな が {読|よ}', 'める', '。', ['んだ', 'まない', 'もう'], 'Potential: よむ → よめる.'],
     ['n4', 'Summer is hotter than spring.', '{夏|なつ} は {春|はる}', ' より ', 'あつい。', [' ほど ', ' まで ', ' から '], 'A は B より… = A is more… than B.'],
     ['n4', 'My friend gave me a present.', '{友|とも}だち が プレゼント を', ' くれた', '。', [' あげた', ' もらった', ' やった'], 'くれる = someone gives to me.'],
-    ['n4', 'I got a present from my friend.', '{友|とも}だち に プレゼント を', ' もらった', '。', [' くれた', ' あげた', ' おくった'], 'もらう = I receive.'],
+    ['n4', 'I got a present from my friend.', '{友|とも}だち から プレゼント を', ' もらった', '。', [' くれた', ' あげた', ' おくった'], 'もらう = I receive. "From" is から (に also works: ともだち に もらった).'],
     ['n4', 'It might snow.', '{雪|ゆき} が {降|ふ}る', ' かもしれない', '。', [' つもり', ' ほう', ' ばかり'], '〜かもしれない = might.'],
     ['n4', 'I ate too much.', '{食|た}べ', 'すぎた', '。', ['ながら', 'たい', 'そう'], 'Stem + すぎる = too much.'],
     ['n4', 'I try to walk every day.', '{毎日|まいにち} {歩|ある}く', ' よう に して', 'る。', [' こと に なって', ' つもり で', ' ばかり'], '〜ようにしている = I make a habit of.'],

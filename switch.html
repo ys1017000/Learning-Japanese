@@ -271,7 +271,8 @@
     box.innerHTML = '<h2>' + esc(t('sw.title')) + '</h2><div class="score-big">' + n + ' / ' + st.res.length + '</div>' +
       (miss.length ? '<p class="muted" style="margin-top:0.6rem;">' + esc(t('sw.review')) + '</p>' + miss.map(r => diffHtml(r.o.it)).join('') : '<p style="text-align:center;">' + esc(t('sw.perfect')) + '</p>') +
       '<button class="btn" data-a="start" style="margin-top:0.9rem;">' + esc(t('q.again')) + '</button>' +
-      '<button class="btn btn-secondary" data-a="setup" style="margin-top:0.5rem;">' + esc(t('sw.settings')) + '</button>';
+      '<button class="btn btn-secondary" data-a="setup" style="margin-top:0.5rem;">' + esc(t('sw.settings')) + '</button>' +
+      '<a class="btn btn-secondary" href="index.html" style="margin-top:0.5rem;">' + esc(t('q.close')) + '</a>';
   }
 
   box.addEventListener('click', e => {

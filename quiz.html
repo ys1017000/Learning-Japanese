@@ -14,7 +14,8 @@
 <header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
 
 <main class="container">
-  <label class="sel-wrap"><span data-i18n="q.type"></span><select class="pick" style="margin:0.2rem 0 0;" id="modeSel"></select></label>
+  <h2 id="modeTitle" style="display:none; margin-bottom:0.4rem;"></h2>
+  <label class="sel-wrap" id="modeWrap"><span data-i18n="q.type"></span><select class="pick" style="margin:0.2rem 0 0;" id="modeSel"></select></label>
   <div id="jlRow" style="margin:0.4rem 0;"></div>
   <div class="counter"><span class="muted" id="counter"></span><span class="muted" id="scoreNow"></span></div>
   <div class="progress"><div id="progFill"></div></div>
@@ -107,7 +108,7 @@
       id: 'nq:' + set.id + ':' + idx + ':' + type,
       opts: CJ.shuffle(opts),
       answer: f[0],
-      head: () => '<div class="q-who">🎨</div>' +
+      head: () => '<div class="q-who">🎨 ' + CJ.levelBadge(set.lv) + '</div>' +
         (type === 'a'
           ? '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text">' + esc(f[2]) + '</div><div class="q-say">' + esc(t('q.nuWhich')) + '</div>'
           : '<div class="nq-goal">🎯 ' + esc(set.goal) + '</div><div class="q-text ja" style="font-size:1.5rem;">' + jh(f) + ' ' + CJ.sayBtns(f[0]) + '</div><div class="q-say">' + esc(t('q.nuWhat')) + '</div>'),
@@ -120,9 +121,15 @@
       }
     };
   }
+  // 📚 レベル で えらぶ（v95）：えらんだ レベル 中心。たりない とき は 下 の レベル で うめる（クイズ が からっぽ に ならない ように）
+  function lvPick(list, lvOf, n) {
+    const ok = CJ.shuffle(list.filter(x => CJ.inLevel(lvOf(x)))), main = CJ.levelMix(ok, lvOf);
+    return main.concat(ok.filter(x => !main.includes(x)).sort((a, b) => CJ.lvNum(lvOf(b)) - CJ.lvNum(lvOf(a)))).slice(0, n);
+  }
+  NQ.forEach(set => { set.lv = window.CJ_LV ? window.CJ_LV.classify(set.forms.map(f => [f[0], '', f[3]])) : 'n5'; });
   function nuanceRound() {
     // セット が かぶらない ように 10 問。a と b は 半分 くらい ずつ
-    return CJ.shuffle(NQ).slice(0, ROUND).map(set => nuanceQuestion(set, Math.floor(Math.random() * set.forms.length), Math.random() < 0.6 ? 'a' : 'b'));
+    return lvPick(NQ, s => s.lv, ROUND).map(set => nuanceQuestion(set, Math.floor(Math.random() * set.forms.length), Math.random() < 0.6 ? 'a' : 'b'));
   }
   function endQuestion(q) {
     return {
@@ -172,6 +179,8 @@
     return out;
   })();
   const okBy = {}; OK_POOL.forEach(o => { okBy[o.kj] = o; });
+  // 音読み・訓読み の レベル ＝ その ことば の 漢字 の いちばん 高い JLPT レベル（v95）
+  OK_POOL.forEach(o => { let n = 1; Array.from(K.plain(o.kj)).forEach(ch => { const k = kanjiBy[ch]; if (k) n = Math.max(n, CJ.lvNum(k.lv)); }); o.lv = ['', 'n5', 'n4', 'n3'][n] || 'n3'; });
   function okWhy(o) {
     const groups = o.kj.match(/\{[^}]+\}/g) || [], kanjiN = Array.from(K.plain(o.kj).replace(/[^\u4e00-\u9fff々]/g, '')).length;
     const okuri = /\}[\u3041-\u3093]/.test(o.kj);
@@ -185,7 +194,7 @@
       id: 'o:' + o.kj,
       opts: ['on', 'kun', 'mix'].map(opt),
       answer: K.reading(o.kj),
-      head: () => '<div class="q-text">' + esc(t('q.onkun')) + '</div><div class="q-word ja">' + CJ.ruby(o.kj) + '</div><div class="muted" style="text-align:center;">' + esc(o.en) + '</div>',
+      head: () => '<div class="q-text">' + esc(t('q.onkun')) + ' ' + CJ.levelBadge(o.lv) + '</div><div class="q-word ja">' + CJ.ruby(o.kj) + '</div><div class="muted" style="text-align:center;">' + esc(o.en) + '</div>',
       why: () => '<div>' + esc(t(okWhy(o))) + '</div>' + CJ.rtHtml(o.kj, true) +
         '<div style="margin-top:0.4rem;"><a href="kanji.html">✍️ ' + esc(t('kj.tipsTitle')) + ' →</a></div>'
     };
@@ -294,7 +303,7 @@
     }
     else if (mode === 'onkun') {
       // 音 と 訓 を 半分ずつ くらい、まざってる を 少し
-      const by = ty => CJ.shuffle(OK_POOL.filter(o => o.ty === ty));
+      const by = ty => lvPick(OK_POOL.filter(o => o.ty === ty), o => o.lv, 10);
       qs = CJ.shuffle(by('on').slice(0, 4).concat(by('kun').slice(0, 4), by('mix').slice(0, 2))).map(onkunQuestion);
     }
     else if (mode === 'particles') qs = CJ.shuffle(BS.PARTICLE_Q.map((x, i) => i)).slice(0, 10).map(particleQuestion);
@@ -314,7 +323,10 @@
     const n = mistakeIds().length;
     // クイズ の 種類 は プルダウン で えらぶ（v84）
     // 📚 レベル に あわせて 出る クイズ には レベル を つける。ほか（語尾・助詞・音 など）は ぜんぶ の レベル 共通 の きほん
-    const LVM_MODES = ['who', 'lvmean', 'fill', 'kanji', 'words'], lvTag = CJ.studyLevel() === 'all' ? '' : ' 📚' + CJ.levelName(CJ.studyLevel()).split(' ')[0];
+    const LVM_MODES = ['who', 'lvmean', 'fill', 'nuance', 'kanji', 'onkun', 'words'], lvTag = CJ.studyLevel() === 'all' ? '' : ' 📚' + CJ.levelName(CJ.studyLevel()).split(' ')[0];
+    // メニュー・ホーム から 種類 を えらんで 来た とき は、えらぶ ところ を 出さず に 名前 だけ（v95）
+    $('modeWrap').style.display = modeFromUrl ? 'none' : ''; $('modeTitle').style.display = modeFromUrl ? '' : 'none';
+    if (modeFromUrl) $('modeTitle').textContent = t('mode.' + mode, { n }) + (LVM_MODES.includes(mode) ? lvTag : '');
     $('modeSel').innerHTML = MODES.map(m => '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(t('mode.' + m, { n }) + (LVM_MODES.includes(m) ? lvTag : '')) + '</option>').join('');
   }
 
@@ -380,7 +392,7 @@
     $('qBox').innerHTML = '<div class="score-big">' + score + ' / ' + qs.length + '</div><p style="text-align:center; margin:0.4rem 0 1rem;">' + esc(msg) + '</p>' +
       '<button class="btn" data-act="again">' + esc(t('q.again')) + '</button>' +
       (n ? '<button class="btn" data-act="mode" data-m="mistakes" style="margin-top:0.6rem; background:#be123c;">' + esc(t('q.reviewMistakes', { n })) + '</button>' : '') +
-      '<a class="btn btn-secondary" href="cards.html" style="margin-top:0.6rem;">' + esc(t('q.backCards')) + '</a>';
+      '<a class="btn btn-secondary" href="index.html" style="margin-top:0.6rem;">' + esc(t('q.close')) + '</a>';
   }
 
   $('modeSel').addEventListener('change', e => { mode = e.target.value; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });

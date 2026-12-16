@@ -85,7 +85,7 @@
     if (!quiz) { bar.style.display = 'none'; return; }
     bar.style.display = '';
     if (quiz.i >= quiz.order.length) {
-      bar.innerHTML = '<div class="score-big">' + quiz.score + ' / ' + quiz.order.length + '</div><button class="btn" data-act="again">' + esc(t('q.again')) + '</button>';
+      bar.innerHTML = '<div class="score-big">' + quiz.score + ' / ' + quiz.order.length + '</div><button class="btn" data-act="again">' + esc(t('q.again')) + '</button><button class="btn btn-secondary" data-act="close" style="margin-top:0.5rem;">' + esc(t('q.close')) + '</button>';
       return;
     }
     const p = byId[quiz.order[quiz.i]];
@@ -125,6 +125,7 @@
     if (b.dataset.act === 'learn') { const on = CJ.togglePref(sel); CJ.toast(t(on ? 'toast.learned' : 'toast.unlearned')); render(); }
     else if (b.dataset.act === 'next') { quiz.i++; quiz.answered = null; render(); }
     else if (b.dataset.act === 'again') startQuiz();
+    else if (b.dataset.act === 'close') { quiz = null; render(); }
   });
   document.addEventListener('cj:lang', render);
   render();

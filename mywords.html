@@ -153,7 +153,8 @@
   function renderEnd() {
     $('box').innerHTML = '<div class="score-big">' + st.ok + ' / ' + st.q.length + '</div>' +
       '<p style="text-align:center;">' + esc(t(st.ok === st.q.length ? 'sw.perfect' : 'mw.again')) + '</p>' +
-      '<button class="btn" data-a="restart" style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>';
+      '<button class="btn" data-a="restart" style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
+      '<button class="btn btn-secondary" data-a="close" style="margin-top:0.5rem;">' + esc(t('q.close')) + '</button>';
   }
 
   function render() {
@@ -191,6 +192,7 @@
     }
     else if (a === 'next') { st.i++; st.pick = -1; render(); window.scrollTo({ top: 0 }); }
     else if (a === 'restart') { st = null; render(); }
+    else if (a === 'close') { st = null; mode = 'list'; CJ.setPref('mwMode', mode); render(); window.scrollTo({ top: 0 }); }
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);
