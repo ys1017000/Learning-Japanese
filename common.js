@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v87';
+  const APP_VERSION = 'v88';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -812,7 +812,10 @@
   function siteVoiceIds() { return Array.from(siteVoices); }
   // 🔊 ボタンに ●（録音 の こえ あり）の印をつける。あとから出てくるボタンにも つける
   function markVoiceButtons(root) {
-    (root || document).querySelectorAll('[data-say]').forEach(b => b.classList.toggle('has-voice', !!hasVoice(b.dataset.say)));
+    (root || document).querySelectorAll('[data-say]').forEach(b => {
+      if (b.dataset.tts) { const h = !hasVoice(b.dataset.say); if (b.hidden !== h) b.hidden = h; return; }   // 🤖 は 録音 が ある とき だけ
+      b.classList.toggle('has-voice', !!hasVoice(b.dataset.say));
+    });
   }
   if ('MutationObserver' in window) new MutationObserver(() => markVoiceButtons()).observe(document.documentElement, { childList: true, subtree: true });
   // 声の再生は1つの audio を使い回す（iPhone は、最初にタップで鳴らした audio なら、あとから続けて鳴らせる）
@@ -1181,13 +1184,15 @@
   function sayBtns(kana) {
     const k = esc(kana);
     return '<span class="say-btns"><button class="icon-btn" data-say="' + k + '" aria-label="' + esc(t('say.play')) + '">🔊</button>' +
-      '<button class="icon-btn" data-say="' + k + '" data-slow="1" aria-label="' + esc(t('say.slow')) + '">🐢</button></span>';
+      '<button class="icon-btn" data-say="' + k + '" data-slow="1" aria-label="' + esc(t('say.slow')) + '">🐢</button>' +
+      '<button class="icon-btn" data-say="' + k + '" data-tts="1" aria-label="' + esc(t('say.tts')) + '" title="' + esc(t('say.tts')) + '" hidden>🤖</button></span>';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-say]');
     if (!b) return;
     e.stopPropagation();
-    if (!speak(b.dataset.say, b.dataset.slow === '1')) toast(t('toast.noSpeech'));
+    const ok = b.dataset.tts ? (stopSpeak(), ttsSpeak(b.dataset.say, b.dataset.slow === '1')) : speak(b.dataset.say, b.dataset.slow === '1');
+    if (!ok) toast(t('toast.noSpeech'));
   });
   function toast(msg) {
     let el = document.getElementById('toast');

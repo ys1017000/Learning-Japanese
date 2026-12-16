@@ -676,3 +676,6 @@ select.sel { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6
 /* v86：ことば タップ の イディオム は 黄色 の 上 に こい 文字（白 文字 は 見えにくい） */
 .wt-pop .wt-idiom, .wt-pop .wt-idiom b, .wt-pop .wt-idiom small { color: #3f2a00; }
 .wt-pop .wt-idiom { border-top: none; padding: 0.3rem 0.45rem; }
+/* v87：アイコン だけ の ボタン・🤖 機械 の 声（録音 が ない とき は かくす） */
+button[hidden] { display: none !important; }
+.tiny-btn.icon-only { min-width: 2.6rem; font-size: 1.05rem; padding-left: 0.6rem; padding-right: 0.6rem; }

@@ -924,3 +924,4 @@ Object.assign(window.CJ_I18N, {
   'slot.doneSets': ['✓ {n} set(s) done', '✓ {n}セット できた'],
   'ct.swap': ['Say it another way', 'べつ の いいかた']
 });
+Object.assign(window.CJ_I18N, { 'say.tts': ['Computer voice', 'きかい の こえ'] });

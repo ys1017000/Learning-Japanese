@@ -226,7 +226,7 @@
       '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
     if (listen && !picked) {
       h += '<div class="u-listen"><button class="u-play" data-say="' + esc(f[0]) + '" aria-label="' + esc(t('u.play')) + '">🔊</button>' +
-        '<button class="tiny-btn" data-say="' + esc(f[0]) + '" data-slow="1">🐢 ' + esc(t('vc.slow')) + '</button></div>' +
+        '<button class="tiny-btn" data-say="' + esc(f[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(f[0]) + '</div>' +
         '<div class="muted" style="text-align:center;">' + esc(t('u.listen')) + '</div>';
     } else {
       // 読む・聞く：ひらがな ／ 漢字＋ふりがな ／ 漢字だけ（設定 は どのページ とも 共通）。答え の あと、漢字だけ の とき は ふりがな を 出す
@@ -272,9 +272,9 @@
           '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
           // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
           '<div class="vc-tools">' +
-            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '">🔊 ' + esc(t('vc.model')) + '</button>' +
-            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" data-slow="1">🐢 ' + esc(t('vc.slow')) + '</button>' +
-            (CJ.recognitionSupported ? '<button class="tiny-btn" data-a="vcheck" id="vcBtn">🎙️ ' + esc(t('vc.again')) + '</button>' : '') +
+            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" title="' + esc(t('vc.model')) + '" aria-label="' + esc(t('vc.model')) + '">🔊</button>' +
+            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(ans[0]) +
+            (CJ.recognitionSupported ? '<button class="tiny-btn" data-a="vcheck" id="vcBtn" title="' + esc(t('vc.again')) + '" aria-label="' + esc(t('vc.again')) + '">🎙️</button>' : '') +
             (CJ.recSupported ? '<button class="tiny-btn' + (st.recOn ? ' rec-on' : '') + '" data-a="rec">' + (st.recOn ? '⏹ ' + esc(t('vc.stop')) : '🔴 ' + esc(t('vc.rec'))) + '</button>' +
               '<button class="tiny-btn" data-a="mine"' + (st.recUrl ? '' : ' disabled') + '>👂 ' + esc(t('vc.mine')) + '</button>' : '') +
           '</div>' +
@@ -303,14 +303,16 @@
       '<button class="tiny-btn" data-a="noteSave">' + esc(t('ct.noteSave')) + '</button></div>';
     return n ? '<div class="ct-note" data-a="noteEdit">✏️ ' + esc(n) + '</div>' : '';
   }
+  // v87：ボタン は アイコン だけ（なまえ は 長押し・読み上げ 用 の title／aria-label に）
+  const iconBtn = (a, ic, key, on) => '<button class="tiny-btn icon-only' + (on ? ' on' : '') + '" data-a="' + a + '" title="' + esc(t(key).replace(/^\S+\s/, '')) + '" aria-label="' + esc(t(key).replace(/^\S+\s/, '')) + '">' + ic + '</button>';
+  // 🤖 機械 の 声（録音 の 声 が ある とき だけ 見える。common.js が 出し入れ）
+  const ttsBtn = k => '<button class="tiny-btn" data-say="' + esc(k) + '" data-tts="1" title="' + esc(t('say.tts')) + '" aria-label="' + esc(t('say.tts')) + '" hidden>🤖</button>';
   // 🔁 もう一回 ／ ☆ おきにいり ／ 💤 おやすみ ／ ✏️ メモ
   function toolsHtml(x) {
     const fav = CJ.isFav(x.key), rest = CJ.isResting(x.key);
     return '<div class="ct-tools">' +
-      '<button class="tiny-btn" data-a="retry">' + esc(t('ct.retry')) + '</button>' +
-      '<button class="tiny-btn' + (fav ? ' on' : '') + '" data-a="fav">' + esc(t(fav ? 'ct.faved' : 'ct.fav')) + '</button>' +
-      '<button class="tiny-btn' + (rest ? ' on' : '') + '" data-a="rest">' + esc(t(rest ? 'ct.resting' : 'ct.rest')) + '</button>' +
-      '<button class="tiny-btn" data-a="noteEdit">' + esc(t('ct.note')) + '</button></div>' +
+      iconBtn('retry', '🔁', 'ct.retry') + iconBtn('fav', fav ? '★' : '☆', fav ? 'ct.faved' : 'ct.fav', fav) +
+      iconBtn('rest', '💤', rest ? 'ct.resting' : 'ct.rest', rest) + iconBtn('noteEdit', '✏️', 'ct.note') + '</div>' +
       '';   // v86：ボタン の 説明文 は 出さない（じょうちょう なので）
   }
   // 声 の 採点 結果：点数・聞き取った 文・文字ごと の 〇×
