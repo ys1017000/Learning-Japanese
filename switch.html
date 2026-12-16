@@ -53,7 +53,7 @@
   const fromF = it => formOf(it, dir[0]), toF = it => formOf(it, dir[1]);
   const isSlangDir = () => dir === 'cs' || dir === 'sc';
   // 練習 に 使う 文：もと と 答え が ちがう もの だけ（片方 だけ の 文 は 使わない）
-  const BASE = B.items.filter(it => !it.only && ['card', 'rp', 'gr', 'rd', 'ex'].includes(it.src));
+  const BASE = B.items.filter(it => !it.only && ['card', 'rp', 'gr', 'rd', 'ex', 'lv', 'my', 'pk'].includes(it.src) && CJ.inLevel(it.lv));   // 📚 レベル 以下（v92）
   const poolFor = () => isSlangDir() ? BASE.filter(it => it.s && it.s[0] !== it.c[0]) : BASE.filter(it => it.c[0] !== it.p[0]);
   // 記録 の キー：スラング の 方向 は べつ に（同じ 文 でも 別 の 練習）
   const pracKey = it => (isSlangDir() ? 'sws:' : 'sw:') + it.key;
@@ -82,7 +82,7 @@
   // 出題：まちがえた 文 を 先 に、あと は ランダム
   function buildQueue() {
     const d = CJ.getData(), weak = [], rest = [];
-    CJ.shuffle(poolFor()).forEach(it => { const r = d.prac[pracKey(it)]; (r && r.l === 'ng' ? weak : rest).push(it); });
+    CJ.levelMix(CJ.shuffle(poolFor()), it => it.lv).forEach(it => { const r = d.prac[pracKey(it)]; (r && r.l === 'ng' ? weak : rest).push(it); });
     return weak.slice(0, 4).concat(rest).slice(0, ROUND).map(it => ({ it, who: pickPerson(it) }));
   }
 

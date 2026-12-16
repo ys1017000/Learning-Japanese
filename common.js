@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v91';
+  const APP_VERSION = 'v92';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -130,8 +130,13 @@
       (m[1] ? '<span class="di">' + m[1] + '</span>' : '') + '<span data-i18n="' + m[2] + '"></span></a>';
   }
   // カテゴリ の アコーディオン（☰ と ホーム で 共通）
+  // v92：🏋️ 練習 する（話す・聞く・クイズ）と 📚 学ぶ（言葉・漢字・文法・日本 の 文化）に 分ける
+  const NAV_GROUPS = [['nav.grpPractice', ['speak', 'listen', 'quiz']], ['nav.grpLearn', ['words', 'learn', 'culture']]];
   function navCatsHtml(cls) {
-    return NAV_CATS.map(c => '<details class="nav-cat ' + cls + '" data-cat="' + c.id + '"' + (c.items.some(m => isHere(m[0])) ? ' open' : '') + '>' +
+    return NAV_GROUPS.map(g => '<div class="nav-grp" data-i18n="' + g[0] + '"></div>' + navCatOnly(cls, NAV_CATS.filter(c => g[1].includes(c.id)))).join('');
+  }
+  function navCatOnly(cls, cats) {
+    return cats.map(c => '<details class="nav-cat ' + cls + '" data-cat="' + c.id + '"' + (c.items.some(m => isHere(m[0])) ? ' open' : '') + '>' +
       '<summary><span class="di">' + c.icon + '</span><span data-i18n="' + c.key + '"></span><span class="nav-n">' + c.items.length + '</span></summary>' +
       '<div class="nav-items">' + c.items.map(m => navLink(m, 'drawer-link')).join('') + '</div></details>').join('');
   }

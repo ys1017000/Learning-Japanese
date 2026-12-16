@@ -684,3 +684,5 @@ button[hidden] { display: none !important; }
 .lv-badge.lv-n4 { background: #dcfce7; color: #166534; }
 .lv-badge.lv-n3 { background: #fef3c7; color: #92400e; }
 .lv-line { font-size: 0.8rem; color: #777; margin-top: 0.2rem; }
+.nav-grp { font-size: 0.75rem; font-weight: 800; color: #999; letter-spacing: 0.04em; margin: 0.9rem 0.2rem 0.3rem; }
+.nav-grp:first-child { margin-top: 0.2rem; }

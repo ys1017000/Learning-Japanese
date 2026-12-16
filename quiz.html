@@ -47,6 +47,15 @@
   const MODES = ['who', 'lvmean', 'fill', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
   const WORDS = window.CJ_WORDS.WORDS, wordBy = {}; WORDS.forEach(w => { wordBy[w.id] = w; });
   const cardById = {}; D.CARDS.forEach(c => { cardById[c.id] = c; });
+  // 👥 だれ と はなしてる？ も レベル に あわせる（v92）：レベル別 カード（ふつう と ていねい が ある もの）も 出す
+  const BK = window.CJ_BANK;
+  D.CARDS.forEach(c => { const it = BK && BK.byKey['card:' + c.id]; c.lv = it ? it.lv : 'n5'; });
+  if (BK) BK.items.filter(x => x.src === 'lv' && !x.only && x.c[0] !== x.p[0]).forEach(x => {
+    const id = 'lv_' + x.key.split(':').slice(1).join('_');
+    cardById[id] = { id, c: x.c, p: x.p, en: x.en, pw: [1], s: '', lv: x.lv };
+  });
+  const WHO_POOL = Object.values(cardById).filter(c => !c.only);
+  const whoPool = () => CJ.studyLevel() === 'all' ? CJ.shuffle(D.CARDS.filter(c => !c.only)) : CJ.levelMix(CJ.shuffle(WHO_POOL.filter(c => CJ.inLevel(c.lv))), c => c.lv);
   const endById = {}; D.ENDING_QUIZ.forEach(q => { endById[q.id] = q; });
   const kanjiBy = {}; K.KANJI.forEach(x => { kanjiBy[x.k] = x; });
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -74,7 +83,7 @@
       opts: CJ.shuffle([{ t: right, ok: true }, { t: other }, { t: d1 }, { t: d2 }].filter((o, k, arr) => arr.findIndex(z => z.t[0] === o.t[0]) === k)),   // 同じ文は1つに
       answer: right[0],
       head: () => '<div class="q-who">' + P.icon + '</div><div class="q-text">' + esc(t('q.talkingTo', { who: CJ.tx(P, 'label') })) + '</div>' +
-        '<div class="q-say">' + t('q.wantSay', { en: esc(c.en) }) + '</div>',
+        '<div class="q-say">' + t('q.wantSay', { en: esc(c.en) }) + ' ' + CJ.levelBadge(c.lv) + '</div>',
       why: () => {
         const tag = '<span class="reg ' + reg + '">' + t(reg === 'polite' ? 'reg.polite' : 'reg.casual') + '</span>';
         const note = CJ.tx(c, 'note');
@@ -136,7 +145,7 @@
         id: 'k:' + x.k + ':m',
         opts: CJ.shuffle([{ t: [x.m, ''], ok: true }].concat(wrong.map(y => ({ t: [y.m, ''] })))),
         answer: sayOf(x),
-        head: () => '<div class="q-text">' + esc(t('q.kMeaning')) + '</div><div class="q-kanji">' + esc(x.k) + '</div>',
+        head: () => '<div class="q-text">' + esc(t('q.kMeaning')) + ' ' + CJ.levelBadge(x.lv) + '</div><div class="q-kanji">' + esc(x.k) + '</div>',
         why: () => esc(t('q.kWhy', { k: x.k, m: x.m, r: readings(x) })) + '<div class="muted" style="margin-top:0.3rem;">🎨 ' + esc(x.img) + '</div>' +
           '<div style="margin-top:0.4rem;"><a href="kanji.html?k=' + encodeURIComponent(x.k) + '">✍️ ' + esc(x.k) + ' →</a></div>'
       };
@@ -220,7 +229,7 @@
       answer: w.kana,
       // ふりがな は オン・オフ できる（オフ だと 漢字 だけ。答え の あと に 読み が 出る）
       head: () => { const furi = !!CJ.getPrefs().quizFuri;
-        return '<div class="q-text">' + esc(t('q.wMeaning')) + '</div><div class="q-word ja">' + (furi ? CJ.ruby(w.kj) : esc(K.plain(w.kj))) + '</div>' +
+        return '<div class="q-text">' + esc(t('q.wMeaning')) + ' ' + CJ.levelBadge(w.lv) + '</div><div class="q-word ja">' + (furi ? CJ.ruby(w.kj) : esc(K.plain(w.kj))) + '</div>' +
           '<div style="text-align:center;"><label class="kj-toggle"><input type="checkbox" data-furi' + (furi ? ' checked' : '') + '> ' + esc(t('q.furi')) + '</label></div>'; },
       why: () => '<div class="ja" style="font-size:1.3rem; font-weight:700;">' + CJ.ruby(w.kj) + '</div>' + esc(w.r) + ' = ' + esc(w.en) +
         '<div style="margin-top:0.4rem;"><a href="words.html?w=' + encodeURIComponent(w.id) + '">📝 ' + esc(w.id) + ' →</a></div>'
@@ -270,7 +279,7 @@
   function mistakeIds() { return Object.keys(CJ.getData().wrong).filter(id => fromId(id)); }
 
   function start() {
-    if (mode === 'who') qs = CJ.shuffle(D.CARDS.filter(c => !c.only)).slice(0, ROUND).map(c => whoQuestion(c));
+    if (mode === 'who') qs = whoPool().slice(0, ROUND).map(c => whoQuestion(c));
     else if (mode === 'nuance') qs = nuanceRound();
     else if (mode === 'fill') qs = fillPool().slice(0, ROUND).map(fillQuestion);
     else if (mode === 'lvmean') qs = lvmPool().slice(0, ROUND).map(lvmQuestion);
@@ -304,7 +313,9 @@
   function renderModes() {
     const n = mistakeIds().length;
     // クイズ の 種類 は プルダウン で えらぶ（v84）
-    $('modeSel').innerHTML = MODES.map(m => '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(t('mode.' + m, { n })) + '</option>').join('');
+    // 📚 レベル に あわせて 出る クイズ には レベル を つける。ほか（語尾・助詞・音 など）は ぜんぶ の レベル 共通 の きほん
+    const LVM_MODES = ['who', 'lvmean', 'fill', 'kanji', 'words'], lvTag = CJ.studyLevel() === 'all' ? '' : ' 📚' + CJ.levelName(CJ.studyLevel()).split(' ')[0];
+    $('modeSel').innerHTML = MODES.map(m => '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(t('mode.' + m, { n }) + (LVM_MODES.includes(m) ? lvTag : '')) + '</option>').join('');
   }
 
   document.addEventListener('change', e => { if (e.target.matches('[data-furi]')) { CJ.setPref('quizFuri', e.target.checked); render(); } });

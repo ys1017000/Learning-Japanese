@@ -167,7 +167,7 @@ window.CJ_I18N = {
   'mw.again': ['Nice! Try again to remember them all.', 'いいね！ もう いちど で ぜんぶ おぼえよう。'],
   'menu.mywords': ['Your words', 'マルちゃん の ことば'],
   'cat.speak': ['Speak', 'はなす'], 'cat.words': ['Words & kanji', 'ことば・かんじ'], 'cat.listen': ['Listen', 'きく'],
-  'cat.quiz': ['Quiz', 'クイズ'], 'cat.learn': ['Learn', 'まなぶ'], 'cat.culture': ['Japan & culture', 'にほん・ぶんか'],
+  'cat.quiz': ['Quiz', 'クイズ'], 'cat.culture': ['Japan & culture', 'にほん・ぶんか'],
   'nav.pick': ['🧭 What do you want to do?', '🧭 なに を する？'],
   'nav.mistakes': ['🎯 My mistakes', '🎯 まちがい ふくしゅう'],
   'q.change': ['Change quiz', 'クイズ を かえる'],
@@ -943,3 +943,9 @@ Object.assign(window.CJ_I18N, {
   'lv.filterAll': ['Show all levels', 'ぜんぶ の レベル を みる']
 });
 Object.assign(window.CJ_I18N, { 'lv.mine': ['📚 My level: {l} ({n})', '📚 じぶん の レベル：{l}（{n}）'] });
+/* v92 */
+Object.assign(window.CJ_I18N, {
+  'nav.grpPractice': ['🏋️ Practice', '🏋️ れんしゅう する'],
+  'nav.grpLearn': ['📖 Learn & explore', '📖 まなぶ・しる'],
+  'cat.learn': ['Grammar & basics', 'ぶんぽう・きほん']
+});
