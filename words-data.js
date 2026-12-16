@@ -158,5 +158,14 @@
   const plain = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$1');
   const reading = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
   const WORDS = RAW.map(r => ({ id: plain(r[0]), kj: r[0], kana: reading(r[0]), r: r[1], en: r[2], cat: r[3], m: r[4] || plain(r[0]) }));
+  // 📚 レベル（v89）：もと から ある 単語 は 漢字 の レベル で（漢字 なし は N5）。level-data.js の 単語 を くわえる（おなじ 単語 は レベル だけ つける）
+  const LV = window.CJ_LV;
+  if (LV) {
+    const kLv = {}; ['n5', 'n4', 'n3'].forEach(lv => Array.from(LV.KANJI[lv]).forEach(ch => { if (!kLv[ch]) kLv[ch] = lv; }));
+    const N = { n5: 1, n4: 2, n3: 3 };
+    WORDS.forEach(w => { let m = 1; Array.from(w.id).forEach(ch => { if (/[\u4e00-\u9fff]/.test(ch)) m = Math.max(m, N[kLv[ch]] || 3); }); w.lv = ['', 'n5', 'n4', 'n3'][m]; });
+    const have = {}; WORDS.forEach(w => { have[w.id] = w; });
+    LV.WORDS.forEach(r => { const id = plain(r[0]); if (have[id]) { have[id].lv = r[5]; return; } const w = { id, kj: r[0], kana: reading(r[0]), r: r[1], en: r[2], cat: r[3], m: id, lv: r[5] }; WORDS.push(w); have[id] = w; });
+  }
   window.CJ_WORDS = { CATS, WORDS };
 })();

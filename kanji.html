@@ -32,6 +32,10 @@
 
 
 <script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
 <script src="data.js"></script>
 <script src="grammar-data.js"></script>
 <script src="read-data.js"></script>
@@ -50,6 +54,9 @@
   // 「アプリの文に出てくる漢字」：文の倉庫から自動で集める
   const appSet = new Set(); B.items.forEach(it => B.kanjiIn(it).forEach(k => appSet.add(k)));
   const CATS = {
+    // 📚 JLPT の レベル ごと（v89）
+    mylv: () => CJ.levelMix(K.KANJI.filter(x => CJ.inLevel(x.lv)).slice().sort((a, b) => CJ.lvNum(a.lv) - CJ.lvNum(b.lv)), x => x.lv),
+    n5: () => K.KANJI.filter(x => x.lv === 'n5'), n4: () => K.KANJI.filter(x => x.lv === 'n4'), n3: () => K.KANJI.filter(x => x.lv === 'n3'),
     g1: () => K.KANJI.filter(x => x.g === 1),
     g2: () => K.KANJI.filter(x => x.g === 2),
     life: () => Array.from(K.LIFE).map(k => B.kanjiBy[k]).filter(Boolean),
@@ -57,7 +64,7 @@
     all: () => K.KANJI,
     todo: () => { const l = new Set(CJ.getData().kanji); return K.KANJI.filter(x => !l.has(x.k)); }
   };
-  let cat = 'g1', list = [], i = 0, hideFuri = false, showAllSent = false;
+  let cat = CJ.studyLevel() === 'all' ? 'g1' : 'mylv', list = [], i = 0, hideFuri = false, showAllSent = false;
   const wantK = params.get('k');
   if (wantK && B.kanjiBy[wantK]) { const x = B.kanjiBy[wantK]; cat = x.g === 1 ? 'g1' : x.g === 2 ? 'g2' : appSet.has(x.k) ? 'app' : 'all'; }
 
@@ -72,7 +79,7 @@
   $('tipsBox').addEventListener('toggle', () => { if (!$('tipsBox').open) try { localStorage.setItem('cj_kjTipsSeen', '1'); } catch (e) {} });
   function renderTips() { $('tipsList').innerHTML = K.KANJI_TIPS.map(x => '<li>' + (CJ.lang() === 'ja' ? CJ.jaText(x.ja) : x.en) + '</li>').join(''); }
   function renderCats() {
-    $('catSel').innerHTML = Object.keys(CATS).map(c => '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + esc(t('kj.cat.' + c, { n: CATS[c]().length })) + '</option>').join('');
+    $('catSel').innerHTML = Object.keys(CATS).filter(c => c !== 'mylv' || CJ.studyLevel() !== 'all').map(c => '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + esc(c === 'mylv' ? t('lv.mine', { l: CJ.levelName(CJ.studyLevel()), n: CATS[c]().length }) : /^n\d$/.test(c) ? 'JLPT ' + c.toUpperCase() + '（' + CATS[c]().length + '）' : t('kj.cat.' + c, { n: CATS[c]().length })) + '</option>').join('');
   }
   // 読み方：「ひと(つ)」の( )は送りがななので少し薄く出す
   function readHtml(s) {

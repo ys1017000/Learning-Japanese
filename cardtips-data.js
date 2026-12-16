@@ -33,7 +33,7 @@
   }
   function grammarHtml(x) {
     if (!window.CJ) return '';
-    const esc = CJ.esc, ja = CJ.getLang && CJ.getLang() === 'ja', rs = grammarFor([x.c && x.c[0], x.p && x.p[0]]);
+    const esc = CJ.esc, ja = CJ.getPrefs().lang === 'ja', rs = grammarFor([x.c && x.c[0], x.p && x.p[0]]);
     if (!rs.length) return '';
     return '<div class="ct-box">' + rs.map(r => '<details class="ct-gr"><summary>📖 ' + esc(ja ? r[5] : r[2]) + '</summary><div class="ct-body">' + esc(ja ? r[6] : r[3]) +
       (r[4] ? ' <a href="grammar.html?g=' + r[4] + '">' + esc(CJ.t('ct.more')) + ' →</a>' : '') + '</div></details>').join('') + '</div>';

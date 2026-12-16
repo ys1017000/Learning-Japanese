@@ -146,6 +146,8 @@
     'tsumori': ['つもり です', null],
     'kara-made': ['まで です', null]
   };
+  // 📚 N4・N3 の 型 を くわえる（level-data.js。v89）
+  if (window.CJ_LV) { const L = window.CJ_LV; GROUPS.push(L.PT_GROUP); L.PATTERNS.forEach(p => PATTERNS.push(p)); Object.assign(REG_POST, L.PT_REG); PATTERNS.forEach(p => { p.lv = L.PATTERN_LV[p.id] || 'n5'; }); }
   // reg：'c' ふつう（もと の 型）／ 'p' ていねい ／ 's' スラング。指定 が ない とき は window.CJ_PT_REG（型 の 練習 ページ が 決める）
   const curReg = r => r || window.CJ_PT_REG || 'c';
   function postOf(p, reg) {

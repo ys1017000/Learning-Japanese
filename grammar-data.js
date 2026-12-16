@@ -123,5 +123,6 @@
   ];
   // 8番目 = only（'c' = したしい ひと と だけ、'p' = いつも ていねい）。もう一方 は 同じ文 にする
   GRAMMAR.forEach(g => g.ex.forEach(e => { if (e[7] === 'c') { e[3] = e[1]; e[4] = e[2]; e[6] = e[5]; } else if (e[7] === 'p') { e[1] = e[3]; e[2] = e[4]; e[5] = e[6]; } }));
+  if (window.CJ_LV) GRAMMAR.forEach(g => { g.lv = window.CJ_LV.GRAMMAR_LV[g.id] || 'n5'; });   // 📚 レベル（v89）
   window.CJ_GRAMMAR = { GRAMMAR };
 })();

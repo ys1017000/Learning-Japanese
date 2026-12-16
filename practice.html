@@ -17,7 +17,7 @@
   <div id="menu">
     <div class="card">
       <h2 data-i18n="pr.title"></h2>
-      <p id="introText"></p>
+      <p id="introText"></p><div id="lvLine"></div>
       <p class="muted" style="margin-top:0.4rem;" data-i18n="pr.tapPolite"></p>
     </div>
     <div id="dayHead"></div>
@@ -39,6 +39,10 @@
 
 
 <script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
 <script src="data.js"></script>
 <script src="grammar-data.js"></script>
 <script src="read-data.js"></script>
@@ -62,7 +66,7 @@
 
   /* ---------- 練習カードの山 = 文の倉庫（カード・文法・よむ・例文）のすべての文 ----------
      答えは「ふつう」。タップすると「ていねい」に切り替わる */
-  const B = window.CJ_BANK, POOL = B.items;
+  const B = window.CJ_BANK, POOL = B.items.filter(x => CJ.inLevel(x.lv));   // 📚 えらんだ レベル 以下 だけ（v89）
   // 型（かた）の文も、練習カードとして使えるようにする（文の倉庫とは別にしておく）
   const PT = window.CJ_PATTERNS;
   const byKey = Object.assign({}, B.byKey);
@@ -88,7 +92,7 @@
     const today = d.daily[date] || {};
     const lunchKeys = new Set(today.lunch ? today.lunch.k : []);
     const rest = new Set(d.rest);   // 💤 おやすみ の カード は 出さない
-    const order = seededShuffle(POOL.filter(x => !rest.has(x.key)), rnd);
+    const order = CJ.levelMix(seededShuffle(POOL.filter(x => !rest.has(x.key)), rnd), x => x.lv);   // レベル：7わり ＋ 下 の レベル 3わり
     const fresh = order.filter(x => !prac[x.key]);
     const old = order.filter(x => prac[x.key] && prac[x.key].l === 'ok').sort((a, b) => (prac[a.key].d < prac[b.key].d ? -1 : 1));
     const weakToday = order.filter(x => prac[x.key] && prac[x.key].l === 'ng' && prac[x.key].d === date);
@@ -114,6 +118,7 @@
   function renderMenu() {
     $('menu').style.display = ''; $('drill').style.display = 'none';
     $('introText').textContent = t('pr.intro', { s: CJ.drillSecs() });
+    $('lvLine').innerHTML = CJ.levelLine();
     const today = CJ.dateKey(), d = CJ.getData(), day = d.daily[selDate] || {}, past = selDate !== today;
     const sd = new Date(selDate + 'T00:00:00');
     $('dayHead').innerHTML = past ? '<div class="past-head">📅 ' + esc(t('pr.pastDay', { d: (sd.getMonth() + 1) + '/' + sd.getDate() })) + ' <button class="tiny-btn" data-today="1">' + esc(t('pr.backToday')) + '</button></div>' : '';
@@ -167,7 +172,7 @@
   /* ---------- 🎯 自由 練習：ジャンル・まいすう・どの カード を プルダウン で ---------- */
   const isYours = x => x.src === 'ex' && /^ex:e(\d+)$/.test(x.key) && Number(x.key.slice(4)) >= 91;
   const GENRES = [['all', () => true], ['card', x => x.src === 'card'], ['rp', x => x.src === 'rp'], ['gr', x => x.src === 'gr'], ['rd', x => x.src === 'rd'],
-    ['ex', x => x.src === 'ex' && !isYours(x)], ['yours', isYours], ['slang', x => !!x.s], ['my', x => x.src === 'my'], ['pk', x => x.src === 'pk']];
+    ['lv', x => x.src === 'lv'], ['ex', x => x.src === 'ex' && !isYours(x)], ['yours', isYours], ['slang', x => !!x.s], ['my', x => x.src === 'my'], ['pk', x => x.src === 'pk']];
   const FILTERS = ['all', 'fav', 'weak', 'due', 'new'];
   const freePref = () => { const p = CJ.getPrefs(); return { g: p.frG || 'all', n: p.frN || '10', f: p.frF || 'all' }; };
   function freePool(fp) {

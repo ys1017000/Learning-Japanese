@@ -369,5 +369,7 @@
     return on && kun ? 'mix' : on ? 'on' : 'kun';
   }
 
+  // 📚 JLPT の レベル（v89。level-data.js の 一覧 に ない 字 は N3 あつかい）
+  if (window.CJ_LV) { const L = window.CJ_LV.KANJI; KANJI.forEach(k => { k.lv = L.n5.includes(k.k) ? 'n5' : L.n4.includes(k.k) ? 'n4' : 'n3'; }); }
   window.CJ_KANJI = { KANJI, LIFE, KANJI_TIPS, rubyHtml, reading, plain, readType, readParts };
 })();

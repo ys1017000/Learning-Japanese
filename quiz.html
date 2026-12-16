@@ -23,7 +23,14 @@
 
 
 <script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
 <script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="read-data.js"></script>
+<script src="examples-data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="basics-data.js"></script>
@@ -31,11 +38,13 @@
 <script src="slang-data.js"></script>
 <script src="nuance-data.js"></script>
 <script src="common.js"></script>
+<script src="packs-data.js"></script>
+<script src="bank.js"></script>
 <script>
 (function () {
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const ROUND = 10;
-  const MODES = ['who', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
+  const MODES = ['who', 'lvmean', 'fill', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
   const WORDS = window.CJ_WORDS.WORDS, wordBy = {}; WORDS.forEach(w => { wordBy[w.id] = w; });
   const cardById = {}; D.CARDS.forEach(c => { cardById[c.id] = c; });
   const endById = {}; D.ENDING_QUIZ.forEach(q => { endById[q.id] = q; });
@@ -172,6 +181,36 @@
         '<div style="margin-top:0.4rem;"><a href="kanji.html">✍️ ' + esc(t('kj.tipsTitle')) + ' →</a></div>'
     };
   }
+  /* 📚 レベル：🧩 文法 の あなうめ ／ 📚 どういう いみ？（v89） */
+  const LVD = window.CJ_LV, FILL = LVD ? LVD.FILL : [];
+  const fillPool = () => CJ.levelMix(CJ.shuffle(FILL.map((f, i) => i).filter(i => CJ.inLevel(FILL[i][0]))), i => FILL[i][0]);
+  function fillQuestion(i) {
+    const f = FILL[i], whole = LVD.form(f[2] + f[3] + f[4]), pre = LVD.form(f[2]), post = LVD.form(f[4]);
+    return {
+      id: 'fi:' + i,
+      opts: CJ.shuffle([{ t: [f[3].trim(), ''], ok: true }].concat(f[5].map(x => ({ t: [x.trim(), ''] })))),
+      answer: whole[0],
+      head: () => '<div class="q-text">' + esc(t('q.fill')) + ' ' + CJ.levelBadge(f[0]) + '</div><div class="muted" style="text-align:center;">' + esc(f[1]) + '</div>' +
+        '<div class="q-word ja">' + CJ.jaHtml(pre) + ' <span class="pt-blank">　</span> ' + CJ.jaHtml(post) + '</div>',
+      why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaHtml(whole) + '</div><div>💡 ' + esc(f[6]) + '</div>' +
+        '<div style="margin-top:0.3rem;"><a href="grammar.html#lvGrammar">📖 ' + esc(t('gr.lvTitle')) + ' →</a></div>'
+    };
+  }
+  const LVM = (window.CJ_BANK ? window.CJ_BANK.items : []).filter(x => x.src === 'lv' || x.src === 'card');
+  const lvmPool = () => CJ.levelMix(CJ.shuffle(LVM.filter(x => CJ.inLevel(x.lv) && (CJ.studyLevel() === 'all' ? x.src === 'lv' : true))), x => x.lv);
+  function lvmQuestion(x) {
+    const f = x.only === 'p' ? x.p : x.c;
+    const wrong = CJ.shuffle(LVM.filter(y => y.key !== x.key && y.en !== x.en && y.lv === x.lv)).slice(0, 3);
+    return {
+      id: 'lm:' + x.key,
+      opts: CJ.shuffle([{ t: [x.en, ''], ok: true, en: true }].concat(wrong.map(y => ({ t: [y.en, ''], en: true })))),
+      answer: f[0],
+      head: () => '<div class="q-text">' + esc(t('q.lvmean')) + ' ' + CJ.levelBadge(x.lv) + '</div><div class="q-word ja">' + CJ.jaHtml(f) + '</div>' +
+        '<div style="text-align:center;">' + CJ.sayBtns(f[0]) + '</div>',
+      why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaHtml(f) + '</div><div>' + esc(x.en) + '</div>' +
+        (x.only ? '' : '<div class="muted" style="margin-top:0.3rem;">🙇 ' + CJ.jaHtml(x.p) + '</div>')
+    };
+  }
   // 単語：いみ を えらぶ
   function wordQuestion(w) {
     const wrong = CJ.shuffle(WORDS.filter(y => y.id !== w.id && y.en !== w.en)).slice(0, 3);
@@ -220,6 +259,8 @@
     if (m[0] === 'e' && endById[m[1]]) return endQuestion(endById[m[1]]);
     if (m[0] === 'nq' && nqById[m[1]] && nqById[m[1]].forms[+m[2]]) return nuanceQuestion(nqById[m[1]], +m[2], m[3] === 'b' ? 'b' : 'a');
     if (m[0] === 'pa' && BS.PARTICLE_Q[+m[1]]) return particleQuestion(+m[1]);
+    if (m[0] === 'fi' && FILL[+m[1]]) return fillQuestion(+m[1]);
+    if (m[0] === 'lm' && window.CJ_BANK && window.CJ_BANK.byKey[id.slice(3)]) return lvmQuestion(window.CJ_BANK.byKey[id.slice(3)]);
     if (m[0] === 'so' && BS.SOUNDS[+m[1]]) return soundQuestion(+m[1], +m[2] || 0);
     if (m[0] === 'k' && kanjiBy[m[1]]) return kanjiQuestion(kanjiBy[m[1]], m[2]);
     if (m[0] === 'w' && wordBy[m[1]]) return wordQuestion(wordBy[m[1]]);
@@ -231,12 +272,15 @@
   function start() {
     if (mode === 'who') qs = CJ.shuffle(D.CARDS.filter(c => !c.only)).slice(0, ROUND).map(c => whoQuestion(c));
     else if (mode === 'nuance') qs = nuanceRound();
+    else if (mode === 'fill') qs = fillPool().slice(0, ROUND).map(fillQuestion);
+    else if (mode === 'lvmean') qs = lvmPool().slice(0, ROUND).map(lvmQuestion);
     else if (mode === 'endings') qs = CJ.shuffle(D.ENDING_QUIZ).slice(0, ROUND).map(endQuestion);
     else if (mode === 'kanji') {
       // おぼえた漢字があれば、半分くらいはそこから出す
       const learned = new Set(CJ.getData().kanji);
-      const mine = CJ.shuffle(K.KANJI.filter(x => learned.has(x.k))).slice(0, ROUND / 2);
-      const rest = CJ.shuffle(K.KANJI.filter(x => !mine.includes(x))).slice(0, ROUND - mine.length);
+      const KL = K.KANJI.filter(x => CJ.inLevel(x.lv));   // 📚 レベル 以下 の 字
+      const mine = CJ.shuffle(KL.filter(x => learned.has(x.k))).slice(0, ROUND / 2);
+      const rest = CJ.levelMix(CJ.shuffle(KL.filter(x => !mine.includes(x))), x => x.lv).slice(0, ROUND - mine.length);
       qs = CJ.shuffle(mine.concat(rest)).map(x => kanjiQuestion(x));
     }
     else if (mode === 'onkun') {
@@ -248,8 +292,9 @@
     else if (mode === 'sounds') qs = CJ.shuffle(BS.SOUNDS.map((x, i) => i)).slice(0, 10).map(i => soundQuestion(i, Math.random() < 0.5 ? 0 : 1));
     else if (mode === 'words') {
       const learned = new Set(CJ.getData().words);
-      const mine = CJ.shuffle(WORDS.filter(w => learned.has(w.id))).slice(0, ROUND / 2);
-      qs = CJ.shuffle(mine.concat(CJ.shuffle(WORDS.filter(w => !mine.includes(w))).slice(0, ROUND - mine.length))).map(wordQuestion);
+      const WL = WORDS.filter(w => CJ.inLevel(w.lv));   // 📚 レベル 以下 の 単語
+      const mine = CJ.shuffle(WL.filter(w => learned.has(w.id))).slice(0, ROUND / 2);
+      qs = CJ.shuffle(mine.concat(CJ.levelMix(CJ.shuffle(WL.filter(w => !mine.includes(w))), w => w.lv).slice(0, ROUND - mine.length))).map(wordQuestion);
     }
     else qs = CJ.shuffle(mistakeIds()).slice(0, ROUND).map(fromId);
     qi = 0; score = 0; answered = -1;

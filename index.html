@@ -25,7 +25,7 @@
 
   <div class="card">
     <h2 data-i18n="home.today"></h2>
-    <p class="muted" style="margin-bottom:0.7rem;" data-i18n="home.todayDesc"></p>
+    <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
     <div id="homeSlots"></div>
   </div>
 
@@ -54,6 +54,10 @@
 
 
 <script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
 <script src="data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
@@ -105,6 +109,7 @@
   // きょう の れんしゅう（ひる／よる）の状況
   function renderToday() {
     const v = CJ.getData().daily[CJ.dateKey()] || {};
+    $('homeLv').innerHTML = CJ.levelLine();
     // v87：ホーム は いま の じかん の ほう だけ（16時 まで ☀️ひる、それ以降 🌙よる）。タップ した 先 で ひる・よる どちら も えらべる
     const sl = new Date().getHours() < 16 ? 'lunch' : 'night';
     const x = sl === 'night' ? ((v.night && v.night.s) ? v.night : v.pat) : v[sl], done = x && x.s;

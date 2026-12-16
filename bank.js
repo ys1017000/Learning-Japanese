@@ -15,6 +15,12 @@
   G.forEach(g => g.ex.forEach((e, i) => items.push({ key: 'gr:' + g.id + ':' + i, src: 'gr', en: e[0], c: [e[1], e[2], e[5]], p: [e[3], e[4], e[6]], tag: g.tag, gid: g.id, only: e[7] })));
   R.forEach(p => p.lines.forEach((l, i) => items.push({ key: 'rd:' + p.id + ':' + i, src: 'rd', en: l[0], c: l[1], p: l[2], tag: '', pid: p.id, only: l[3] })));
   E.forEach(e => items.push({ key: 'ex:' + e[0], src: 'ex', en: e[1], c: e[2], p: e[3], tag: '', only: e[4] }));
+  // 📚 レベル別 カード（level-cards-n5/n4/n3.js。v89）
+  const LV = window.CJ_LV;
+  if (LV) (window.CJ_LEVEL_CARDS || []).forEach(set => set.cards.forEach(r => {
+    const c = LV.form(r[1]), p = LV.form(r[2]);
+    items.push({ key: 'lv:' + set.lv + ':' + LV.hash(r[0] + '|' + c[0]), src: 'lv', en: r[0], c, p, tag: '', only: r[3], lv: set.lv });
+  }));
   // 📦 同梱 パック（packs-data.js）と ➕ 追加 ファイル の カード（保存 データ の custom）（v84）
   const addCard = (key, src, x, pack) => {
     const c = x.c || x.p, p = x.p || x.c; if (!c) return;
@@ -27,6 +33,8 @@
   items.forEach(it => { const s = it.only !== 'p' && SL[it.c[0]]; if (s) { it.s = [s[0], s[1], s[2]]; it.sNote = s[3] || ''; } });
   items.forEach(it => { if (it.sOwn && !it.s) it.s = it.sOwn; delete it.sOwn; });
   items.forEach(it => { it.txt = CJ.plain(it.c[2]) + '\n' + CJ.plain(it.p[2]); });
+  // レベル：レベル別 カード は その レベル、文法 の 例文 は 文法 の レベル、ほか は N5（まいにち の きほん）
+  items.forEach(it => { if (!it.lv) it.lv = (it.src === 'gr' && LV && LV.GRAMMAR_LV[it.gid]) || 'n5'; });
   const byKey = {}; items.forEach(it => { byKey[it.key] = it; });
   const kanjiBy = {}; K.forEach(k => { kanjiBy[k.k] = k; });
   const wordBy = {}; W.forEach(w => { wordBy[w.id] = w; });

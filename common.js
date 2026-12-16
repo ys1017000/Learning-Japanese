@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v88';
+  const APP_VERSION = 'v89';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -117,7 +117,7 @@
     { id: 'speak', icon: '🗣️', key: 'cat.speak', items: [['practice.html', '🔥', 'home.m.today'], ['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']] },
     { id: 'words', icon: '📝', key: 'cat.words', items: [['mywords.html', '💬', 'menu.mywords'], ['words.html', '📝', 'home.m.words'], ['kanji.html', '✍️', 'home.m.kanji']] },
     { id: 'listen', icon: '🎧', key: 'cat.listen', items: [['listen.html', '🎧', 'menu.listen'], ['quiz.html?mode=sounds', '', 'mode.sounds']] },
-    { id: 'quiz', icon: '❓', key: 'cat.quiz', items: [['quiz.html?mode=who', '', 'mode.who'], ['quiz.html?mode=nuance', '', 'mode.nuance'], ['quiz.html?mode=endings', '', 'mode.endings'], ['quiz.html?mode=particles', '', 'mode.particles'],
+    { id: 'quiz', icon: '❓', key: 'cat.quiz', items: [['quiz.html?mode=who', '', 'mode.who'], ['quiz.html?mode=lvmean', '', 'mode.lvmean'], ['quiz.html?mode=fill', '', 'mode.fill'], ['quiz.html?mode=nuance', '', 'mode.nuance'], ['quiz.html?mode=endings', '', 'mode.endings'], ['quiz.html?mode=particles', '', 'mode.particles'],
       ['quiz.html?mode=sounds', '', 'mode.sounds'], ['quiz.html?mode=kanji', '', 'mode.kanji'], ['quiz.html?mode=onkun', '', 'mode.onkun'], ['quiz.html?mode=words', '', 'mode.words'], ['quiz.html?mode=mistakes', '', 'nav.mistakes']] },
     { id: 'learn', icon: '📚', key: 'cat.learn', items: [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']] },
     { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map']] }
@@ -1343,8 +1343,34 @@
     }
     return h;
   }
+  /* ---------- 📚 レベル（JLPT N5〜N3 ／ CEFR A1〜B1）v89 ----------
+     設定 の「レベル」で えらぶ（prefs.stLevel）。'all' ＝ レベル なし（いままで どおり ぜんぶ）。
+     えらんだ レベル が 中心（7わり）＋ 下 の レベル も すこし（3わり）。上 の レベル は 出さない */
+  const LEVELS = [
+    { id: 'n5', jlpt: 'N5', cefr: 'A1', en: 'Beginner', ja: 'はじめて' },
+    { id: 'n4', jlpt: 'N4', cefr: 'A2', en: 'Elementary', ja: 'しょきゅう' },
+    { id: 'n3', jlpt: 'N3', cefr: 'B1', en: 'Intermediate', ja: 'ちゅうきゅう' }
+  ];
+  const LV_N = { n5: 1, n4: 2, n3: 3, n2: 4, n1: 5 };
+  const studyLevel = () => { const v = getPrefs().stLevel; return LV_N[v] && LV_N[v] <= 3 ? v : 'all'; };
+  const lvNum = lv => LV_N[lv] || 1;
+  const levelName = lv => { const L = LEVELS.find(x => x.id === lv); return L ? L.jlpt + ' / ' + L.cefr : t('lv.all'); };
+  // その レベル で 出して いい か（えらんだ レベル 以下）
+  function inLevel(lv) { const cur = studyLevel(); return cur === 'all' || lvNum(lv) <= lvNum(cur); }
+  // ならびかえ：えらんだ レベル（P）と 下 の レベル（L）を P P L P P L P P P L … の じゅん に まぜる（だいたい 7：3）
+  function levelMix(list, lvOf) {
+    const cur = studyLevel(); if (cur === 'all') return list;
+    const P = [], L = []; list.forEach(x => { const n = lvNum(lvOf(x)); if (n === lvNum(cur)) P.push(x); else if (n < lvNum(cur)) L.push(x); });
+    const out = []; let i = 0;
+    while (P.length || L.length) { const takeL = (i % 10 === 2 || i % 10 === 5 || i % 10 === 9); out.push((takeL ? L.shift() : P.shift()) || (takeL ? P.shift() : L.shift())); i++; }
+    return out.filter(Boolean);
+  }
+  const levelLine = () => '<div class="lv-line">📚 ' + esc(t('lv.now', { l: levelName(studyLevel()) })) + ' · <a href="settings.html#levelSel">' + esc(t('lv.change')) + '</a></div>';
+  const levelBadge = lv => LV_N[lv] ? '<span class="lv-badge lv-' + lv + '">' + (LEVELS.find(x => x.id === lv) || { jlpt: lv.toUpperCase() }).jlpt + '</span>' : '';
+
   window.CJ = {
     jaLevel, rubyL, levelSegHtml,
+    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine,
     focusOf, setFocus, focusChips, FOCUS_ICON,
     jaText, jaStyle,
     getPtRec, recordPattern, isWeakPattern,

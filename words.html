@@ -29,6 +29,10 @@
 
 
 <script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
 <script src="data.js"></script>
 <script src="grammar-data.js"></script>
 <script src="read-data.js"></script>
@@ -44,14 +48,15 @@
 (function () {
   const WD = window.CJ_WORDS, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const want = new URLSearchParams(location.search).get('w');
-  let cat = 'all', list = [], i = 0, hideFuri = false, showAll = false;
+  let cat = CJ.studyLevel() === 'all' ? 'all' : 'mylv', list = [], i = 0, hideFuri = false, showAll = false;
   const flipped = {};
   if (want && B.wordBy[want]) cat = B.wordBy[want].cat;
 
   const learnedSet = () => new Set(CJ.getData().words);
   function setList(keep) {
     const l = learnedSet();
-    list = WD.WORDS.filter(w => cat === 'all' ? true : cat === 'todo' ? !l.has(w.id) : w.cat === cat);
+    list = WD.WORDS.filter(w => cat === 'all' ? true : cat === 'todo' ? !l.has(w.id) : cat === 'mylv' ? CJ.inLevel(w.lv) : /^n\d$/.test(cat) ? w.lv === cat : w.cat === cat);
+    if (cat === 'mylv') list = CJ.levelMix(list.slice().sort((a, b) => CJ.lvNum(a.lv) - CJ.lvNum(b.lv)), w => w.lv);
     i = 0;
     if (keep) { const n = list.findIndex(w => w.id === keep); if (n >= 0) i = n; }
     showAll = false;
@@ -59,6 +64,8 @@
   function renderCats() {
     const l = learnedSet();
     const opts = [['all', t('wd.all', { n: WD.WORDS.length })], ['todo', t('wd.todo', { n: WD.WORDS.filter(w => !l.has(w.id)).length })]]
+      .concat(CJ.studyLevel() === 'all' ? [] : [['mylv', t('lv.mine', { l: CJ.levelName(CJ.studyLevel()), n: WD.WORDS.filter(w => CJ.inLevel(w.lv)).length })]])
+      .concat(['n5', 'n4', 'n3'].map(lv => [lv, 'JLPT ' + lv.toUpperCase() + '（' + WD.WORDS.filter(w => w.lv === lv).length + '）']))
       .concat(WD.CATS.map(c => [c.id, CJ.tx(c, 'label') + '（' + WD.WORDS.filter(w => w.cat === c.id).length + '）']));
     $('catSel').innerHTML = opts.map(o => '<option value="' + o[0] + '"' + (o[0] === cat ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
   }

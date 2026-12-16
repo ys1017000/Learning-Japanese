@@ -29,7 +29,7 @@
     $('run').style.display = 'none'; $('setup').style.display = '';
     const rec = CJ.getPtRec(), g = pref('ptGroup', 'all'), mode = pref('ptMode', 'card'), secs = Number(pref('ptSecs', 4)), cnt = Number(pref('ptCount', 5));
     const reg = window.CJ_PT_REG = ['c', 'p', 's'].includes(pref('ptReg', 'c')) ? pref('ptReg', 'c') : 'c';   // ふつう／ていねい／スラング（v77）
-    const list = PT.PATTERNS.filter(p => (g === 'all' || p.group === g) && PT.hasReg(p));
+    const list = PT.PATTERNS.filter(p => (g === 'all' || p.group === g) && PT.hasReg(p) && CJ.inLevel(p.lv));   // 📚 レベル 以下（v89）
     const weak = PT.PATTERNS.filter(p => CJ.isWeakPattern(rec[p.id]));
     const seg = (key, vals, cur) => '<span class="seg">' + vals.map(v => '<button data-set="' + key + '" data-v="' + v[0] + '" class="' + (String(cur) === String(v[0]) ? 'active' : '') + '">' + esc(v[1]) + '</button>').join('') + '</span>';
     $('setup').innerHTML =
@@ -50,14 +50,14 @@
         '</details>' +
       '</div>' +
       // ジャンル は プルダウン で えらぶ（v84。ボタン が ならぶ と 画面 が せまく なる ため）。数 は その ジャンル の 型 の 数
-      '<label class="sel-wrap"><span>' + esc(L('Genre', 'ジャンル')) + '</span><select class="pick" style="margin:0.2rem 0 0;" id="ptGroupSel">' + [['all', L('All', 'ぜんぶ'), PT.PATTERNS.length]].concat(PT.GROUPS.map(x => [x.id, CJ.tx(x, 'label'), PT.PATTERNS.filter(p => p.group === x.id).length])).map(x => '<option value="' + x[0] + '"' + (g === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '（' + x[2] + '）</option>').join('') + '</select></label>' +
+      '<label class="sel-wrap"><span>' + esc(L('Genre', 'ジャンル')) + '</span><select class="pick" style="margin:0.2rem 0 0;" id="ptGroupSel">' + [['all', L('All', 'ぜんぶ'), PT.PATTERNS.filter(p => CJ.inLevel(p.lv)).length]].concat(PT.GROUPS.map(x => [x.id, CJ.tx(x, 'label'), PT.PATTERNS.filter(p => p.group === x.id && CJ.inLevel(p.lv)).length]).filter(x => x[2])).map(x => '<option value="' + x[0] + '"' + (g === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '（' + x[2] + '）</option>').join('') + '</select></label>' +
       '<div class="btn-row" style="margin-bottom:0.6rem;">' +
         '<button class="btn" data-start="weak"' + (weak.length ? '' : ' disabled') + '>🔥 ' + esc(L('Practice weak ones', 'にがて を れんしゅう')) + ' (' + weak.length + ')</button>' +
         '<button class="btn btn-secondary" data-start="rand">🎲 ' + esc(L('3 random', 'ランダム 3つ')) + '</button></div>' +
       list.map(p => {
         const r = rec[p.id], w = CJ.isWeakPattern(r);
         return '<button class="card pt-row" data-start="' + p.id + '">' +
-          '<div class="pt-row-top"><b class="ja">' + esc(p.chunk) + '</b>' + (w ? ' <span class="pt-weak">🔥</span>' : '') + '<span class="muted pt-row-en">' + esc(p.en === '{}' ? 'From ___ to ___' : p.en.replace('{}', '___')) + '</span></div>' +
+          '<div class="pt-row-top"><b class="ja">' + esc(p.chunk) + '</b>' + CJ.levelBadge(p.lv) + (w ? ' <span class="pt-weak">🔥</span>' : '') + '<span class="muted pt-row-en">' + esc(p.en === '{}' ? 'From ___ to ___' : p.en.replace('{}', '___')) + '</span></div>' +
           '<div class="ja pt-row-frame">' + frameHtml(p) + '</div>' +
           '<div class="muted pt-row-rec">' + (r ? '⭕ ' + (r.ok || 0) + ' · △ ' + (r.mid || 0) + ' · ❌ ' + (r.ng || 0) + ' · ' + esc(L('said', 'いえた')) + ' ' + rateText(r) + (r.d ? ' · ' + esc(r.d.slice(5).replace('-', '/')) : '') : esc(L('Not practiced yet', 'まだ れんしゅう して いない'))) + '</div>' +
         '</button>';
@@ -74,7 +74,7 @@
     const v = b.dataset.start, rec = CJ.getPtRec();
     let ids;
     if (v === 'weak') ids = PT.PATTERNS.filter(p => CJ.isWeakPattern(rec[p.id])).map(p => p.id);
-    else if (v === 'rand') { const g = pref('ptGroup', 'all'); ids = CJ.shuffle(PT.PATTERNS.filter(p => g === 'all' || p.group === g)).slice(0, 3).map(p => p.id); }
+    else if (v === 'rand') { const g = pref('ptGroup', 'all'); ids = CJ.shuffle(PT.PATTERNS.filter(p => (g === 'all' || p.group === g) && CJ.inLevel(p.lv))).slice(0, 3).map(p => p.id); }
     else ids = [v];
     startRun(ids);
   });

@@ -925,3 +925,21 @@ Object.assign(window.CJ_I18N, {
   'ct.swap': ['Say it another way', 'べつ の いいかた']
 });
 Object.assign(window.CJ_I18N, { 'say.tts': ['Computer voice', 'きかい の こえ'] });
+/* v89：レベル */
+Object.assign(window.CJ_I18N, {
+  'set.level': ['📚 Level', '📚 レベル'],
+  'set.levelHelp': ['JLPT / CEFR. Daily cards, quizzes, words, kanji, grammar and patterns follow this level: mostly your level, plus some easier ones for review.', 'JLPT ／ CEFR。まいにち の カード・クイズ・たんご・かんじ・ぶんぽう・かた が この レベル に なります。じぶん の レベル が ちゅうしん で、やさしい もの も すこし まざります。'],
+  'lv.all': ['Everything (no level)', 'ぜんぶ（レベル なし）'],
+  'lv.soon': ['coming later', 'じゅんび ちゅう'],
+  'lv.now': ['Level: {l}', 'レベル：{l}'],
+  'lv.change': ['change', 'かえる'],
+  'g.lv': ['📚 Level cards', '📚 レベル の カード'],
+  'mode.fill': ['🧩 Grammar fill-in', '🧩 ぶんぽう あなうめ'],
+  'mode.lvmean': ['📚 What does it mean?', '📚 どういう いみ？'],
+  'q.fill': ['Choose the right words for the blank.', '［ ］に はいる ことば を えらんでね。'],
+  'q.lvmean': ['What does this sentence mean?', 'この ぶん は どういう いみ？'],
+  'gr.lvTitle': ['🧩 More grammar for your level', '🧩 レベル の ぶんぽう'],
+  'gr.lvHelp': ['Short points with an example. Practice them in the quiz (🧩 Grammar fill-in).', 'みじかい せつめい と れいぶん。クイズ の「🧩 ぶんぽう あなうめ」で れんしゅう できます。'],
+  'lv.filterAll': ['Show all levels', 'ぜんぶ の レベル を みる']
+});
+Object.assign(window.CJ_I18N, { 'lv.mine': ['📚 My level: {l} ({n})', '📚 じぶん の レベル：{l}（{n}）'] });

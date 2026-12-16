@@ -19,6 +19,8 @@
   <div class="card">
     <h2 data-i18n="set.title"></h2>
     <div class="setting-row"><span data-i18n="set.lang"></span><span class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="ja">ひらがな</button><button data-lang="jk">漢字(かんじ)</button></span></div>
+    <div class="setting-row"><span data-i18n="set.level"></span><select class="pick" id="levelSel" style="max-width:60%; margin:0;"></select></div>
+    <p class="muted" style="font-size:0.78rem;" data-i18n="set.levelHelp"></p>
     <div class="setting-row"><span data-i18n="set.theme"></span><span class="seg" id="themeSeg"><button data-theme="pink" data-i18n="theme.pink"></button><button data-theme="matcha" data-i18n="theme.matcha"></button><button data-theme="sky" data-i18n="theme.sky"></button></span></div>
     <div class="setting-row"><span data-i18n="set.secs"></span><span class="seg" id="secsSeg"><button data-secs="3"></button><button data-secs="5"></button><button data-secs="8"></button></span></div>
     <div class="setting-row"><label for="optRomaji" data-i18n="set.romaji"></label><input type="checkbox" id="optRomaji"></div>
@@ -64,6 +66,15 @@
 (function () {
   const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
 
+  // 📚 レベル（v89）
+  function renderLevel() {
+    const cur = CJ.studyLevel();
+    $('levelSel').innerHTML = '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + CJ.esc(CJ.t('lv.all')) + '</option>' +
+      CJ.LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + CJ.esc(CJ.tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') +
+      '<option disabled>N2 / B2 — ' + CJ.esc(CJ.t('lv.soon')) + '</option><option disabled>N1 / C1 — ' + CJ.esc(CJ.t('lv.soon')) + '</option>';
+  }
+  $('levelSel').addEventListener('change', e => { CJ.setPref('stLevel', e.target.value); renderLevel(); });
+  document.addEventListener('cj:lang', renderLevel); renderLevel();
   function renderSettings() {
     const p = CJ.getPrefs();
     $('optRomaji').checked = !!p.romaji;
