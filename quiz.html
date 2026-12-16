@@ -15,6 +15,7 @@
 
 <main class="container">
   <h2 id="modeTitle" style="display:none; margin-bottom:0.4rem;"></h2>
+  <div id="lvBox" style="margin-bottom:0.6rem;"></div>
   <label class="sel-wrap" id="modeWrap"><span data-i18n="q.type"></span><select class="pick" style="margin:0.2rem 0 0;" id="modeSel"></select></label>
   <div id="jlRow" style="margin:0.4rem 0;"></div>
   <div class="counter"><span class="muted" id="counter"></span><span class="muted" id="scoreNow"></span></div>
@@ -102,8 +103,8 @@
   function nuanceQuestion(set, idx, type) {
     const f = set.forms[idx];
     const also = f[4] || [];   // ほか の 言い方 も 正解（a：その 場面 で 使える 言い方 ／ b：その 言い方 に も 合う ニュアンス）。ベスト は idx
-    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? [x[0], rj(x[0]), x[3]] : [x[1], ''], ok: k === idx || also.includes(k), best: k === idx, fi: k, en: type === 'b' }));
-    const jh = x => CJ.jaHtml([x[0], '', x[3]]);
+    const opts = set.forms.map((x, k) => ({ t: type === 'a' ? (window.CJ_BANK ? window.CJ_BANK.kjFill([x[0], rj(x[0]), x[3]]) : [x[0], rj(x[0]), x[3]]) : [x[1], ''], ok: k === idx || also.includes(k), best: k === idx, fi: k, en: type === 'b' }));
+    const jh = x => CJ.jaHtml(window.CJ_BANK ? window.CJ_BANK.kjFill([x[0], '', x[3]]) : [x[0], '', x[3]]);
     return {
       id: 'nq:' + set.id + ':' + idx + ':' + type,
       opts: CJ.shuffle(opts),
@@ -115,7 +116,7 @@
       why: () => {
         const ch = answered >= 0 && qs[qi] && qs[qi].opts[answered], alsoPicked = ch && ch.ok && !ch.best;
         return (alsoPicked ? '<div class="nq-also">' + esc(t('q.nuAlsoPicked')) + '</div>' : '') +
-          '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div>' + (also.length ? '<div class="nq-legend">' + esc(t('q.nuBest')) + '</div>' : '') + '<div class="nu-opts">' + set.forms.map((x, k) =>
+          '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div>' + (also.length ? '<div class="nq-legend">' + esc(t('q.nuBest')) + '</div>' : '') + '<div class="nu-opts">' + (qs[qi] && qs[qi].opts ? qs[qi].opts.map(o => o.fi) : set.forms.map((x, k) => k)).map(k => [set.forms[k], k]).map(([x, k]) =>
           '<div class="nu-opt' + (k === idx || also.includes(k) ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭐' : also.includes(k) ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
           '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>';
       }
@@ -203,7 +204,8 @@
   const LVD = window.CJ_LV, FILL = LVD ? LVD.FILL : [];
   const fillPool = () => CJ.levelMix(CJ.shuffle(FILL.map((f, i) => i).filter(i => CJ.inLevel(FILL[i][0]))), i => FILL[i][0]);
   function fillQuestion(i) {
-    const f = FILL[i], whole = LVD.form(f[2] + f[3] + f[4]), pre = LVD.form(f[2]), post = LVD.form(f[4]);
+    const kf = x => (window.CJ_BANK ? window.CJ_BANK.kjFill(x) : x);   // 漢字 を うめる（v96）
+    const f = FILL[i], whole = kf(LVD.form(f[2] + f[3] + f[4])), pre = kf(LVD.form(f[2])), post = kf(LVD.form(f[4]));
     return {
       id: 'fi:' + i,
       opts: CJ.shuffle([{ t: [f[3].trim(), ''], ok: true }].concat(f[5].map(x => ({ t: [x.trim(), ''] })))),
@@ -326,7 +328,9 @@
     const LVM_MODES = ['who', 'lvmean', 'fill', 'nuance', 'kanji', 'onkun', 'words'], lvTag = CJ.studyLevel() === 'all' ? '' : ' 📚' + CJ.levelName(CJ.studyLevel()).split(' ')[0];
     // メニュー・ホーム から 種類 を えらんで 来た とき は、えらぶ ところ を 出さず に 名前 だけ（v95）
     $('modeWrap').style.display = modeFromUrl ? 'none' : ''; $('modeTitle').style.display = modeFromUrl ? '' : 'none';
-    if (modeFromUrl) $('modeTitle').textContent = t('mode.' + mode, { n }) + (LVM_MODES.includes(mode) ? lvTag : '');
+    if (modeFromUrl) $('modeTitle').textContent = t('mode.' + mode, { n });
+    // レベル だけ は ここ で かえられる（レベル に あわせて 出る クイズ の とき）
+    $('lvBox').innerHTML = modeFromUrl && LVM_MODES.includes(mode) ? CJ.levelPickHtml() : '';
     $('modeSel').innerHTML = MODES.map(m => '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(t('mode.' + m, { n }) + (LVM_MODES.includes(m) ? lvTag : '')) + '</option>').join('');
   }
 
@@ -395,6 +399,7 @@
       '<a class="btn btn-secondary" href="index.html" style="margin-top:0.6rem;">' + esc(t('q.close')) + '</a>';
   }
 
+  document.addEventListener('cj:level', () => start());
   $('modeSel').addEventListener('change', e => { mode = e.target.value; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });
   $('qBox').addEventListener('click', e => {
     const opt = e.target.closest('.option-btn');

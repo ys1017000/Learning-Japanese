@@ -70,7 +70,7 @@
   // 📚 レベル（v89）
   function renderLevel() {
     const cur = CJ.studyLevel();
-    $('optLvMix').checked = CJ.getPrefs().lvMix !== false;
+    $('optLvMix').checked = CJ.getPrefs().lvMix === true;
     $('levelSel').innerHTML = '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + CJ.esc(CJ.t('lv.all')) + '</option>' +
       CJ.LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + CJ.esc(CJ.tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') +
       '<option disabled>N2 / B2 — ' + CJ.esc(CJ.t('lv.soon')) + '</option><option disabled>N1 / C1 — ' + CJ.esc(CJ.t('lv.soon')) + '</option>';

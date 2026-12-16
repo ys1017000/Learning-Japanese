@@ -74,7 +74,7 @@
     $('lvGrammar').innerHTML = F.length ? '<h2 style="margin-top:1.2rem;">' + esc(t('gr.lvTitle')) + '</h2><p class="muted" style="font-size:0.82rem;">' + esc(t('gr.lvHelp')) + '</p>' +
       ['n5', 'n4', 'n3'].map(lv => { const fs = F.filter(f => f[0] === lv); if (!fs.length) return '';
         return '<details class="gr"' + (lv === CJ.studyLevel() ? ' open' : '') + '><summary><span style="flex:1;"><b>JLPT ' + lv.toUpperCase() + '</b> ' + CJ.levelBadge(lv) + ' <span class="muted">（' + fs.length + '）</span></span></summary><div class="gr-body">' +
-          fs.map(f => { const w = LV.form(f[2] + f[3] + f[4]); return '<div class="dr-row"><div style="flex:1;"><div><b>' + esc(f[6]) + '</b></div><div class="ja">' + CJ.jaHtml(w) + '</div><div class="muted" style="font-size:0.8rem;">' + esc(f[1]) + '</div></div>' + CJ.sayBtns(w[0]) + '</div>'; }).join('') +
+          fs.map(f => { const w = B.kjFill(LV.form(f[2] + f[3] + f[4])); return '<div class="dr-row"><div style="flex:1;"><div><b>' + esc(f[6]) + '</b></div><div class="ja">' + CJ.jaHtml(w) + '</div><div class="muted" style="font-size:0.8rem;">' + esc(f[1]) + '</div></div>' + CJ.sayBtns(w[0]) + '</div>'; }).join('') +
           '<a class="btn btn-secondary" href="quiz.html?mode=fill" style="margin-top:0.6rem;">' + esc(t('mode.fill')) + '</a></div></details>'; }).join('') : '';
   }
 

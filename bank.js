@@ -64,5 +64,48 @@
       ks.map(k => '<a class="link-chip kj" href="kanji.html?k=' + encodeURIComponent(k) + '">✍️ ' + CJ.esc(k) + '</a>').join('') +
       ws.map(w => '<a class="link-chip wd" href="words.html?w=' + encodeURIComponent(w.id) + '">📝 ' + CJ.esc(w.id) + '</a>').join('') + '</div>';
   }
-  window.CJ_BANK = { items, byKey, kanjiBy, wordBy, withKanji, withWord, kanjiIn, wordsIn, linksHtml };
+  /* ---------- 🈁 漢字 の 書き方 を うめる（v96） ----------
+     ひらがな だけ に なって いる ことば を、アプリ の ほか の 文 で 漢字 に して いる 書き方（と i18n の CJ_JK）で 漢字＋ふりがな に する。
+     ・ことば の 区切り は ひらがな の スペース。漢字 の 書き方 と 1つずつ 合わせる（合わない 文 は そのまま）
+     ・同じ よみ で ちがう 漢字 が ある ことば（はし・かみ など）は つかわない */
+  const PUNCT = /[？?！!。、〜ー…「」]+$/;
+  function chunks(kj) {
+    const out = []; const re = /\{([^|}]+)\|([^}]+)\}|([\s\S])/g; let m;
+    while ((m = re.exec(kj))) { if (m[1]) out.push({ s: m[0], r: m[2], k: true }); else if (/[一-鿿]/.test(m[3])) return null; else out.push({ s: m[3], r: m[3] }); }
+    return out;
+  }
+  // [{ tok, seg }]：ひらがな の ことば と、それ に あたる 漢字 の 書き方
+  function align(form) {
+    const toks = String(form[0] || '').split(/\s+/).filter(Boolean), ch = chunks(String(form[2] || '')); if (!ch) return null;
+    const cs = ch.filter(c => c.r.trim()), out = []; let ci = 0;
+    for (const tok of toks) {
+      let need = tok.length, seg = '';
+      while (need > 0 && ci < cs.length) { const c = cs[ci]; if (c.r.length > need) return null; seg += c.s; need -= c.r.length; ci++; }
+      if (need !== 0) return null;
+      out.push({ tok, seg });
+    }
+    return ci === cs.length ? out : null;
+  }
+  const hasKj = s => /[一-鿿]/.test(s);
+  const DICT = {}, BAD = new Set();
+  const learn = (key, val) => { if (!key || key.length < 2 || BAD.has(key)) return; if (DICT[key] && DICT[key] !== val) { delete DICT[key]; BAD.add(key); return; } DICT[key] = val; };
+  const allForms = it => [it.c, it.p, it.s].filter(Boolean);
+  items.forEach(it => allForms(it).forEach(f => { const a = align(f); if (a) a.forEach(x => { const core = x.tok.replace(PUNCT, ''); if (/^[ぁ-ん]+$/.test(core) && hasKj(x.seg)) learn(core, x.seg.replace(PUNCT, '')); }); }));
+  Object.entries((window.CJ_LV && window.CJ_LV.KJ_MORE) || {}).forEach(([k, v]) => { if (!DICT[k]) { DICT[k] = v; BAD.delete(k); } });
+  Object.entries(window.CJ_JK || {}).forEach(([k, v]) => { if (!DICT[k] && !BAD.has(k) && k.length >= 2 && /^[ぁ-ん]+$/.test(k)) DICT[k] = String(v).replace(/([^\s(（]+?)\(([^)]+)\)/g, (m0, a, b) => { const head = a.match(/[一-鿿]+$/); return head ? a.slice(0, a.length - head[0].length) + '{' + head[0] + '|' + b + '}' : m0; }); });
+  // 同じ よみ で 意味 が ちがう ことば は 漢字 に しない（地震／自信、暑い／熱い、〜みたい（ようだ）／見たい など）
+  ['じしん', 'かい', 'ちょ', 'やく', 'ふり', 'よう', 'あつい', 'こい', 'つき', 'みたい', 'かた', 'かん', 'まいて', 'したの', 'きる', 'かね', 'おもい', 'はし', 'かみ', 'あめ', 'あう'].forEach(k => delete DICT[k]);
+  DICT['かえる'] = '{帰|かえ}る';
+  function kjFill(form) {
+    if (!form) return form; const a = align(form); if (!a) return form;
+    let changed = false;
+    const kj = a.map(x => { if (hasKj(x.seg)) return x.seg; const core = x.tok.replace(PUNCT, ''), v = DICT[core]; if (!v || !hasKj(v) || x.seg.replace(PUNCT, '') !== core) return x.seg; changed = true; return v + x.seg.slice(core.length); });
+    return changed ? [form[0], form[1], kj.join('')] : form;
+  }
+  // もと の データ（カード・よむ・例文 など）の 配列 も そのまま なおす ので、ほか の ページ でも 漢字 に なる
+  items.forEach(it => { [it.c, it.p, it.s].forEach(f => { if (!f) return; const nf = kjFill(f); if (nf !== f) f[2] = nf[2]; }); it.txt = CJ.plain(it.c[2]) + '\n' + CJ.plain(it.p[2]); });
+  // カード の こたえかた（cards.html は もと の r を 使う）
+  D.CARDS.forEach(c => (c.r || []).forEach(r => { const a = kjFill([r[0], r[1], r[3]]); r[3] = a[2]; if (Array.isArray(r[4])) { const b = kjFill(r[4]); r[4][2] = b[2]; } }));
+
+  window.CJ_BANK = { kjFill, KJ_DICT: DICT, items, byKey, kanjiBy, wordBy, withKanji, withWord, kanjiIn, wordsIn, linksHtml };
 })();

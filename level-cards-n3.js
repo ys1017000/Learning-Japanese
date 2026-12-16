@@ -127,7 +127,7 @@
   ['Burnable garbage is on Tuesdays.', 'もえる ゴミ は {火曜日|かようび} だよ。', 'もえる ゴミ は {火曜日|かようび} です。'],
   ["I'm looking for an apartment near the station.", '{駅|えき} の ちかく で へや を さがしてる。', '{駅|えき} の ちかく で へや を さがして います。'],
   ['The rent includes utilities.', 'やちん に こうねつひ も はいってる。', 'やちん に こうねつひ も ふくまれて います。'],
-  ['The trains stopped because of the earthquake.', 'じしん で {電車|でんしゃ} が とまった。', 'じしん で {電車|でんしゃ} が とまりました。'],
+  ['The trains stopped because of the earthquake.', '{地震|じしん} で {電車|でんしゃ} が とまった。', '{地震|じしん} で {電車|でんしゃ} が とまりました。'],
   ["I'll apply for a residence card.", 'ざいりゅう カード を もうしこむ。', 'ざいりゅう カード を もうしこみます。'],
   ['I opened a bank account.', 'ぎんこう の こうざ を つくった。', 'ぎんこう の こうざ を つくりました。'],
   ["It's convenient because it's open 24 hours.", '24じかん {開|あ}いてる から べんり。', '24じかん {開|あ}いて いる ので べんり です。'],
