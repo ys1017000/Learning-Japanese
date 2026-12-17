@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v100';
+  const APP_VERSION = 'v101';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -46,8 +46,11 @@
   function lang() { return getPrefs().lang === 'ja' ? 'ja' : 'en'; }
   // 日本語 の 書き方：'kana'（ぜんぶ ひらがな）／ 'kanji'（今日(きょう)の練習(れんしゅう) の ように 漢字 ＋ 読み）
   const jaStyle = () => getPrefs().jaStyle === 'kanji' ? 'kanji' : 'kana';
+  // {漢字|よみ}：同じ よみ で 意味 が ちがう ことば（はな＝花／鼻 など）は 文 の 中 に 直接 書く（v101）
+  const JK_MARK = /\{([^|{}]+)\|([^{}]+)\}/g;
   function kanjify(str) {
     const JK = window.CJ_JK || {};
+    str = String(str).replace(JK_MARK, '$1($2)');
     // HTML の タグ の 中 は さわらない。ことば は スペース と 句読点 で 区切る
     return String(str).split(/(<[^>]*>)/).map(part => {
       if (part.startsWith('<')) return part;
@@ -59,7 +62,14 @@
       .replace(/([぀-ヿ一-鿿々ー、。！？」）)])[ ]+((?:<[^>]+>)+)[ ]*(?=[぀-ヿ一-鿿々ー「（])/g, '$1$2')
       .replace(/([぀-ヿ一-鿿々ー、。！？」）)])((?:<[^>]+>)+)[ ]+(?=[぀-ヿ一-鿿々ー「（])/g, '$1$2');
   }
-  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? kanjify(s) : s; }
+  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? kanjify(s) : String(s).replace(JK_MARK, '$2'); }
+  // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
+  function jaMarkup(s) {
+    const JK = window.CJ_JK || {};
+    return String(s || '').split(/(\{[^{}]+\}|[ 、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => (w && JK[w]) ? JK[w].replace(/([一-鿿々〆ヶ]+)\(([^)]+)\)/g, '{$1|$2}') : w).join('');
+  }
+  // 長い せつめい を、ことば を タップ できる 日本語 で（ひらがな／ふりがな／漢字 は 日本語 の 見せ方 の 設定 で）
+  const tapText = s => '<span class="ja">' + jaTapMarkup(jaMarkup(s)) + '</span>';
   // 画面の言葉。vars の {名前} を置き換える（値はそのまま入るので、必要なら呼ぶ側で esc する）
   function t(key, vars) {
     const row = (window.CJ_I18N || {})[key];
@@ -1406,7 +1416,7 @@
   const newsUnseen = () => { const N = window.CJ_NEWS || []; if (!N.length) return []; const k = N.findIndex(n => n.id === newsSeen()); return k < 0 ? N.slice(0, 3) : N.slice(0, k); };
 
   window.CJ = {
-    newsSeen, markNewsSeen, newsUnseen,
+    newsSeen, markNewsSeen, newsUnseen, jaMarkup, tapText,
     jaLevel, rubyL, levelSegHtml,
     LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,
     focusOf, setFocus, focusChips, FOCUS_ICON,

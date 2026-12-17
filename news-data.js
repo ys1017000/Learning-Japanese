@@ -4,14 +4,18 @@
    マルちゃん が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v101', d: [2026, 12, 17], icon: '💗', link: 'manners.html#values',
+      title: 'New tab: "What matters" + tap words', titleJa: 'あたらしい タブ「だいじ な こと」と ことば の タップ',
+      text: '"Japan: why is it like this?" has a new first tab: 5 things Japanese people value deep down, with everyday examples. In Japanese, you can now tap any word in the explanations to see its meaning. In English mode, tap "🇯🇵 日本語 で 読む" to read the Japanese version.',
+      textJa: '「にほん の なぜ」に あたらしい タブ が できました：にほんじん が こころ の {奥|おく} で だいじ に して いる 5つ の こと と、 まいにち の れい。 にほんご の せつめい は、 ことば を タップ する と いみ が でます。 えいご の がめん では「🇯🇵 日本語 で 読む」で にほんご に できます。' },
     { id: 'v100', d: [2026, 12, 17], icon: '漢', link: 'settings.html',
-      title: 'More kanji in kanji mode', titleJa: '漢字 モード の 漢字 が ふえました',
+      title: 'More kanji in kanji mode', titleJa: '漢字 モード の 漢字 が {増|ふ}えました',
       text: 'In kanji mode (🌐 漢), many words that stayed in hiragana are now shown in kanji with readings — about 470 more words. The home screen also looks calmer.',
-      textJa: 'かんじ モード（🌐 漢）で ひらがな の まま だった ことば が、 かんじ（よみ つき）で でる よう に なりました（やく 470 ご）。 ホーム の みため も すっきり しました。' },
+      textJa: 'かんじ モード（🌐 漢）で ひらがな の まま だった ことば が、 かんじ（よみ つき）で でる よう に なりました（やく 470 {語|ご}）。 ホーム の {見|み}た{目|め} も すっきり しました。' },
     { id: 'v99', d: [2026, 12, 17], icon: '🎌', link: 'manners.html',
       title: 'New page: "Japan: why is it like this?"', titleJa: 'あたらしい ページ：「にほん の なぜ」',
       text: 'Why are people in Japan so polite? Why is it so safe? What\'s hard about it? And why do people slurp noodles? Four tabs — Manners, Safety, Two sides and Surprises — explain the reasons, with comparisons to other countries and key words you can listen to. You\'ll find it in the menu under "Japan & culture".',
-      textJa: 'にほん の ひと は どうして れいぎ ただしい の？ どうして あんぜん なの？ たいへん な ところ は？ どうして めん を すする の？ 「マナー」「あんぜん」「ひかり と かげ」「びっくり」の 4つ の タブ で、 がいこく と くらべ ながら りゆう を せつめい します。 キーワード も きけます。 メニュー の「にほん・ぶんか」に あります。' },
+      textJa: 'にほん の ひと は どうして れいぎ ただしい の？ どうして あんぜん なの？ たいへん な ところ は？ どうして めん を すする の？ 「マナー」「あんぜん」「ひかり と {影|かげ}」「びっくり」の 4つ の タブ で、 がいこく と くらべ ながら りゆう を せつめい します。 キーワード も きけます。 メニュー の「にほん・ぶんか」に あります。' },
     { id: 'v98', d: [2026, 12, 17], icon: '📜', link: 'read.html',
       title: 'New N4 / N3 conversations', titleJa: 'N4・N3 の あたらしい かいわ',
       text: 'Read aloud has 4 new conversations: planning a trip, booking a table, running late, and plans after graduation. Long listening has 2 new stories: cooking for the first time, and moving to a new place.',

@@ -42,7 +42,7 @@
     $('topBox').innerHTML = '<h2>' + esc(t('nw.title')) + '</h2><p class="muted">' + esc(t('nw.intro')) + '</p>';
     const idx = N.findIndex(n => n.id === seenBefore);
     $('list').innerHTML = N.map((n, i) => '<div class="card nw-item"><div class="nw-date">' + esc(dateOf(n.d)) + (idx < 0 || i < idx ? '<span class="nw-new">NEW</span>' : '') + '</div>' +
-      '<h3>' + n.icon + ' ' + esc(CJ.tx(n, 'title')) + '</h3><p>' + esc(CJ.tx(n, 'text')) + '</p>' +
+      '<h3>' + n.icon + ' ' + esc(CJ.tx(n, 'title')) + '</h3><p>' + (CJ.lang() === 'ja' ? CJ.tapText(n.textJa) : esc(n.text)) + '</p>' +
       (n.link ? '<a class="chip" href="' + esc(n.link) + '">' + esc(t('nw.open')) + ' →</a>' : '') + '</div>').join('');
   }
   document.addEventListener('cj:lang', render);
