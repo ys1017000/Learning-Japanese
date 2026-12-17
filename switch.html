@@ -139,7 +139,7 @@
   // 答え の あと：選択肢 ごと の 意味
   function optsNoteHtml(it) {
     return '<div class="nu-opts" style="margin-top:0.5rem;">' + st.opts.map(op =>
-      '<div class="nu-opt' + (op.ok ? ' ok' : '') + '"><span class="mk">' + (op.ok ? '⭕' : '・') + '</span><span><span class="ja">' + CJ.jaHtml(op.f) + '</span><br>' +
+      '<div class="nu-opt' + (op.ok ? ' ok' : '') + '"><span class="mk">' + (op.ok ? '⭕' : '・') + '</span><span><span class="ja">' + CJ.jaTapHtml(op.f) + '</span><br>' +
       '<span style="font-size:0.82rem;">' + esc(op.ok ? t('sw.k.ok', { r: t('reg.' + REG[dir[1]]) }) : t('sw.k.' + op.k)) + '</span></span></div>').join('') + '</div>';
   }
 
@@ -210,12 +210,13 @@
       h += '<div class="options">' + st.opts.map((op, k) => {
         let cls = 'option-btn';
         if (st.pick >= 0) { if (op.ok) cls += ' correct'; else if (k === st.pick) cls += ' wrong'; }
-        return '<button class="' + cls + '" data-k="' + k + '"' + (st.pick >= 0 ? ' disabled' : '') + '><span class="k ja">' + CJ.jaHtml(op.f) + '</span><span class="romaji">' + esc(op.f[1]) + '</span></button>';
+        const tag = st.pick >= 0 ? 'div' : 'button';   // 答え の あと は タップ で 意味（v115）
+        return '<' + tag + ' class="' + cls + (st.pick >= 0 ? ' done' : '') + '" data-k="' + k + '"><span class="k ja">' + (st.pick >= 0 ? CJ.jaTapHtml(op.f) : CJ.jaHtml(op.f)) + '</span><span class="romaji">' + esc(op.f[1]) + '</span></' + tag + '>';
       }).join('') + '</div>';
       if (st.pick >= 0) {
         const ok = st.opts[st.pick].ok;
         h += '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '"><b>' + esc(ok ? t('sw.right') : t('sw.notQuite')) + '</b>' + diffHtml(it) +
-          '<div class="sw-mean">' + esc(t('sw.meaning', { t: it.en })) + '</div>' + optsNoteHtml(it) +
+          '<div class="sw-mean">' + esc(t('sw.meaning', { t: it.en })) + '</div>' + CJ.answerCard(it, dir[1] === 'p' ? true : dir[1] === 's' ? 's' : false, { en: false }) + optsNoteHtml(it) +
           '<div style="margin-top:0.4rem;">' + CJ.sayBtns(to[0]) + '</div>' +
           '<button class="btn" data-a="next" style="margin-top:0.7rem;">' + esc(t(st.i + 1 < st.q.length ? 'q.next' : 'q.seeScore')) + '</button></div>';
       }
@@ -224,7 +225,7 @@
         '<button class="btn btn-secondary" data-a="show" style="margin-top:0.5rem;">' + esc(t('sw.show')) + '</button>' +
         '<div id="vRes">' + voiceResHtml(st.vres) + '</div>';
     } else {
-      h += '<div class="sw-ans"><div class="k ja">' + CJ.jaTapHtml(to) + '</div><div class="romaji">' + esc(to[1]) + '</div><div class="sw-mean">' + esc(t('sw.meaning', { t: it.en })) + '</div>' + CJ.sayBtns(to[0]) + '</div>' +
+      h += '<div class="sw-ans">' + CJ.answerCard(it, dir[1] === 'p' ? true : dir[1] === 's' ? 's' : false) + '</div>' +
         diffHtml(it) + voiceResHtml(st.vres) +
         (CJ.recognitionSupported ? '<div class="vc-tools"><button class="tiny-btn" data-a="voice" id="vBtn">🎙️ ' + esc(t('vc.again')) + '</button></div>' : '') +
         '<p class="muted" style="text-align:center; margin:0.7rem 0 0.4rem;">' + esc(t('sw.selfQ')) + '</p>' +

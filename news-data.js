@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v115', d: [2026, 12, 17], icon: '🔁', link: 'quiz.html',
+      title: 'Tap the answer — in every practice', titleJa: 'どの れんしゅう でも こたえ を タップ',
+      text: 'In quizzes, Switch it and Patterns, after you answer you can tap a word to see what it means, and tap the answer card to switch casual ⇔ polite (and slang, if there is one).',
+      textJa: 'クイズ・いいかえ・かた の れんしゅう でも、 こたえた あと に ことば を タップ する と いみ が でて、 こたえ の カード を タップ する と ふつう ⇔ ていねい（スラング が ある とき は スラング も）に かわります。' },
     { id: 'v114', d: [2026, 12, 17], icon: '👂', link: 'practice.html',
       title: 'Listen & Read: tap the answer', titleJa: 'きく・よむ：こたえ を タップ',
       text: 'In 👂 Listen and 📖 Read practice, after you answer you can now tap a word to see what it means, and tap the card to switch casual ⇔ polite (and slang). "Kanji only" now stays kanji only after you answer.',

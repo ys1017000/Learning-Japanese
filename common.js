@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v114';
+  const APP_VERSION = 'v115';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1210,6 +1210,35 @@
       (st === 's' && it.sNote ? '<div class="slang-note">🔥 ' + esc(it.sNote) + '</div>' : '') +
       '<div class="e">' + esc(it.en) + '</div>' + (extra || '') + '</div>' + sayBtns(f[0]) + '</div>';
   }
+  /* ---------- 🔁 答え の カード（v115）：どの 練習・クイズ でも 答え の あと に 出す 共通 の カード ----------
+     ことば を タップ → 意味、カード を タップ → ふつう → スラング → ていねい。ページ ごと の しかけ は いらない */
+  const ACARDS = {}; let acN = 0;
+  function acHtml(id) {
+    const a = ACARDS[id], it = a.it, st = a.st, f = regForm(it, st), same = it.c[0] === it.p[0], one = same && !it.s;
+    return '<div class="flip a-card ' + regCls(st) + (one ? ' one' : '') + '" data-acard="' + id + '">' +
+      '<div class="flip-top">' + regTop(it.only, st, same, !!it.s) + '</div>' +
+      '<div class="k ja">' + jaTapHtml(f) + '</div><div class="romaji">' + esc(f[1]) + '</div>' +
+      (st === 's' && it.sNote ? '<div class="slang-note">🔥 ' + esc(it.sNote) + '</div>' : '') +
+      (it.en && a.en !== false ? '<div class="e">' + esc(it.en) + '</div>' : '') + sayBtns(f[0]) + '</div>';
+  }
+  // it = { en, c: [かな, ローマ字, 漢字], p: [...], s?: [...], sNote?, only? }。st = はじめ の 言い方（false ふつう ／ true ていねい ／ 's'）
+  function answerCard(it, st, opt) {
+    if (!it || !it.c) return '';
+    if (!it.p) it = Object.assign({}, it, { p: it.c });
+    const bk = window.CJ_BANK && it.key && window.CJ_BANK.byKey[it.key];   // スラング は バンク に ある とき だけ
+    if (bk && !it.s && bk.s) it = Object.assign({}, it, { s: bk.s, sNote: bk.sNote });
+    const id = 'ac' + (++acN); ACARDS[id] = { it, st: regState(it, st || false), en: opt && opt.en };
+    return acHtml(id);
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('[data-acard]'); if (!c) return;
+    if (e.target.closest('.wt, button, a, [data-say], .wt-pop')) return;
+    const a = ACARDS[c.dataset.acard]; if (!a) return;
+    const it = a.it; if (it.c[0] === it.p[0] && !it.s) return;
+    a.st = nextReg(a.st, !!it.s, it.only);
+    c.outerHTML = acHtml(c.dataset.acard);
+    autoSpeak(regForm(it, a.st)[0]);
+  });
   // カード（data-flip）を タップ した とき の 次 の 状態
   function nextFlip(el, state) { return nextReg(state, el.dataset.hs === '1', el.dataset.only); }
 
@@ -1581,7 +1610,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    sayBtns, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    sayBtns, answerCard, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 

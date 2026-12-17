@@ -1091,3 +1091,10 @@ body.dk .dr-prog { background: rgba(255,255,255,0.12); }
 body.dk .dr-prog i { background: var(--bar-grad); }
 .u-flip { border-radius: 14px; padding: 0.5rem; border: 1px solid var(--border); cursor: pointer; margin-top: 0.4rem; }
 body.dk .toast { border-radius: 14px; }
+/* 🔁 答え の カード（v115。CJ.answerCard）と、答え の あと の 選択肢（タップ で 意味） */
+.a-card { border: 1px solid var(--border); border-radius: 14px; padding: 0.6rem 0.7rem; text-align: center; cursor: pointer; margin: 0.4rem 0; background: rgba(255,255,255,0.04); }
+.a-card.one { cursor: default; }
+.a-card .flip-top { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
+.a-card .k { font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem; }
+.a-card .e { font-size: 0.85rem; color: var(--text-muted); }
+.option-btn.done { cursor: default; }

@@ -90,7 +90,7 @@
         const tag = '<span class="reg ' + reg + '">' + t(reg === 'polite' ? 'reg.polite' : 'reg.casual') + '</span>';
         const note = CJ.tx(c, 'note');
         return t(reg === 'polite' ? 'q.whyPolite' : 'q.whyCasual', { who: esc(CJ.tx(P, 'label')), tag }) +
-          '<div style="margin-top:0.4rem;" class="ja">' + (c.only ? CJ.jaHtml(c.c) : CJ.jaHtml(c.p) + ' ⇔ ' + CJ.jaHtml(c.c)) + '</div>' +
+          '<div style="margin-top:0.4rem;">' + CJ.answerCard((window.CJ_BANK && window.CJ_BANK.byKey['card:' + c.id]) || { en: c.en, c: c.c, p: c.p, only: c.only }, reg === 'polite') + '</div>' +
           (note ? '<div class="muted" style="margin-top:0.3rem;">💡 ' + esc(note) + '</div>' : '') + CJ.nuanceHtml('card:' + c.id) + (c.only ? '' : CJ.politeHtml(c.c[0], c.p) + CJ.slangHtml(c.c[0]));
       }
     };
@@ -104,6 +104,7 @@
     const f = set.forms[idx];
     const also = f[4] || [];   // ほか の 言い方 も 正解（a：その 場面 で 使える 言い方 ／ b：その 言い方 に も 合う ニュアンス）。ベスト は idx
     const opts = set.forms.map((x, k) => ({ t: type === 'a' ? (window.CJ_BANK ? window.CJ_BANK.kjFill([x[0], rj(x[0]), x[3]]) : [x[0], rj(x[0]), x[3]]) : [x[1], ''], ok: k === idx || also.includes(k), best: k === idx, fi: k, en: type === 'b' }));
+    const jhT = x => CJ.jaTapHtml(window.CJ_BANK ? window.CJ_BANK.kjFill([x[0], '', x[3]]) : [x[0], '', x[3]]);   // 答え の あと は タップ で 意味（v115）
     const jh = x => CJ.jaHtml(window.CJ_BANK ? window.CJ_BANK.kjFill([x[0], '', x[3]]) : [x[0], '', x[3]]);
     return {
       id: 'nq:' + set.id + ':' + idx + ':' + type,
@@ -117,7 +118,7 @@
         const ch = answered >= 0 && qs[qi] && qs[qi].opts[answered], alsoPicked = ch && ch.ok && !ch.best;
         return (alsoPicked ? '<div class="nq-also">' + esc(t('q.nuAlsoPicked')) + '</div>' : '') +
           '<div class="muted" style="font-size:0.8rem; margin-top:0.3rem;">' + esc(t('q.nuAll')) + '</div>' + (also.length ? '<div class="nq-legend">' + esc(t('q.nuBest')) + '</div>' : '') + '<div class="nu-opts">' + (qs[qi] && qs[qi].opts ? qs[qi].opts.map(o => o.fi) : set.forms.map((x, k) => k)).map(k => [set.forms[k], k]).map(([x, k]) =>
-          '<div class="nu-opt' + (k === idx || also.includes(k) ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭐' : also.includes(k) ? '⭕' : '・') + '</span><span><span class="ja">' + jh(x) + '</span> — ' + esc(x[1]) +
+          '<div class="nu-opt' + (k === idx || also.includes(k) ? ' ok' : '') + '"><span class="mk">' + (k === idx ? '⭐' : also.includes(k) ? '⭕' : '・') + '</span><span><span class="ja">' + jhT(x) + '</span> — ' + esc(x[1]) +
           '<br><span class="muted" style="font-size:0.78rem;">🎬 ' + esc(x[2]) + '</span></span></div>').join('') + '</div>';
       }
     };
@@ -212,7 +213,7 @@
       answer: whole[0],
       head: () => '<div class="q-text">' + esc(t('q.fill')) + ' ' + CJ.levelBadge(f[0]) + '</div><div class="muted" style="text-align:center;">' + esc(f[1]) + '</div>' +
         '<div class="q-word ja">' + CJ.jaHtml(pre) + ' <span class="pt-blank">　</span> ' + CJ.jaHtml(post) + '</div>',
-      why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaHtml(whole) + '</div><div>💡 ' + esc(f[6]) + '</div>' +
+      why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaTapHtml(whole) + '</div><div>💡 ' + esc(f[6]) + '</div>' +
         '<div style="margin-top:0.3rem;"><a href="grammar.html#lvGrammar">📖 ' + esc(t('gr.lvTitle')) + ' →</a></div>'
     };
   }
@@ -227,8 +228,7 @@
       answer: f[0],
       head: () => '<div class="q-text">' + esc(t('q.lvmean')) + ' ' + CJ.levelBadge(x.lv) + '</div><div class="q-word ja">' + CJ.jaHtml(f) + '</div>' +
         '<div style="text-align:center;">' + CJ.sayBtns(f[0]) + '</div>',
-      why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaHtml(f) + '</div><div>' + esc(x.en) + '</div>' +
-        (x.only ? '' : '<div class="muted" style="margin-top:0.3rem;">🙇 ' + CJ.jaHtml(x.p) + '</div>')
+      why: () => '<div style="margin-top:0.4rem;">' + CJ.answerCard(x, x.only === 'p') + '</div>'
     };
   }
   // 単語：いみ を えらぶ
@@ -256,7 +256,7 @@
       answer: q[0] + ' ' + q[1] + ' ' + q[2],
       head: () => '<div class="q-text">' + esc(t('q.particle')) + '</div><div class="muted" style="text-align:center;">' + esc(q[3]) + '</div>' +
         '<div class="q-word ja">' + esc(q[0]) + ' <span class="pt-blank">　</span> ' + esc(q[2]) + '</div>',
-      why: () => '<div class="ja" style="font-weight:700;">' + esc(q[0] + ' ' + q[1] + ' ' + q[2]) + ' ' + CJ.sayBtns(q[0] + ' ' + q[1] + ' ' + q[2]) + '</div><div>💡 ' + esc(q[5]) + '</div>' +
+      why: () => '<div style="font-weight:700;">' + CJ.tapText(q[0] + ' ' + q[1] + ' ' + q[2]) + ' ' + CJ.sayBtns(q[0] + ' ' + q[1] + ' ' + q[2]) + '</div><div>💡 ' + esc(q[5]) + '</div>' +
         '<div style="margin-top:0.3rem;"><a href="basics.html?s=particles">🧷 ' + esc(t('sub.basics')) + ' →</a></div>'
     };
   }
@@ -358,8 +358,11 @@
     box.innerHTML = q.head() + '<div class="options">' + q.opts.map((o, k) => {
       let cls = 'option-btn';
       if (answered >= 0) { if (o.ok) cls += ' correct'; else if (k === answered) cls += ' wrong'; }
-      return '<button class="' + cls + '" data-k="' + k + '"' + (answered >= 0 ? ' disabled' : '') + '>' + (o.en ? '<span class="nq-label">' + esc(o.t[0]) : '<span class="k ja">' + (o.rb && o.t[2] && CJ.jaLevel() !== 'kana' ? CJ.ruby(o.t[2]) : o.t[2] ? CJ.jaHtml(o.t) : esc(o.t[0]))) + '</span>' +
-        (o.t[1] ? '<span class="romaji">' + esc(o.t[1]) + '</span>' : '') + '</button>';
+      // 答え の あと は ボタン を ふつう の 箱 に して、日本語 を ことば ごと に タップ できる ように（v115。漢字 の 読み クイズ は のぞく）
+      const tapOk = answered >= 0 && !o.en && !o.rb && !/^(k|o):/.test(q.id), tag = answered >= 0 ? 'div' : 'button';
+      const jaIn = o.en ? '<span class="nq-label">' + esc(o.t[0]) : '<span class="k ja">' + (tapOk ? CJ.jaTapHtml(o.t[2] ? o.t : [o.t[0], o.t[1] || '', '']) : o.rb && o.t[2] && CJ.jaLevel() !== 'kana' ? CJ.ruby(o.t[2]) : o.t[2] ? CJ.jaHtml(o.t) : esc(o.t[0]));
+      return '<' + tag + ' class="' + cls + (answered >= 0 ? ' done' : '') + '" data-k="' + k + '">' + jaIn + '</span>' +
+        (o.t[1] ? '<span class="romaji">' + esc(o.t[1]) + '</span>' : '') + '</' + tag + '>';
     }).join('') + '</div><div class="feedback" id="fb"></div>';
     if (answered >= 0) renderFeedback();
     if (q.autoSay && answered < 0 && !q.played) { q.played = true; setTimeout(() => CJ.speak(q.autoSay), 300); }   // きく クイズ は 自動 で 1回 ながす
@@ -406,7 +409,7 @@
   document.addEventListener('cj:level', () => start());
   $('modeSel').addEventListener('change', e => { mode = e.target.value; history.replaceState(null, '', 'quiz.html?mode=' + mode); start(); });
   $('qBox').addEventListener('click', e => {
-    const opt = e.target.closest('.option-btn');
+    const opt = e.target.closest('button.option-btn');
     if (opt) { answer(Number(opt.dataset.k)); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     if (a.dataset.act === 'next') { qi++; answered = -1; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }

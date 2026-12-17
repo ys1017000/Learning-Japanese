@@ -162,7 +162,13 @@
       '<div class="muted" style="text-align:center; font-size:0.85rem;">' + esc(L('See the English, say it in Japanese', 'えいご を みて、にほんご で いって みよう')) + '</div>' +
       '<div class="dr-en">' + esc(PT.enOf(p, i)) + '</div>';
     if (R.shown) {
-      h += '<div class="pt-answer"><div class="k ja">' + answerHtml(p, i) + '</div><div class="romaji">' + esc(s.romaji) + '</div>' +
+      // v115：答え は 共通 の カード（ことば を タップ → 意味、カード を タップ → ふつう／ていねい／スラング）
+      const form = reg => { const x = PT.sentence(p, i, reg), post = PT.postOf(p, reg), sl2 = p.slots[i];
+        const sep = p.join == null ? ' ' : (post !== p.post && p.join === '' && !/^[もた]/.test(post.replace(/\{([^|}]+)\|([^}]+)\}/g, '$2')) ? ' ' : p.join);
+        return [x.kana, x.romaji, ((p.pre ? p.pre + ' ' : '') + sl2[1] + sep + post).replace(/ /g, '')]; };   // 書き方 は スペース なし（よみ と 合わせる ため）
+      const rp = PT.REG_POST[p.id] || [], cur = window.CJ_PT_REG || 'c';
+      const it = { en: PT.enOf(p, i), c: form('c'), p: rp[0] ? form('p') : form('c'), s: rp[1] ? form('s') : null };
+      h += '<div class="pt-answer">' + CJ.answerCard(it, cur === 'p' ? true : cur === 's' && it.s ? 's' : false, { en: false }) +
         (nt[1] ? '<div class="dr-hint">💡 ' + esc(nt[1]) + '</div>' : '') + CJ.nuanceHtml('pt:' + p.id + ':' + i) + '</div>';
     }
     h += '<div class="pt-bar"><div id="ptBar"></div></div>' + dots;
