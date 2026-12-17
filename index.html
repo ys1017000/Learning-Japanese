@@ -16,6 +16,7 @@
 <header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
 
 <main class="container">
+  <div id="homeNews"></div>
   <div class="card streak-card">
     <div class="streak-big"><span class="fire">🔥</span><span id="skNum">0</span><span class="unit" id="skUnit"></span></div>
     <div class="streak-week" id="skWeek"></div>
@@ -54,6 +55,7 @@
 
 
 <script src="i18n.js"></script>
+<script src="news-data.js"></script>
 <script src="level-data.js"></script>
 <script src="level-cards-n5.js"></script>
 <script src="level-cards-n4.js"></script>
@@ -116,7 +118,17 @@
     $('homeSlots').innerHTML = '<a class="slot' + (done ? ' done' : ' now') + '" href="practice.html" style="text-decoration:none; color:inherit;">' +
       '<div class="nm">' + esc(t('slot.' + sl)) + (sl === 'lunch' ? ' ' + CJ.FOCUS_ICON[CJ.focusOf(CJ.dateKey())] : '') + '</div><div class="st" style="margin-bottom:0;">' + esc(done ? t('slot.done', { s: x.s[0], t: x.s[1] }) : t('slot.start')) + '</div></a>';
   }
-  function renderAll() { renderStreak(); renderToday(); renderStats(); }
+  // 🆕 まだ 見て いない おしらせ（news-data.js）。タップ で news.html、✕ で 見た こと に する
+  function renderNews() {
+    const list = CJ.newsUnseen(), box = $('homeNews'); if (!box) return;
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card home-news"><button type="button" class="home-news-x" id="newsX" aria-label="' + esc(t('nw.close')) + '">✕</button>' +
+      '<div class="omi-sub" style="margin-top:0;">' + esc(t('home.newT')) + '</div>' +
+      list.map(n => '<div class="home-news-row">' + n.icon + ' ' + esc(CJ.tx(n, 'title')) + '</div>').join('') +
+      '<a class="btn" href="news.html" style="margin-top:0.6rem;">' + esc(t('home.newMore')) + '</a></div>';
+    $('newsX').addEventListener('click', () => { CJ.markNewsSeen(); renderNews(); });
+  }
+  function renderAll() { renderNews(); renderStreak(); renderToday(); renderStats(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

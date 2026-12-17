@@ -954,3 +954,44 @@ Object.assign(window.CJ_I18N, {
   'set.levelHelp': ['JLPT / CEFR. Daily cards, quizzes, words, kanji, grammar and patterns follow this level. Turn off "mix in easier cards" to get only your level.', 'JLPT ／ CEFR。まいにち の カード・クイズ・たんご・かんじ・ぶんぽう・かた が この レベル に なります。「やさしい カード も まぜる」を オフ に すると、じぶん の レベル だけ に なります。']
 });
 Object.assign(window.CJ_I18N, { 'q.close': ['✕ Close', '✕ とじる'] });
+/* v99：🙇 日本 の マナー の「なぜ？」（manners.html） */
+Object.assign(window.CJ_I18N, {
+  'menu.manners': ['Japan: why is it like this?', 'にほん の なぜ'],
+  'mn.title': ['🎌 Japan: why is it like this?', '🎌 にほん は どうして こう なの？'],
+  'mn.intro': ['Why are people so polite? Why is it so safe? And what\'s hard about it? Japan\'s manners and safety grew as wisdom for living together on a small, crowded island with many disasters — and that same system has a flip side. Tap a topic, then tap 🔗 to see how it connects.', 'どうして れいぎ ただしい の？ どうして あんぜん なの？ そして、 たいへん な ところ は？ にほん の マナー と あんぜん は、 せまくて ひと が おおく、 さいがい も おおい しまぐに で いっしょ に くらす ため の ちえ です。 そして おなじ しくみ には うら がわ も あります。 タップ して よんで、 🔗 で つながり も みて みてね。'],
+  'mn.manners': ['🙇 Everyday manners — and why', '🙇 ふだん の マナー と その りゆう'],
+  'mn.roots': ['🌱 5 roots of Japanese manners', '🌱 マナー の 5つ の ルーツ'],
+  'mn.from': ['🔗 Comes from', '🔗 ここ から きて いる'],
+  'mn.tabM': ['Manners', 'マナー'],
+  'mn.tabS': ['Safety', 'あんぜん'],
+  'mn.tabL': ['Two sides', 'ひかり と かげ'],
+  'mn.tabW': ['Surprises', 'びっくり'],
+  'ws.intro': ['Things that often surprise visitors to Japan. They look strange at first — but each one has a reason, and a good side and a flip side.', 'がいこく の ひと が にほん で よく おどろく こと。 さいしょ は ふしぎ に みえる けれど、 どれ にも りゆう と、 いい ところ・うら がわ が あります。'],
+  'ws.why': ['🤔 Why?', '🤔 なぜ？'],
+  'ws.close': ['They all look strange at first. But look closer and they come from practical reasons, from wisdom for living comfortably in small spaces, or from the idea of caring for each other from the start.', 'どれ も さいしょ は ふしぎ。 でも よく みる と、「じつようせい」や「せまい ところ で きもちよく すごす ちえ」、「さいしょ から おたがい を きづかう」と いう かんがえ から うまれて います。'],
+  'sf.intro': ['Lost wallets come back. You can walk alone at night. Why? Here are 5 reasons — each compared with other places.', 'おとしもの が もどって くる。 よる ひとり で あるける。 なぜ？ 5つ の りゆう を、 がいこく と くらべて みましょう。'],
+  'sf.vs': ['Japan vs. other places', 'にほん と がいこく'],
+  'sf.jp': ['Japan', 'にほん'],
+  'sf.other': ['Many other places', 'おおく の がいこく'],
+  'sf.vsNote': ['These are broad tendencies — every country, city and person is different.', 'これ は おおまか な けいこう です。 くに や まち、 ひと に よって ちがいます。'],
+  'sf.realT': ['🤔 To be honest…', '🤔 ほんとう の ところ…'],
+  'sf.close': ['Japan\'s safety doesn\'t come only from the police. It rests on a long history of not carrying weapons, and on a hard-to-see system where everyone holds back a little and trusts each other.', 'にほん の あんぜん は、 けいさつ の ちから だけ では ありません。 ぶき を もたない ながい れきし と、「みんな が すこし ずつ がまん して、 おたがい を しんじる」と いう、 め に みえにくい しくみ の うえ に あります。'],
+  'sd.intro': ['The same system that makes Japan polite and safe has side effects. Seeing both sides is the real picture — and many Japanese people feel both.', 'にほん を れいぎ ただしく、 あんぜん に して いる しくみ には、 ふくさよう も あります。 りょうほう を みる と、 ほんとう の すがた が わかります。 にほんじん も、 その りょうほう を かんじて います。'],
+  'sd.good': ['Good side', 'いい ところ'],
+  'sd.bad': ['Flip side', 'うら がわ'],
+  'sd.close': ['Japan\'s politeness and safety are wonderful — but they\'re kept up at a cost: everyone holds back a little of their freedom and true feelings. So Japanese people are proud of it, and sometimes find it suffocating, too.', 'にほん の れいぎ ただしさ や あんぜん は すばらしい けれど、「みんな が すこし ずつ じぶん の じゆう や ほんね を がまん する」と いう コスト で たもたれて います。 だから にほんじん も、 その よさ を ほこり に おもいつつ、 いきぐるしさ を かんじる こと も ある の です。'],
+  'mn.word': ['🔑 Key word', '🔑 キーワード'],
+  'mn.vsNote': ['Neither is "right" — each fits the place it grew up in. And of course it differs from person to person.', 'どちら が ただしい と いう わけ では なく、 それぞれ の ばしょ に あった やりかた です。 もちろん ひと に よって も ちがいます。'],
+  'mn.closeT': ['💡 In one sentence', '💡 ひとこと で いう と'],
+  'mn.close': ['Japanese manners aren\'t rules to tie people up. They\'re a "kindness system" — a social lubricant — so everyone can live comfortably and safely in a small space. Most of them help you and everyone else at the same time.', 'にほん の マナー は、 ひと を しばる ルール では ありません。 せまい ところ で みんな が きもちよく、 あんぜん に くらす ため の「おもいやり の システム」です。 じぶん の ため でも あり、 みんな の ため でも ある の です。']
+});
+/* v99：🆕 おしらせ */
+Object.assign(window.CJ_I18N, {
+  'menu.news': ['What\'s new', 'おしらせ'],
+  'nw.title': ['🆕 What\'s new', '🆕 おしらせ'],
+  'nw.intro': ['New things in the app, newest first.', 'アプリ に あたらしく なった こと。 あたらしい じゅん です。'],
+  'nw.open': ['Open', 'ひらく'],
+  'nw.close': ['Close', 'とじる'],
+  'home.newT': ['🆕 New in the app', '🆕 あたらしく なりました'],
+  'home.newMore': ['See what\'s new', 'くわしく みる']
+});

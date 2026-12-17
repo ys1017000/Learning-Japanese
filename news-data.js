@@ -1,0 +1,20 @@
+/* 🆕 おしらせ（news.html と ホーム の おしらせ）v99
+   あたらしい もの を いちばん 上 に 足す。id は 毎回 ちがう もの（バージョン）。
+   ホーム は「まだ 見て いない いちばん 新しい id」が あれば おしらせ を 出す（localStorage 'cj_news_seen'。端末 ごと・バックアップ 対象外）
+   マルちゃん が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
+(function () {
+  window.CJ_NEWS = [
+    { id: 'v99', d: [2026, 12, 17], icon: '🎌', link: 'manners.html',
+      title: 'New page: "Japan: why is it like this?"', titleJa: 'あたらしい ページ：「にほん の なぜ」',
+      text: 'Why are people in Japan so polite? Why is it so safe? What\'s hard about it? And why do people slurp noodles? Four tabs — Manners, Safety, Two sides and Surprises — explain the reasons, with comparisons to other countries and key words you can listen to. You\'ll find it in the menu under "Japan & culture".',
+      textJa: 'にほん の ひと は どうして れいぎ ただしい の？ どうして あんぜん なの？ たいへん な ところ は？ どうして めん を すする の？ 「マナー」「あんぜん」「ひかり と かげ」「びっくり」の 4つ の タブ で、 がいこく と くらべ ながら りゆう を せつめい します。 キーワード も きけます。 メニュー の「にほん・ぶんか」に あります。' },
+    { id: 'v98', d: [2026, 12, 17], icon: '📜', link: 'read.html',
+      title: 'New N4 / N3 conversations', titleJa: 'N4・N3 の あたらしい かいわ',
+      text: 'Read aloud has 4 new conversations: planning a trip, booking a table, running late, and plans after graduation. Long listening has 2 new stories: cooking for the first time, and moving to a new place.',
+      textJa: '「こえ に だして よむ」に あたらしい かいわ が 4つ：りょこう の けいかく、 おみせ の よやく、 おくれる とき、 そつぎょう の あと。 「ちょうぶん リスニング」にも 2つ：はじめて の りょうり、 ひっこし。' },
+    { id: 'v97', d: [2026, 12, 16], icon: '📚', link: 'cards.html',
+      title: 'Level marks everywhere', titleJa: 'レベル の しるし',
+      text: 'Scene cards, read-aloud conversations and long listening now show N5 / N4 / N3. If you choose a level, things at your level come first — nothing is hidden.',
+      textJa: 'ばめん カード、 よむ かいわ、 ちょうぶん リスニング に N5・N4・N3 の しるし が つきました。 レベル を えらぶ と、 その レベル の もの が さき に でます（かくれる もの は ありません）。' }
+  ];
+})();
