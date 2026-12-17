@@ -17,9 +17,9 @@
   .mn-from { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.5rem; }
   .mn-from button { font-size: 0.78rem; }
   .mn-close { background: #fff7f9; }
-  .mn-tabs { margin: 0.8rem 0 0.2rem; display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .mn-tabs { margin: 0.8rem 0 0.2rem; display: grid !important; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
   .mn-tabs button { width: 100%; }
-  .mn-tabs button:first-child { grid-column: 1 / -1; }
+  .mn-tabs button { padding-left: 2px; padding-right: 2px; }
   .mn-ex li { margin-bottom: 0.45rem; }
   .mn-lead { margin: 0.8rem 0 0.4rem; font-size: 0.88rem; }
   .mn-good, .mn-bad { border-radius: 12px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
@@ -53,7 +53,7 @@
    「🔗 ここ から」 を タップ すると、タブ を またいで その 話 を ひらいて 移動 する。#safety など で タブ を 指定 できる */
 (function () {
   const M = window.CJ_MANNERS, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const TABS = [['values', '💗', 'mn.tabV'], ['manners', '🙇', 'mn.tabM'], ['safety', '🛡️', 'mn.tabS'], ['sides', '🌗', 'mn.tabL'], ['wow', '😲', 'mn.tabW']];
+  const TABS = [['values', '💗', 'mn.tabV'], ['manners', '🙇', 'mn.tabM'], ['safety', '🛡️', 'mn.tabS'], ['sides', '🌗', 'mn.tabL'], ['wow', '😲', 'mn.tabW'], ['words', '🗝️', 'mn.tabK']];
   let tab = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'values';
   const open = {};   // id → ひらいて いる か（描き直して も そのまま）
   const jpOn = {};   // 英語 の 画面 で「🇯🇵 日本語 で 読む」に した もの（id → true）
@@ -71,7 +71,8 @@
   M.SIDES.forEach(o => { ALL[o.id] = { o, tab: 'sides' }; });
   M.SURPRISES.forEach(o => { ALL[o.id] = { o, tab: 'wow' }; });
   M.VALUES.forEach(o => { ALL[o.id] = { o, tab: 'values' }; });
-  const nameOf = id => { const x = ALL[id].o; return x.title ? CJ.tx(x, 'title') : (CJ.lang() === 'ja' ? CJ.jaText(x.ja[0]) : x.en); };
+  M.WORDS.forEach(o => { ALL[o.id] = { o, tab: 'words' }; });
+  const nameOf = id => { const x = ALL[id].o; return x.title ? CJ.tx(x, 'title') : (CJ.lang() === 'ja' ? CJ.jaText((x.ja || x.w)[0]) : x.en); };   // ことば タブ は w
 
   function wordBox(w, cls, label) {
     return '<div class="' + cls + '"><div class="omi-sub" style="margin-top:0;">' + esc(label) + '</div><div class="k ja">' + CJ.jaTapHtml(w) + '</div>' +
@@ -126,6 +127,14 @@
         '<div class="mn-good"><b>' + esc(t('vl.tip')) + '</b><p>' + F(o.id, o, 'tip') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
       closeCard('mn.closeT', 'vl.close');
   }
+  // 🗝️ 日本語 に しか ない ことば：ことば（きく）→ いみ → なぜ 日本語 らしい？ → れいぶん（v102）
+  function wordsHtml() {
+    return '<p class="muted mn-lead">' + TJ('kt.intro', 'kt.intro') + '</p>' + jpBtn('kt.intro') + M.WORDS.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.w) + '</b><span class="muted">' + esc(o.en) + '</span>',
+        '<div class="romaji">' + esc(o.w[1]) + ' — ' + esc(o.w[3]) + '</div>' + CJ.sayBtns(o.w[0]) + fromHtml(o) + jpBtn(o.id) +
+        '<div class="omi-sub">' + esc(t('kt.mean')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'mean') + '</p>' +
+        '<div class="omi-sub">' + esc(t('kt.why')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'why') + '</p>' + wordBox(o.ex, 'ev-say', t('ev.say')))).join('') +
+      closeCard('mn.closeT', 'kt.close');
+  }
   function wowHtml() {
     return '<p class="muted mn-lead">' + TJ('ws.intro', 'ws.intro') + '</p>' + jpBtn('ws.intro') + M.SURPRISES.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
         '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + jpBtn(o.id) + '<p>' + F(o.id, o, 'what') + '</p>' + fromHtml(o) +
@@ -138,7 +147,7 @@
     $('topBox').innerHTML = '<h2>' + esc(t('mn.title')) + '</h2><p class="muted">' + TJ('intro', 'mn.intro') + '</p>' + jpBtn('intro') +
       '<div style="margin-top:0.6rem;">' + CJ.levelSegHtml() + '</div>';
     $('tabs').innerHTML = TABS.map(x => '<button type="button" class="' + (x[0] === tab ? 'active' : '') + '" data-tab="' + x[0] + '"><span>' + x[1] + ' ' + esc(t(x[2])) + '</span></button>').join('');
-    $('body').innerHTML = tab === 'safety' ? safetyHtml() : tab === 'sides' ? sidesHtml() : tab === 'wow' ? wowHtml() : tab === 'values' ? valuesHtml() : mannersHtml();
+    $('body').innerHTML = tab === 'safety' ? safetyHtml() : tab === 'sides' ? sidesHtml() : tab === 'wow' ? wowHtml() : tab === 'values' ? valuesHtml() : tab === 'words' ? wordsHtml() : mannersHtml();
   }
   function setTab(k) { tab = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); }
   document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.id) open[d.dataset.id] = d.open; }, true);

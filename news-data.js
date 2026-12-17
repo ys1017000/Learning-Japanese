@@ -4,6 +4,10 @@
    マルちゃん が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v102', d: [2026, 12, 17], icon: '🗝️', link: 'manners.html#words',
+      title: 'New tab: "Words" only Japanese has', titleJa: 'あたらしい タブ「ことば」',
+      text: '"Japan: why is it like this?" has a new tab with 14 Japanese words that are hard to translate — komorebi, tsundoku, otsukaresama, wabi-sabi, kintsugi, ibasho, koi no yokan and more. Each one has its meaning, why it\'s so Japanese, and an example you can listen to.',
+      textJa: '「にほん の なぜ」に、 えいご に やくしにくい にほんご を 14こ あつめた タブ が できました：こもれび、 つんどく、 おつかれさま、 わびさび、 きんつぎ、 いばしょ、 こい の よかん など。 いみ、 にほんご らしい ところ、 きける れいぶん つき です。' },
     { id: 'v101', d: [2026, 12, 17], icon: '💗', link: 'manners.html#values',
       title: 'New tab: "What matters" + tap words', titleJa: 'あたらしい タブ「だいじ な こと」と ことば の タップ',
       text: '"Japan: why is it like this?" has a new first tab: 5 things Japanese people value deep down, with everyday examples. In Japanese, you can now tap any word in the explanations to see its meaning. In English mode, tap "🇯🇵 日本語 で 読む" to read the Japanese version.',
