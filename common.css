@@ -720,3 +720,8 @@ button[hidden] { display: none !important; }
 .mo-link { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; }
 .mo-body .ct-swap .ct-h { display: none; }
 .mo-body .ct-box { border: 0; padding: 0; background: none; }
+.mo-line { margin: 0.15rem 0; }
+.mo-line + .mo-line { padding-top: 0.25rem; border-top: 1px dashed var(--border); }
+.mo-gr-item { margin: 0.2rem 0 0.4rem; }
+.mo-gr-item + .mo-gr-item { padding-top: 0.4rem; border-top: 1px dashed var(--border); }
+.mo-gr-item div { margin-top: 0.15rem; }
