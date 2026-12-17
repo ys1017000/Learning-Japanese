@@ -1714,6 +1714,23 @@ Object.assign(window.CJ_I18N, {
 });
 /* v109：🌼 ふぅ の セリフ（| で 区切る と その 中 から ランダム） */
 Object.assign(window.CJ_I18N, {
+  'path.go': ['▶ Start', '▶ はじめる'],
+  'path.done': ['Done', 'できた'],
+  'path.doneN': ['Done {s}/{t}', 'できた {s}/{t}'],
+  'path.lunchSub': ['Today\'s cards', 'きょう の カード'],
+  'path.nightSub': ['Cards or patterns', 'カード か かた'],
+  'path.goal': ['Goal', 'ゴール'],
+  'path.goalSub': ['Both done = 🔥', 'ふたつ で 🔥'],
+  'path.goalDone': ['All done today!', 'きょう は ぜんぶ できた！'],
+  'fs.next': ['Next card', 'つぎ の カード へ'],
+  'fs.result': ['See results', 'けっか を みる'],
+  'fs.left': ['{n} left', 'あと {n}まい'],
+  'fs.streak': ['{n} in a row', '{n}かい つづけて いえた'],
+  'fs.streakT': ['{n} in a row! Sugoi! すごい', '{n}かい つづけて いえた！'],
+  'fs.good': ['Well said', 'よく いえた ね'],
+  'fs.keep': ['Keep it up!', 'この ちょうし で いこう'],
+  'fs.again': ['This one will come back later', 'この ぶん は あと で また でるよ'],
+  'fs.listen': ['Listen again', 'もう いちど きく'],
   'fu.ok': ['You said it!|Nice!|Yatta! やった|Perfect!|Sugoi! すごい|That\'s it!', 'いえた！|いいね！|やった！|ばっちり！|すごい！|その ちょうし！'],
   'fu.combo': ['3 in a row! Sugoi! すごい|On a roll! 🔥|Three in a row! Yatta! やった', '3かい れんぞく！ すごい！|のって きた ね！ 🔥|3かい つづけて できた！'],
   'fu.done': ['Set done! Otsukare おつかれ 🍵|All done — nice work!', 'おわり！ おつかれさま 🍵|ぜんぶ できた！ おつかれ'],

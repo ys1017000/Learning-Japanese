@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v109';
+  const APP_VERSION = 'v110';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1473,8 +1473,85 @@
     } catch (e) {}
   }
 
+  /* ---------- 🗺 きょう の みちのり（v110）：ひる → よる → ゴール を 点線 の 道 で つなぐ ----------
+     nodes = [{ icon, label, sub, state: 'done' | 'next' | 'todo', href, aria }]。左右 ジグザグ、つぎ は 大きい ピンク＋「はじめる」 */
+  function roadPath(nodes) {
+    const ROW = 92, H = nodes.length * ROW, xs = nodes.map((n, i) => (i % 2 ? 66 : 34)), ys = nodes.map((n, i) => i * ROW + ROW / 2);
+    let d = '';
+    xs.forEach((x, i) => { if (!i) d += 'M' + x + ' ' + ys[i]; else { const my = (ys[i - 1] + ys[i]) / 2; d += ' C' + xs[i - 1] + ' ' + my + ' ' + x + ' ' + my + ' ' + x + ' ' + ys[i]; } });
+    const check = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    return '<div class="mc-path" style="height:' + H + 'px"><svg class="mc-road" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '" vector-effect="non-scaling-stroke"/></svg>' +
+      nodes.map((n, i) => {
+        const st = n.state || 'todo', left = xs[i] < 50;
+        const label = '<span class="mc-label"><b>' + esc(n.label) + '</b>' + (st === 'done' ? '<span class="mc-sub">' + esc(n.sub || t('path.done')) + '</span>' : (n.sub ? '<span class="mc-t">' + esc(n.sub) + '</span>' : '') + (st === 'next' ? '<span class="mc-go">' + esc(t('path.go')) + '</span>' : '')) + '</span>';
+        return '<a href="' + esc(n.href || '#') + '" class="mc-node ' + st + (left ? ' l' : ' r') + '" style="left:' + xs[i] + '%;top:' + ys[i] + 'px" aria-label="' + esc(n.aria || n.label) + '">' +
+          '<span class="mc-dot">' + (st === 'done' ? check : '<span class="mc-em">' + (n.icon || '•') + '</span>') + '</span>' + label + '</a>';
+      }).join('') + '</div>';
+  }
+  // ひる・よる の ようす から みちのり の ノード を つくる（ホーム と きょう の れんしゅう で 共通）
+  function dayPathNodes(day, isToday, hrefOf) {
+    const lv = day.lunch, nv = day.night, pv = day.pat;
+    const ld = !!(lv && lv.s), nd = !!((nv && nv.s) || (pv && pv.s));
+    const ns = nv && nv.s ? nv.s : pv && pv.s ? pv.s : null;
+    const split = s => { const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u.exec(s); return m ? [m[1], m[2]] : ['', s]; };
+    const L = split(t('slot.lunch')), N = split(t('slot.night'));
+    const order = [ld, nd], next = isToday ? order.indexOf(false) : -1;
+    const st = i => order[i] ? 'done' : i === next ? 'next' : 'todo';
+    return [
+      { icon: L[0], label: L[1], sub: ld ? t('path.doneN', { s: lv.s[0], t: lv.s[1] }) : t('path.lunchSub'), state: st(0), href: hrefOf('lunch') },
+      { icon: N[0], label: N[1], sub: nd ? t('path.doneN', { s: ns[0], t: ns[1] }) : t('path.nightSub'), state: st(1), href: hrefOf('night') },
+      { icon: '🏁', label: t('path.goal'), sub: ld && nd ? t('path.goalDone') : t('path.goalSub'), state: ld && nd ? 'done' : 'todo', href: hrefOf('goal') }
+    ];
+  }
+
+  /* ---------- 🌼 言えた／おしい の シート（v110）：⭕❌ の あと、下 から ふぅ を 大きく 出して「つぎ の カード へ」で すすむ ----------
+     opts: { ok, combo, say(❌ の とき に 出す 答え), sub2(ローマ字 など), left, last, onNext } */
+  let sheetOpen = null;
+  function resultSheet(opts) {
+    closeSheet(false);
+    const ok = !!opts.ok, combo = opts.combo || 0, big = ok && combo >= 3 && combo % 3 === 0;
+    const kind = !ok ? 'oops' : big ? 'combo' : 'ok';
+    const pick = k => { const a = String(t(k)).split('|'); return a[Math.floor(Math.random() * a.length)]; };
+    const title = big ? t('fs.streakT', { n: combo }) : pick(ok ? 'fu.ok' : 'fu.oops');
+    const sub = !ok ? t('fs.again') : (big ? t('fs.keep') : combo >= 2 ? t('fs.streak', { n: combo }) : t('fs.good')) + (opts.left ? ' · ' + t('fs.left', { n: opts.left }) : '');
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COL = ['#FFC94A', '#FF7A8A', '#2E9E5B', '#8EC5FF', '#e0517a'];
+    const n = !ok ? 0 : big ? 42 : 24;
+    let conf = '';
+    for (let i = 0; i < n; i++) conf += '<i style="left:' + Math.round(Math.random() * 96) + '%;top:' + (reduce ? Math.round(4 + Math.random() * 46) + '%' : '-24px') + ';background:' + COL[i % COL.length] +
+      ';animation-delay:' + (Math.random() * 0.35).toFixed(2) + 's;animation-duration:' + (1.3 + Math.random() * 0.9).toFixed(2) + 's;--r:' + Math.round(180 + Math.random() * 540) + 'deg;--x:' + Math.round(-60 + Math.random() * 120) + 'px;' + (i % 3 === 0 ? 'border-radius:50%;width:9px;height:9px;' : '') + '"></i>';
+    const w = document.createElement('div');
+    w.id = 'fuuSheet'; w.className = 'fuu-sheet ' + kind;
+    w.innerHTML = (n ? '<div class="fs-conf" aria-hidden="true">' + conf + '</div>' : '') + '<div class="fs-back"></div>' +
+      '<div class="fs-panel" role="dialog" aria-live="assertive" aria-label="' + esc(title) + '"><div class="fs-in">' +
+      '<div class="fs-row">' + fuu(ok ? (big ? 'cheer' : 'happy') : 'oops', 78) + '<div class="fs-txt"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>' +
+      (!ok && opts.say ? '<div class="fs-ans"><span><span class="ja">' + esc(opts.say) + '</span>' + (opts.sub2 ? '<small class="romaji">' + esc(opts.sub2) + '</small>' : '') + '</span><button type="button" class="fs-say" aria-label="' + esc(t('fs.listen')) + '">🔊</button></div>' : '') +
+      '<button type="button" class="fs-next">' + esc(t(opts.last ? 'fs.result' : 'fs.next')) + '</button></div></div>';
+    document.body.appendChild(w);
+    const next = () => { if (sheetOpen !== w) return; closeSheet(true); opts.onNext && opts.onNext(); };
+    w.querySelector('.fs-next').onclick = next;
+    const sb = w.querySelector('.fs-say'); if (sb) sb.onclick = () => speak(opts.say);
+    w.onkeydown = e => { if (e.key === 'Escape') next(); };
+    sheetOpen = w;
+    void w.offsetWidth; w.classList.add('show');
+    setTimeout(() => { const b = w.querySelector('.fs-next'); if (b && sheetOpen === w) b.focus({ preventScroll: true }); }, 60);
+    if (reduce && n) setTimeout(() => { const c = w.querySelector('.fs-conf'); if (c) c.remove(); }, 1400);
+  }
+  function closeSheet(anim) {
+    const w = sheetOpen || document.getElementById('fuuSheet'); sheetOpen = null; if (!w) return;
+    w.classList.remove('show'); if (anim) setTimeout(() => w.remove(), 200); else w.remove();
+  }
+  // 問題 の あいだ の 上 の 段：✕ ＋ すすみぐあい ＋ 3/10
+  function drillTop(i, n, quitAttr) {
+    const pct = n ? Math.round(i / n * 100) : 0;
+    return '<div class="dr-top"><button type="button" class="dr-x" ' + quitAttr + ' aria-label="' + esc(t('pr.quit').replace(/^✕\s*/, '')) + '">✕</button>' +
+      '<div class="dr-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + i + '"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="dr-count">' + (i + 1) + '/' + n + '</span></div>';
+  }
+  function drillFocus(on) { document.body.classList.toggle('drill-focus', !!on); if (!on) closeSheet(false); }
+
   window.CJ = {
-    fuu, cheer,
+    fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
     newsSeen, markNewsSeen, newsUnseen, jaMarkup, tapText,
     jaLevel, rubyL, levelSegHtml,
     LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,

@@ -21,6 +21,7 @@
       <p class="muted" style="margin-top:0.4rem;" data-i18n="pr.tapPolite"></p>
     </div>
     <div id="dayHead"></div>
+    <div class="card" id="pathBox" style="padding-bottom:0.4rem;"></div>
     <div id="focusBox"></div>
     <div class="slot-row" id="slots"></div>
     <a class="btn btn-secondary" href="pattern.html" style="margin-top:0.6rem;"><span data-i18n="sub.patterns"></span></a>
@@ -118,6 +119,7 @@
   // selDate：えらんだ日（ふだん は きょう）。こんしゅう の 日 を タップ すると、その日 の ひる／よる を あとから やりなおせる
   let selDate = CJ.dateKey();
   function renderMenu() {
+    CJ.drillFocus(false);
     $('menu').style.display = ''; $('drill').style.display = 'none';
     $('introText').textContent = t('pr.intro', { s: CJ.drillSecs() });
     $('lvLine').innerHTML = CJ.levelLine();
@@ -131,15 +133,17 @@
     const lv = day.lunch, ldone = lv && lv.s, nv = day.night, pv = day.pat;
     const ndone = (nv && nv.s) || (pv && pv.s);
     $('slots').innerHTML =
-      '<div class="slot' + (ldone ? ' done' : '') + (nowSlot === 'lunch' && !ldone ? ' now' : '') + '">' +
+      '<div class="slot' + (ldone ? ' done' : '') + (nowSlot === 'lunch' && !ldone ? ' now' : '') + '" id="sl-lunch">' +
         '<div class="nm">' + esc(t('slot.lunch')) + ' ' + CJ.FOCUS_ICON[fm] + '</div>' +
         '<div class="st">' + esc(ldone ? t('slot.done', { s: lv.s[0], t: lv.s[1] }) : t('focus.desc.' + fm) + ' · ' + t('slot.todo', { n: N })) + '</div>' +
         '<button class="btn' + (ldone ? ' btn-secondary' : '') + '" data-slot="lunch">' + esc(t(ldone ? 'slot.redo' : 'slot.start')) + '</button></div>' +
-      '<div class="slot' + (ndone ? ' done' : '') + (nowSlot === 'night' && !ndone ? ' now' : '') + '">' +
+      '<div class="slot' + (ndone ? ' done' : '') + (nowSlot === 'night' && !ndone ? ' now' : '') + '" id="sl-night">' +
         '<div class="nm">' + esc(t('slot.night')) + '</div>' +
         '<div class="st">' + esc(t('slot.nightPick')) + '</div>' +
         '<button class="btn' + (nv && nv.s ? ' btn-secondary' : '') + '" data-slot="night" style="margin-bottom:6px;">' + esc(t('slot.nightCards')) + (nv && nv.s ? ' ✓ ' + nv.s[0] + '/' + nv.s[1] : '') + '</button>' +
         '<button class="btn' + (pv && pv.s ? ' btn-secondary' : '') + '" data-slot="pat">' + esc(t('slot.pat')) + (pv && pv.s ? ' ✓ ' + pv.s[0] + '/' + pv.s[1] : '') + '</button></div>';
+    // 🗺 みちのり（v110）：丸 を タップ → 下 の その わく まで スクロール して ひからせる
+    $('pathBox').innerHTML = CJ.roadPath(CJ.dayPathNodes(day, !past, k => '#sl-' + (k === 'goal' ? 'night' : k)));
     // こんしゅう：7日分の ☀️ / 🌙
     const days = [];
     for (let i = 13; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); days.push(x); }
@@ -229,8 +233,8 @@
   function renderUnderstand() {
     const box = $('drill'), o = st.queue[st.i], x = o.x, f = st.pol ? x.p : x.c, opts = meanOpts(o), listen = st.focus === 'listen';
     const picked = st.mpick != null ? opts[st.mpick] : null;
-    let h = '<div class="counter"><span class="muted">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + CJ.levelBadge(st.queue[st.i].x.lv) + '</span>' +
-      '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
+    CJ.drillFocus(true);
+    let h = CJ.drillTop(st.i, st.queue.length, 'data-a="quit"') + '<div class="muted dr-sub">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + CJ.levelBadge(st.queue[st.i].x.lv) + '</div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
     if (listen && !picked) {
       h += '<div class="u-listen"><button class="u-play" data-say="' + esc(f[0]) + '" aria-label="' + esc(t('u.play')) + '">🔊</button>' +
         '<button class="tiny-btn" data-say="' + esc(f[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(f[0]) + '</div>' +
@@ -260,8 +264,8 @@
     const o = st.queue[st.i], x = o.x;
     st.pol = CJ.regState(x, st.pol);   // 片方だけ の文（じこしょうかい は ていねい、など）。's' ＝ スラング
     const ans = CJ.regForm(x, st.pol), same = x.c[0] === x.p[0];
-    box.innerHTML = '<div class="counter"><span class="muted">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + ' · ' + (st.i + 1) + '/' + st.queue.length + CJ.levelBadge(st.queue[st.i].x.lv) + '</span>' +
-      '<button class="tiny-btn" data-a="quit">' + esc(t('pr.quit')) + '</button></div>' +
+    CJ.drillFocus(true);
+    box.innerHTML = CJ.drillTop(st.i, st.queue.length, 'data-a="quit"') + '<div class="muted dr-sub">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + CJ.levelBadge(st.queue[st.i].x.lv) + '</div>' +
       '<div style="text-align:center;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle' + (CJ.showKanji() ? ' checked' : '') + '> ' + esc(t('rd.kanji')) + '</label></div>' +
       sceneHtml(x) +
       '<div class="dr-en">“' + esc(x.en) + '”</div>' +
@@ -269,24 +273,24 @@
       '<div class="dr-timer"><div id="tfill"></div></div>' +
       '<p class="muted" style="text-align:center;">' + esc(t(x.only === 'p' ? 'pr.sayPolite' : 'pr.sayCasual')) + '</p>' +
       (st.shown
-        ? '<div class="dr-ans"><div class="flip ' + CJ.regCls(st.pol) + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
+        ? '<div class="dr-ans"><div class="ans-card"><div class="flip ' + CJ.regCls(st.pol) + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
             '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
             '<div class="k ja">' + CJ.jaTapHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
-          (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
-          (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
-          noteHtml(x) + toolsHtml(x) +   // 💡 こうも いえる・🎨・🙇・🔥・📖・🔄 は 下 の「🔍 くわしく」に まとめた（v106）
-          '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
-          // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
           '<div class="vc-tools">' +
             '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" title="' + esc(t('vc.model')) + '" aria-label="' + esc(t('vc.model')) + '">🔊</button>' +
             '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(ans[0]) +
             (CJ.recognitionSupported ? '<button class="tiny-btn" data-a="vcheck" id="vcBtn" title="' + esc(t('vc.again')) + '" aria-label="' + esc(t('vc.again')) + '">🎙️</button>' : '') +
             (CJ.recSupported ? '<button class="tiny-btn' + (st.recOn ? ' rec-on' : '') + '" data-a="rec">' + (st.recOn ? '⏹ ' + esc(t('vc.stop')) : '🔴 ' + esc(t('vc.rec'))) + '</button>' +
               '<button class="tiny-btn" data-a="mine"' + (st.recUrl ? '' : ' disabled') + '>👂 ' + esc(t('vc.mine')) + '</button>' : '') +
-          '</div>' +
+          '</div></div>' +
+          (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
+          (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
+          noteHtml(x) + toolsHtml(x) +   // 💡 こうも いえる・🎨・🙇・🔥・📖・🔄 は 下 の「🔍 くわしく」に まとめた（v106）
+          '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
+          // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
           '<div style="text-align:left;">' + B.linksHtml(x, 6) + CJ.extLinks(ans) + '<div style="text-align:right;">' + CJ.askLink(ans[0] + ' (' + x.en + ')') + '</div></div>' +
           TIPS.moreHtml(x, ans) +   // 🔍 くわしく：ニュアンス・言いかえ・文法・型
-          '<div class="btn-row"><button class="btn btn-ok" data-a="ok">' + esc(t('pr.ok')) + '</button><button class="btn" data-a="ng" style="background:#be123c;">' + esc(t('pr.ng')) + '</button></div></div>'
+          '<div class="judge-row"><button class="btn judge-ok" data-a="ok">' + esc(t('pr.ok')) + '</button><button class="btn judge-ng" data-a="ng">' + esc(t('pr.ng')) + '</button></div></div>'
         : '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
           '<button class="btn" data-a="show" style="margin-top:0.6rem;">' + esc(t('pr.show')) + '</button>' +
           // 答える 前：声 で 答える（タイマー を 止めて 聞き取る → 自動 で 答え を 出す）
@@ -379,9 +383,12 @@
     st.combo = ok ? (st.combo || 0) + 1 : 0;   // 🌼 ふぅ：3回 つづけて 言えたら combo（その場 だけ。保存 しない）
     if (st.round === 1) CJ.recordPrac(o.x.key, ok);
     if (ok && !st.marks[o.x.key]) st.marks[o.x.key] = st.round === 1 ? 'o' : 'a';   // ◎ 1回目 で 言えた ／ △ あと で 言えた
+    const said = CJ.regForm(o.x, st.pol);   // ❌ の とき シート に 出す 答え（いま 見て いた ていねい／ふつう）
     st.i++; st.shown = false; st.pol = false; st.pick = null; st.mpick = null; st.played = false; st.retried = false; st.noteEdit = false;
-    if (st.i < st.queue.length) { if (ok) CJ.cheer(st.combo % 3 === 0 ? 'combo' : 'ok'); renderDrill(); return; }
-    CJ.cheer('done');   // 🌼 セット おわり
+    const more = st.i < st.queue.length, s0 = st;
+    // 🌼 v110：下 から ふぅ の シート。記録 は いま すぐ、画面 の きりかえ は「つぎ の カード へ」を おして から
+    const go = () => { if (st !== s0) return; renderDrill(); };
+    if (more) { CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], left: st.queue.length - st.i, onNext: go }); return; }
     const okSet = st.res.filter(r => r.ok).map(r => itemKey(r.o));
     st.hist.push({ round: st.round, said: okSet.length, total: st.res.length, okSet });
     // ひる／よる は1回目の結果を きょう の記録として残す
@@ -392,7 +399,7 @@
     const miss = st.res.length - okSet.length;
     st.phase = miss === 0 || st.round >= MAX_ROUND ? 'review' : 'roundEnd';
     if (st.phase === 'review') saveMarks();
-    renderDrill();
+    CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], last: true, onNext: go });
   }
   // 📋 その日 の ふりかえり 用：ひる／よる の カード ごと の ◎△✕ を 保存（1回目 の 点数 は そのまま）
   function saveMarks() {
@@ -402,6 +409,7 @@
     CJ.saveDailySlot(st.date, st.slot, { k: cur.k, r: cur.r, s: cur.s, x });
   }
   function renderRoundEnd() {
+    CJ.drillFocus(st.phase === 'roundEnd');
     const box = $('drill'), h = st.hist[st.hist.length - 1];
     const missItems = st.phase === 'review' ? st.items.filter(o => !st.hist.some(x => x.okSet.includes(itemKey(o)))) : st.res.filter(r => !r.ok).map(r => r.o);
     let html = '<h2>' + (st.phase === 'review' ? esc(t('pr.review')) + '：' + esc(st.title) : CIRC[h.round] + ' ' + esc(t('pr.roundEnd', { r: h.round }))) + '</h2>';
@@ -511,6 +519,17 @@
     const fq = qs.get('f'); if (fq && CJ.FOCUS_ICON[fq]) { st.focus = fq; renderDrill(); }   // 文法 から：話す・聞く・読む
   } else if (qs.get('review') && dueList().length) { renderMenu(); startDue(); }
   else renderMenu();
+  // 🗺 みちのり の 丸 → その わく まで スクロール して ひからせる（ホーム から #sl-lunch で 来た とき も）
+  function flashSlot(id) {
+    const el = document.getElementById(id); if (!el || $('menu').style.display === 'none') return;
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.mc-node[href^="#sl-"]'); if (!a) return;
+    e.preventDefault(); flashSlot(a.getAttribute('href').slice(1));
+  });
+  if (/^#sl-(lunch|night)$/.test(location.hash)) setTimeout(() => flashSlot(location.hash.slice(1)), 150);
 })();
 </script>
 </body>

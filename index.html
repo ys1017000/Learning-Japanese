@@ -116,11 +116,8 @@
   function renderToday() {
     const v = CJ.getData().daily[CJ.dateKey()] || {};
     $('homeLv').innerHTML = CJ.levelPickHtml();
-    // v87：ホーム は いま の じかん の ほう だけ（16時 まで ☀️ひる、それ以降 🌙よる）。タップ した 先 で ひる・よる どちら も えらべる
-    const sl = new Date().getHours() < 16 ? 'lunch' : 'night';
-    const x = sl === 'night' ? ((v.night && v.night.s) ? v.night : v.pat) : v[sl], done = x && x.s;
-    $('homeSlots').innerHTML = '<a class="slot' + (done ? ' done' : ' now') + '" href="practice.html" style="text-decoration:none; color:inherit;">' +
-      '<div class="nm">' + esc(t('slot.' + sl)) + (sl === 'lunch' ? ' ' + CJ.FOCUS_ICON[CJ.focusOf(CJ.dateKey())] : '') + '</div><div class="st" style="margin-bottom:0;">' + esc(done ? t('slot.done', { s: x.s[0], t: x.s[1] }) : t('slot.start')) + '</div></a>';
+    // v110：ひる → よる → ゴール を 道 で つないだ「みちのり」。タップ で きょう の れんしゅう の その わく へ
+    $('homeSlots').innerHTML = CJ.roadPath(CJ.dayPathNodes(v, true, k => 'practice.html' + (k === 'goal' ? '' : '#sl-' + k)));
   }
   // 🆕 まだ 見て いない おしらせ（news-data.js）。タップ で news.html、✕ で 見た こと に する
   function renderNews() {
