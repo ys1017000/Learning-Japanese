@@ -98,7 +98,9 @@
   }
 
   // 🔍 くわしく の 開け閉め（描き直して も そのまま）
-  const openSec = new Set(['more']);
+  // v121：「🔍 くわしく」は さいしょ は とじて いる（Duolingo の「Explain」の ように タップ で ひらく）。
+  // おなじ カード の あいだ だけ ひらいた ところ を おぼえる（カード が かわったら ぜんぶ とじる）
+  const openSec = new Set(); let openKey = '';
   document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.mo) { if (d.open) openSec.add(d.dataset.mo); else openSec.delete(d.dataset.mo); } }, true);
 
   // 📖 文法 の id と 🔁 型 の id の 対応（おなじ なら 型 の せつめい は はぶく）
@@ -113,6 +115,7 @@
   function moreHtml(x, f) {
     if (!window.CJ) return '';
     const esc = CJ.esc, t = CJ.t, T = window.CJ_TIPS, ja = CJ.lang() === 'ja', form = f || x.c;
+    if (openKey !== (x.key || x.c[0])) { openSec.clear(); openKey = x.key || x.c[0]; }
     const sec = (id, cls, head, sub, body) => body ? '<details class="mo-sec ' + cls + '" data-mo="' + id + '"' + (openSec.has(id) ? ' open' : '') + '><summary><b>' + esc(head) + '</b>' + (sub ? ' <span class="mo-sub">' + sub + '</span>' : '') + '</summary><div class="mo-body">' + body + '</div></details>' : '';
     // 🎨 ニュアンス
     const nu = CJ.nuanceOf ? CJ.nuanceOf(x.key) : '';
@@ -128,6 +131,9 @@
       sec('nu', 'mo-nu', t('mo.nu'), '', nuHtml) +
       sec('alt', 'mo-alt', t('mo.alt'), sw.length ? '<span class="ja">' + esc(sw.map(s => s.w).join('・')) + '</span>' : '', alt) +
       sec('gr', 'mo-gr', t('mo.gr'), rs.length ? esc(rs.map(r => ja ? CJ.jaText(r[5]).split(' ＝')[0] : r[2].split(' = ')[0]).join('・')) : '', rs.length ? rs.map(r => '<div class="mo-gr-item"><b>' + esc(ja ? CJ.jaText(r[5]) : r[2]) + '</b><div>' + esc(ja ? CJ.jaText(r[6]) : r[3]) + (r[4] ? ' <a href="grammar.html?g=' + r[4] + '">' + esc(t('ct.more')) + ' →</a>' : '') + '</div></div>').join('') : '') +
+      // 🗣️ はつおん：ローマ字・ふつう／ゆっくり・YouGlish
+      sec('pr', 'mo-pr', t('mo.pr'), '<span class="romaji">' + esc(form[1] || '') + '</span>', '<div class="mo-pr-r">' + esc(form[1] || '') + '</div><div>' + CJ.sayBtns(form[0]) + '</div><div class="muted mo-pr-tip">' + esc(t('mo.prTip')) + '</div>' +
+        '<a class="mo-link" target="_blank" rel="noopener" href="https://youglish.com/pronounce/' + encodeURIComponent(CJ.plain(form[2] || form[0])) + '/japanese">🎧 YouGlish ↗</a>') +
       sec('kata', 'mo-kata', t('mo.kata'), k ? esc(ja ? CJ.jaText(k[3]).split(' ＝')[0] : k[2].split(' — ')[0]) : '', k ? kataHtml(k, rs.some(r => r[0] === SAME[k[0]])) : '');
     if (!body) return '';
     return '<details class="mo-wrap" data-mo="more"' + (openSec.has('more') ? ' open' : '') + '><summary><b>' + esc(t('mo.title')) + '</b> <span class="mo-sub">' + esc(t('mo.subs')) + '</span></summary>' + body + '</details>';

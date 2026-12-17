@@ -19,6 +19,7 @@
   <div class="sa-tabs" role="tablist">
     <button type="button" role="tab" data-tab="stats" data-i18n="sa.stats"></button>
     <button type="button" role="tab" data-tab="ach" data-i18n="sa.ach"></button>
+    <button type="button" role="tab" data-tab="can" data-i18n="sa.can"></button>
   </div>
 
   <section id="paneStats">
@@ -37,6 +38,8 @@
     </div>
   </section>
 
+  <section id="paneCan" hidden><div id="saCan"></div></section>
+
   <section id="paneAch" hidden>
     <p class="muted" style="margin:0 0 0.8rem;" data-i18n="sa.achDesc"></p>
     <div id="saAch"></div>
@@ -52,6 +55,9 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="course-data.js"></script>
+<script src="course-data2.js"></script>
+<script src="course-data3.js"></script>
 <script src="common.js"></script>
 <script>
 /* 📊 きろく と 🏆 じっせき（v113）。あたらしい データ は つくらない：いま ある 記録（cj_data の history・learned など）から 毎回 計算 する */
@@ -148,15 +154,27 @@
 
   function setTab(tab) {
     document.querySelectorAll('.sa-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    $('paneStats').hidden = tab !== 'stats'; $('paneAch').hidden = tab !== 'ach';
-    if (history.replaceState) history.replaceState(null, '', tab === 'ach' ? '#ach' : location.pathname);
+    $('paneStats').hidden = tab !== 'stats'; $('paneAch').hidden = tab !== 'ach'; $('paneCan').hidden = tab !== 'can';
+    if (history.replaceState) history.replaceState(null, '', tab === 'stats' ? location.pathname : '#' + tab);
   }
   document.querySelector('.sa-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
-  function renderAll() { renderStats(); renderAch(); }
+  // 🎯 できる こと（v121）：コース の ユニット を おえる と ふえる。いま の 数 ＝ おえた ユニット
+  function renderCan() {
+    const C = window.CJ_COURSE; if (!C || !C.CANDO) { $('saCan').innerHTML = ''; return; }
+    const rec = CJ.courseRec(), done = C.UNITS.filter(u => C.unitDone(u, rec)).length, all = C.UNITS.length;
+    const ok = id => id === 'n5' ? C.UNITS.filter(u => u.lv === 'n5').every(u => C.unitDone(u, rec)) : (C.UNITS.find(u => u.id === id) && C.unitDone(C.UNITS.find(u => u.id === id), rec));
+    const nOf = id => id === 'n5' ? all : C.UNITS.findIndex(u => u.id === id) + 1;
+    let firstTodo = true;
+    $('saCan').innerHTML = '<div class="card can-head"><div class="can-score">🎯 <b>' + done + '</b><span>/ ' + all + '</span></div><p class="muted">' + esc(t('sa.canDesc')) + '</p>' +
+      '<a class="btn" href="course.html">📚 ' + esc(t('co.title')) + '</a></div>' +
+      '<div class="can-list">' + C.CANDO.map(c => { const got = ok(c[0]), next = !got && firstTodo; if (next) firstTodo = false;
+        return '<div class="can-row' + (got ? ' got' : '') + (next ? ' next' : '') + '"><span class="can-dot">' + (got ? '✓' : c[1]) + '</span><div><small>' + esc(t('co.unit', { n: nOf(c[0]) })) + (next ? ' · ' + esc(t('sa.canNext')) : '') + '</small><b>' + esc(CJ.lang() === 'en' ? c[2] : CJ.jaText(c[3])) + '</b></div></div>'; }).join('') + '</div>';
+  }
+  function renderAll() { renderStats(); renderAch(); renderCan(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();
-  setTab(location.hash === '#ach' ? 'ach' : 'stats');
+  setTab(location.hash === '#ach' ? 'ach' : location.hash === '#can' ? 'can' : 'stats');
 })();
 </script>
 </body>

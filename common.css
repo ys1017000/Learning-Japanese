@@ -1250,3 +1250,30 @@ body.dk .toast { border-radius: 14px; }
 .hub-btn { font-size: 1.15rem; padding: 0.9rem; }
 .card.hub-main { margin: 0; border-radius: 22px 0 22px 22px; }
 .card .hub-title { font-size: 1.55rem; }
+/* v121：🔗 英語 ⇔ 日本語 の ペア、🗣️ はつおん */
+.co-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 1rem; }
+.co-pair { min-height: 72px; border-radius: 16px; border: 2px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font: inherit; font-size: 1.05rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.4rem; }
+.co-pair .romaji { display: block; font-size: 0.75rem; font-style: italic; opacity: 0.8; order: -1; }
+.co-pair.sel { border-color: #7cc4fa; box-shadow: 0 0 0 3px rgba(124,196,250,0.35); }
+.co-pair.bad { border-color: #f87171; animation: co-shake 0.35s; }
+.co-pair.ok { opacity: 0.35; border-style: dashed; }
+.mo-pr-r { font-size: 1.1rem; font-style: italic; font-weight: 700; margin-bottom: 0.3rem; }
+.mo-pr-tip { font-size: 0.82rem; margin: 0.3rem 0; }
+@media (prefers-reduced-motion: reduce) { .co-pair.bad { animation: none; } }
+/* 🎯 できる こと（stats.html#can） */
+.sa-tabs { grid-template-columns: repeat(3, 1fr); }
+.sa-tabs button { font-size: 0.9rem; }
+.can-head { text-align: center; }
+.can-score { font-size: 1rem; color: var(--text-muted); }
+.can-score b { font-size: 3.4rem; color: var(--text); margin: 0 0.3rem; }
+.can-list { position: relative; padding-left: 4px; }
+.can-list::before { content: ''; position: absolute; left: 28px; top: 20px; bottom: 20px; width: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); }
+.can-row { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0; }
+.can-dot { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--dk-panel, #222); border: 3px solid rgba(255,255,255,0.1); filter: grayscale(0.8); opacity: 0.7; z-index: 1; }
+.can-row small { display: block; color: var(--text-muted); font-weight: 800; font-size: 0.75rem; }
+.can-row b { font-size: 1.02rem; color: var(--text-muted); }
+.can-row.got .can-dot { filter: none; opacity: 1; background: linear-gradient(160deg, #22c55e, #15803d); color: #fff; font-weight: 900; border-color: rgba(255,255,255,0.3); }
+.can-row.got b { color: var(--text); }
+.can-row.next .can-dot { filter: none; opacity: 1; border-color: #7cc4fa; box-shadow: 0 0 0 4px rgba(124,196,250,0.2); }
+.can-row.next b { color: var(--text); }
+.co-canlink { display: inline-block; margin-top: 0.5rem; text-decoration: none; }

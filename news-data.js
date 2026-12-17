@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v121', d: [2026, 12, 18], icon: '🎯', link: 'stats.html#can',
+      title: '"Can do" list, matching pairs, tidy "More"', titleJa: '「できる こと」・ペア の もんだい・くわしく',
+      text: 'New 🎯 Can do tab (tap 🔥 at the top): see what you can do with your Japanese as you finish course units. New question: tap the matching English and Japanese pairs. "🔍 More" is now closed until you tap it — open nuance, grammar, pronunciation and more one by one. Romaji on/off in Settings now works in the course too.',
+      textJa: 'あたらしい 🎯 できる こと（みぎ うえ の 🔥 から）：コース の ユニット を おえる と、 にほんご で できる こと が わかります。 あたらしい もんだい：えいご と にほんご の ペア を タップ。「🔍 くわしく」は タップ する まで とじて います。 ニュアンス・ぶんぽう・はつおん など を ひとつ ずつ ひらけます。 せってい の ローマ{字|じ} の オン・オフ が コース でも つかえる よう に なりました。' },
     { id: 'v120', d: [2026, 12, 18], icon: '🏠', link: 'index.html',
       title: 'New home: tabs on the right', titleJa: 'ホーム が タブ に なりました',
       text: 'The home screen is now one card with tabs on the right: 📚 Course, 🔥 Today, 🍵 Culture and 🎯 Practice. "Continue" in the Course tab starts your next lesson right away.',

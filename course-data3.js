@@ -249,6 +249,25 @@
   C.UNITS = ORDER.map(id => byId[id]).filter(Boolean);
   C.UNITS.forEach(u => { u.lv = u.lv || 'n5'; });
   // N4 より の ことば が おおい レッスン は「おまけ」（やらなくても つぎ に すすめる）
+  // 🎯 できる こと（v121）：この ユニット を おえる と できる こと。きろく ページ の「できる こと」に 出る
+  C.CANDO = [
+    ['u1', '🔤', 'Read hiragana', 'ひらがな が よめる'],
+    ['u3', '👋', 'Greet people, say thank you and sorry', 'あいさつ・おれい・あやまる こと が できる'],
+    ['u4', '💴', 'Count, pay and tell the time', 'かず・おかね・じかん が わかる'],
+    ['g1', '🙋', 'Introduce yourself', 'じこしょうかい が できる'],
+    ['u9', '☕', 'Order at a café', 'カフェ で ちゅうもん できる'],
+    ['g3', '🍜', 'Talk about your day', 'まいにち の こと を はなせる'],
+    ['g4', '⏪', 'Talk about yesterday', '{昨日|きのう} の こと を はなせる'],
+    ['u14', '🧭', 'Ask the way', 'みち を きける'],
+    ['g6', '🤝', 'Invite a friend', 'ともだち を さそえる'],
+    ['g7', '🙏', 'Ask someone to do something politely', 'ていねい に おねがい できる'],
+    ['g8', '💬', 'Chat casually with friends', 'ともだち と ふつう に はなせる'],
+    ['g10', '❓', 'Ask all kinds of questions', 'いろいろ な しつもん が できる'],
+    ['u20', '🛍️', 'Shop and travel in Japan', 'にほん で かいもの と りょこう が できる'],
+    ['n5', '🏆', 'N5 complete — the first big goal!', 'N5 クリア — さいしょ の おおきな ゴール！']
+  ];
+  // ユニット を おえた か（おまけ を のぞく レッスン ＋ まとめ テスト）。rec = cj_data.course
+  C.unitDone = (u, rec) => u.lessons.every(l => l.opt || rec[u.id + '.' + l.id]) && !!rec[u.id + '.t'];
   const OPT = { 'u16.l4': 1, 'u17.l1': 1, 'u17.l3': 1, 'u19.l3': 1, 'u20.l3': 1 };
   C.UNITS.forEach(u => u.lessons.forEach(l => { if (OPT[u.id + '.' + l.id]) { l.opt = true; l.lv = 'n4'; } }));
 })();

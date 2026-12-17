@@ -23,7 +23,6 @@
     <div class="setting-row"><label for="optLvMix" data-i18n="lv.mix"></label><input type="checkbox" id="optLvMix"></div>
     <p class="muted" style="font-size:0.78rem;" data-i18n="set.levelHelp"></p>
     <div class="setting-row"><span data-i18n="set.theme"></span><span class="seg" id="themeSeg"><button data-theme="night" data-i18n="theme.night"></button><button data-theme="pink" data-i18n="theme.pink"></button><button data-theme="matcha" data-i18n="theme.matcha"></button><button data-theme="sky" data-i18n="theme.sky"></button></span></div>
-    <div class="setting-row"><span data-i18n="set.coRomaji"></span><span class="seg" id="coRomajiSeg"><button data-v="auto" data-i18n="set.coRomaji.auto"></button><button data-v="on" data-i18n="set.coRomaji.on"></button><button data-v="off" data-i18n="set.coRomaji.off"></button></span></div>
     <div class="setting-row"><span data-i18n="set.dailyN"></span><span class="seg" id="dailyNSeg"><button data-n="5">5</button><button data-n="8">8</button><button data-n="10">10</button><button data-n="15">15</button></span></div>
     <div class="setting-row"><span data-i18n="set.quizN"></span><span class="seg" id="quizNSeg"><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button><button data-n="20">20</button></span></div>
     <div class="setting-row"><span data-i18n="set.secs"></span><span class="seg" id="secsSeg"><button data-secs="3"></button><button data-secs="5"></button><button data-secs="8"></button></span></div>
@@ -92,13 +91,11 @@
     document.querySelectorAll('#vsrcSeg button').forEach(b => b.classList.toggle('active', b.dataset.vs === (p.voiceSrc || 'yoh')));
     document.querySelectorAll('#vmodeSeg button').forEach(b => b.classList.toggle('active', b.dataset.vm === (p.voiceMode || 'natural')));
     renderVoices();
-    document.querySelectorAll('#coRomajiSeg button').forEach(b => b.classList.toggle('active', b.dataset.v === (CJ.getPrefs().coRomaji || 'auto')));
     document.querySelectorAll('#dailyNSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === CJ.dailyN()));
     document.querySelectorAll('#quizNSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === CJ.quizN()));
     document.querySelectorAll('#secsSeg button').forEach(b => { b.textContent = t('secs', { n: b.dataset.secs }); b.classList.toggle('active', Number(b.dataset.secs) === CJ.drillSecs()); });
   }
   $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('theme', b.dataset.theme); renderSettings(); } });
-  $('coRomajiSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('coRomaji', b.dataset.v); renderSettings(); } });
   $('dailyNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('dailyN', Number(b.dataset.n)); renderSettings(); } });
   $('quizNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('quizN', Number(b.dataset.n)); renderSettings(); } });
   $('secsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('drillSecs', Number(b.dataset.secs)); renderSettings(); } });
