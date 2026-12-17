@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v120', d: [2026, 12, 18], icon: '🏠', link: 'index.html',
+      title: 'New home: tabs on the right', titleJa: 'ホーム が タブ に なりました',
+      text: 'The home screen is now one card with tabs on the right: 📚 Course, 🔥 Today, 🍵 Culture and 🎯 Practice. "Continue" in the Course tab starts your next lesson right away.',
+      textJa: 'ホーム は みぎ の タブ で きりかえる 1まい の カード に なりました：📚 コース・🔥 きょう・🍵 ぶんか・🎯 れんしゅう。 コース の「つづき から」で つぎ の レッスン が すぐ はじまります。' },
     { id: 'v119', d: [2026, 12, 18], icon: '✏️', link: 'course.html',
       title: 'Course: grammar & kanji units', titleJa: 'コース：ぶんぽう と かんじ の ユニット',
       text: 'The course now has 36 N5 units. New ✏️ grammar units (X は Y です, あります, ます / ません / ました, describing words, たい, て-form, casual talk, counting, questions) start with a short point, then you build sentences from word tiles and fill in particles. New ✍️ kanji units teach about 100 basic kanji. A few harder lessons are marked "N4 · bonus" — you can skip them.',

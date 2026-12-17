@@ -357,6 +357,16 @@
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);
+  // ホーム の「つづき から」：course.html#go=ユニット|レッスン で すぐ はじめる（ひらいて いる とき だけ）
+  const go = /^#go=([a-z0-9]+)\|([a-z0-9]+)$/.exec(location.hash);
+  if (go) {
+    history.replaceState(null, '', location.pathname);
+    const ui = C.UNITS.findIndex(u => u.id === go[1]), u = C.UNITS[ui];
+    if (u && unitOpen(ui)) {
+      const j = u.lessons.findIndex(l => l.id === go[2]);
+      if (go[2] === 'test' ? testOpen(u) : j >= 0 && lessonOpen(u, j)) { openUnit = u.id; start(u.id, go[2], 'lesson'); return; }
+    }
+  }
   render();
 })();
 </script>

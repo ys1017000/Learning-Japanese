@@ -17,20 +17,31 @@
 
 <main class="container">
   <div id="homeNews"></div>
-  <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
-  <div id="homeStart"></div>
-  <div class="card">
-    <h2 data-i18n="home.today"></h2>
-    <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
-    <div id="homeSlots"></div>
+  <!-- v120：ホーム の まん中 は タブ で きりかえる 1まい の カード（📚 コース ／ 🔥 きょう ／ 🍵 カルチャー ／ 🎯 じゆう に れんしゅう） -->
+  <div class="hub" id="hub">
+    <div class="card hub-main">
+      <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
+      <div class="hub-panel" data-pane="course" id="homeStart"></div>
+      <div class="hub-panel" data-pane="today" hidden>
+        <h2 data-i18n="home.today"></h2>
+        <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
+        <div id="homeSlots"></div>
+      </div>
+      <div class="hub-panel home-cult" data-pane="cult" id="homeCult" hidden></div>
+      <div class="hub-panel home-nav" data-pane="free" id="homeNav" hidden>
+        <h2 data-i18n="nav.pick"></h2>
+        <div id="homeCats"></div>
+      </div>
+    </div>
+    <div class="hub-tabs" role="tablist" aria-label="Home">
+      <button type="button" role="tab" class="hub-tab" data-tab="course"><span>📚</span><small data-i18n="hub.course"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="today"><span>🔥</span><small data-i18n="hub.today"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="cult"><span>🍵</span><small data-i18n="hub.cult"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="free"><span>🎯</span><small data-i18n="hub.free"></small></button>
+      <a class="hub-tab hub-gear" href="settings.html" aria-label="Settings"><span>⚙️</span></a>
+    </div>
   </div>
-
-  <div class="card home-cult" id="homeCult"></div>
-
-  <div class="card home-nav" id="homeNav">
-    <h2 data-i18n="nav.pick"></h2>
-    <div id="homeCats"></div>
-  </div>
+  <div id="homeLvUp"></div>
 
   <p class="muted home-note" data-i18n="home.notPerfect"></p>
 
@@ -115,9 +126,18 @@
     if (C) {
       const all = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt).length + 1, 0), done = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt && r[u.id + '.' + l.id]).length + (r[u.id + '.t'] ? 1 : 0), 0);
       const starN = Object.keys(r).reduce((n, k) => n + r[k].s, 0);
-      box.innerHTML = '<div class="card home-course"><h2>📚 ' + esc(t('co.title')) + ' <span style="float:right; color:#fbbf24;">' + starN + ' ★</span></h2>' +
-        '<p class="muted">' + esc(t('co.homeDesc')) + '</p><div class="progress"><div style="width:' + Math.round(done / all * 100) + '%"></div></div>' +
-        '<a class="btn" href="course.html">' + esc(done ? t('co.done', { a: done, b: all }) + ' → ' : t('co.start')) + '</a></div>' + CJ.levelUpHtml();
+      // つぎ に やる レッスン（コース の 地図 と おなじ 考え方：ならび順 に 見て、まだ の いちばん 最初）
+      let next = null;
+      C.UNITS.some(u => { const l = u.lessons.find(x => !x.opt && !r[u.id + '.' + x.id]); if (l) { next = [u, l]; return true; } if (!r[u.id + '.t']) { next = [u, null]; return true; } return false; });
+      const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = Math.round(done / all * 100);
+      const R = 34, L2 = 2 * Math.PI * R;
+      box.innerHTML = '<div class="hub-hero"><div class="hub-txt"><div class="hub-sub">⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })) + '</div>' +
+        '<h2 class="hub-title">📚 ' + esc(t('co.title')) + '</h2>' +
+        '<p class="muted hub-desc">' + esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')) + '</p></div>' +
+        '<svg class="hub-ring" viewBox="0 0 80 80" aria-label="' + pct + '%"><circle cx="40" cy="40" r="' + R + '" class="hub-ring-bg"/><circle cx="40" cy="40" r="' + R + '" class="hub-ring-fg" stroke-dasharray="' + (L2 * pct / 100).toFixed(1) + ' ' + L2.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+        '<text x="40" y="45" text-anchor="middle">' + pct + '%</text></svg></div>' +
+        '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>';
+      $('homeLvUp').innerHTML = CJ.levelUpHtml();
       return;
     }
     if (!CJ.startActive()) { box.innerHTML = CJ.levelUpHtml(); return; }
@@ -127,7 +147,16 @@
       '<a class="btn" href="start.html#s' + next + '">' + esc(t('st0.cont', { n: next, s: t('st0.' + ['kana', 'basic', 'words', 'sent'][next - 1]) })) + '</a>' +
       '<button type="button" class="tiny-btn" data-start-skip style="display:block; margin:0.6rem auto 0;">' + esc(t('st0.skip')) + '</button></div>';
   }
-  function renderAll() { renderNews(); renderHello(); renderStart(); renderToday(); renderCult(); }
+  // タブ（えらんだ タブ は 設定 に のこす。バックアップ には 入らない）
+  const TABS = ['course', 'today', 'cult', 'free'];
+  function setTab(tb) {
+    if (!TABS.includes(tb)) tb = 'course';
+    document.querySelectorAll('.hub-panel').forEach(el => { el.hidden = el.dataset.pane !== tb; });
+    document.querySelectorAll('.hub-tab[data-tab]').forEach(b => { const on = b.dataset.tab === tb; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $('hub').dataset.tab = tb;
+  }
+  document.querySelector('.hub-tabs').addEventListener('click', e => { const b = e.target.closest('.hub-tab[data-tab]'); if (!b) return; CJ.setPref('homeTab', b.dataset.tab); setTab(b.dataset.tab); });
+  function renderAll() { renderNews(); renderHello(); renderStart(); renderToday(); renderCult(); setTab(CJ.getPrefs().homeTab); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

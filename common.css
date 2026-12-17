@@ -1218,3 +1218,35 @@ body.dk .toast { border-radius: 14px; }
 .co-after { margin-top: 0.6rem; }
 .co-intro p { line-height: 1.6; }
 .co-intro-h { font-weight: 900; font-size: 1.05rem; margin-bottom: 0.3rem; }
+
+/* ===== v120：ホーム の タブ カード（右 に タブ、左 に 中身） ===== */
+.hub { display: flex; align-items: stretch; margin-bottom: 1rem; --hub-c: var(--primary); }
+.hub[data-tab="today"] { --hub-c: #f59e0b; }
+.hub[data-tab="cult"] { --hub-c: #34d399; }
+.hub[data-tab="free"] { --hub-c: #60a5fa; }
+.hub-main { flex: 1; min-width: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px 0 22px 22px; padding: 1rem 1rem 1.1rem;
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--hub-c) 16%, transparent), transparent 55%); }
+.hub-main .fuu-hello { margin: 0 0 0.6rem; }
+.hub-main .fh-bubble { font-size: 0.9rem; }
+.hub-panel > h2 { margin-top: 0.2rem; }
+.hub-panel.home-cult, .hub-panel.home-nav { background: none; border: none; box-shadow: none; padding: 0; margin: 0; }
+.hub-tabs { width: 58px; flex: 0 0 58px; display: flex; flex-direction: column; gap: 0; }
+.hub-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 68px; border: 1px solid var(--border); border-left: none;
+  background: rgba(255,255,255,0.04); color: var(--text-muted); font: inherit; cursor: pointer; text-decoration: none; border-radius: 0 16px 16px 0; margin-bottom: 4px; }
+.hub-tab span { font-size: 1.5rem; line-height: 1; filter: grayscale(0.6); opacity: 0.75; }
+.hub-tab small { font-size: 0.6rem; font-weight: 800; }
+.hub-tab.on { background: color-mix(in srgb, var(--hub-c) 28%, var(--dk-panel, #222)); color: var(--text); border-color: color-mix(in srgb, var(--hub-c) 60%, transparent); }
+.hub-tab.on span { filter: none; opacity: 1; }
+.hub-gear { min-height: 52px; }
+.hub-hero { display: flex; align-items: center; gap: 0.8rem; margin: 0.2rem 0 0.9rem; }
+.hub-txt { flex: 1; min-width: 0; }
+.hub-sub { font-size: 0.8rem; font-weight: 800; color: #fbbf24; }
+.hub-title { font-size: 1.6rem; margin: 0.15rem 0; }
+.hub-desc { margin: 0; font-size: 0.9rem; }
+.hub-ring { width: 92px; height: 92px; flex: 0 0 92px; }
+.hub-ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 8; }
+.hub-ring-fg { fill: none; stroke: var(--hub-c); stroke-width: 8; stroke-linecap: round; }
+.hub-ring text { fill: var(--text); font-size: 17px; font-weight: 900; }
+.hub-btn { font-size: 1.15rem; padding: 0.9rem; }
+.card.hub-main { margin: 0; border-radius: 22px 0 22px 22px; }
+.card .hub-title { font-size: 1.55rem; }
