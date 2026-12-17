@@ -1121,3 +1121,70 @@ body.dk .toast { border-radius: 14px; }
 .home-start h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .home-start .progress { margin: 0.5rem 0 0.8rem; }
 .sa-lvpc { float: right; color: #fbbf24; }
+
+/* ===== 📚 コース（course.html, v117） ===== */
+.co-head .co-gauge { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+.co-head .co-gauge b { font-size: 1.8rem; color: #fbbf24; }
+.co-head .co-gauge span { color: var(--text-muted); font-weight: 700; }
+.co-head .progress { margin-bottom: 0.9rem; }
+.co-note { font-size: 0.82rem; margin: 0.7rem 0 0; }
+.co-unit { padding: 0.4rem 0.9rem; }
+.co-uhead { width: 100%; display: flex; align-items: center; gap: 0.7rem; background: none; border: none; color: var(--text); font: inherit; padding: 0.6rem 0; cursor: pointer; text-align: left; }
+.co-uic { font-size: 1.8rem; width: 2.4rem; text-align: center; }
+.co-ut { flex: 1; display: flex; flex-direction: column; }
+.co-ut small { color: var(--text-muted); font-weight: 700; font-size: 0.75rem; }
+.co-ut b { font-size: 1.1rem; }
+.co-un { color: var(--text-muted); font-weight: 800; font-size: 0.85rem; }
+.co-unit.locked .co-ut b { opacity: 0.6; }
+.co-unit.done .co-un { color: #6ee7a8; }
+.co-ud { font-size: 0.85rem; margin: 0 0 0.6rem; }
+.co-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 0.4rem; padding-bottom: 0.8rem; }
+.co-node { background: none; border: none; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 0.3rem; }
+.co-node[disabled] { cursor: default; }
+.co-circle { width: 86px; height: 86px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 900;
+  background: rgba(255,255,255,0.07); border: 5px solid rgba(255,255,255,0.12); }
+.co-node.open .co-circle { background: var(--btn-grad, var(--primary)); border-color: rgba(255,255,255,0.35); color: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,0.06), 0 8px 22px var(--btn-glow, transparent); }
+.co-node.done .co-circle { background: linear-gradient(160deg, #22c55e, #15803d); border-color: rgba(255,255,255,0.3); color: #fff; }
+.co-node.test .co-circle { border-radius: 26px; }
+.co-node.locked .co-circle { opacity: 0.45; font-size: 1.4rem; }
+.co-nn { font-weight: 800; font-size: 0.85rem; text-align: center; line-height: 1.3; }
+.co-stars { color: #fbbf24; letter-spacing: 2px; font-size: 0.9rem; min-height: 1.1em; }
+.co-stars i, .co-endstars i { font-style: normal; color: rgba(255,255,255,0.2); }
+.co-skip { text-align: center; padding: 0.6rem; border: 1px dashed var(--border); border-radius: 14px; margin-bottom: 0.8rem; }
+.co-skip p { font-size: 0.85rem; margin: 0 0 0.5rem; color: var(--text-muted); }
+.co-q { padding-top: 0.2rem; }
+.co-ins { display: flex; align-items: center; gap: 0.8rem; border-radius: 999px; padding: 0.7rem 1rem; background: rgba(255,255,255,0.07); border: 1px solid var(--border); font-weight: 700; margin: 0.4rem 0 1.2rem; }
+.co-ins-ic { font-size: 1.6rem; }
+.co-play { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; border: none; background: linear-gradient(160deg, #f43f5e, #e0517a); color: #ffd54a; font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 16px rgba(244,63,94,0.35); }
+.co-big { text-align: center; font-size: 3.6rem; font-weight: 900; line-height: 1.2; margin: 0.2rem 0 0.4rem; }
+.co-big.co-bigw { font-size: 2rem; display: flex; flex-direction: column; align-items: center; }
+.co-big.co-en { font-size: 1.6rem; }
+.co-big .romaji, .co-opt .romaji { display: block; font-size: 0.85rem; font-style: italic; font-weight: 600; opacity: 0.85; }
+.co-opts { margin-top: 1rem; }
+.co-opt { text-align: center; justify-content: center; flex-direction: column; min-height: 3.6rem; font-size: 1.15rem; }
+.co-kana { font-size: 1.8rem; }
+.co-match { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+.co-mrow { display: flex; gap: 0.8rem; align-items: center; }
+.co-mplay { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; border: none; color: #ffd54a; font-size: 1.5rem; cursor: pointer; }
+.co-mword { flex: 1; min-height: 64px; border-radius: 999px; border: 2px solid transparent; color: #fff; font: inherit; font-size: 1.1rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.3rem 1rem; }
+.co-mword small { font-size: 0.85rem; opacity: 0.9; }
+.co-mplay.c0, .co-mword.c0 { background: #7e3fb0; } .co-mplay.c1, .co-mword.c1 { background: #0e6a85; } .co-mplay.c2, .co-mword.c2 { background: #9a3f2a; }
+.co-mplay.sel { box-shadow: 0 0 0 4px #ffd54a; }
+.co-mplay.ok, .co-mword.ok { background: #15803d; color: #fff; opacity: 0.9; }
+.co-mword.bad { border-color: #f87171; animation: co-shake 0.35s; }
+.shake { animation: co-shake 0.35s; }
+@keyframes co-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.co-qrow { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+.co-hint { font-size: 1.2rem; font-weight: 800; }
+.co-slots { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; position: relative; padding-right: 44px; }
+.co-blank { font-size: 1.4rem; letter-spacing: 4px; color: var(--text-muted); }
+.co-bs { position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: none; border: 1px solid var(--border); color: var(--text); border-radius: 10px; font-size: 1.1rem; padding: 0.3rem 0.5rem; cursor: pointer; }
+.co-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 1.2rem 0; }
+.co-tile { min-width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); font-size: 1.6rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0.4rem; }
+.co-tile.on { background: rgba(255,255,255,0.14); cursor: default; }
+.co-tile[disabled] { opacity: 0.25; }
+.co-check { margin-top: 0.4rem; }
+.co-end { text-align: center; }
+.co-endstars { font-size: 2.4rem; color: #fbbf24; letter-spacing: 6px; margin: 0.3rem 0; }
+.home-course .progress { margin: 0.5rem 0 0.8rem; }
+@media (prefers-reduced-motion: reduce) { .co-mword.bad, .shake { animation: none; } }

@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v117', d: [2026, 12, 18], icon: '📚', link: 'course.html',
+      title: 'New: 📚 Course — learn step by step', titleJa: 'あたらしい：📚 コース — じゅんばん に まなぶ',
+      text: 'Learn Japanese from zero in units: hiragana, katakana, greetings, numbers, people & family. Each lesson has about 10 questions — match sounds and words, listen and choose, and build words from letters. Finish a unit to open the next one, or take the 🚀 skip test. Everything else in the app is still here.',
+      textJa: 'ゼロ から ユニット で まなべます：ひらがな・カタカナ・あいさつ・かず・ひと と かぞく。 1つ の レッスン は だいたい 10もん。 おと と ことば を くみあわせる・きいて えらぶ・もじ を ならべて ことば を つくる。 ユニット を おえる と つぎ が ひらきます。 🚀 とびきゅう テスト も あります。 いま まで の れんしゅう も ぜんぶ その まま です。' },
     { id: 'v116', d: [2026, 12, 18], icon: '🌱', link: 'start.html',
       title: 'First steps + level-up', titleJa: 'はじめの いっぽ と レベル アップ',
       text: 'New to Japanese? 🌱 First steps has 4 small steps before N5: hiragana, numbers & greetings, first words and short sentences — each with a mini quiz. When you have done most of your level (80%), the app asks if you want to move up. You decide.',

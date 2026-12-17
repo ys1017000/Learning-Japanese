@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Course – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#1f0f47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="coBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="course-data.js"></script>
+<script src="level-data.js"></script>
+<script src="data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* 📚 コース（v117）：ユニット → レッスン（10もん）→ ★。
+   出題：🔀 音 と ことば を くみあわせる ／ 👂 きいて えらぶ ／ 🧩 もじ を ならべる ／ 🔤 いみ ⇔ 日本語。
+   まちがえた 問題 は 最後 に もう いちど（★ は 1かいめ の まちがい で きまる）。
+   ロック：前 の ユニット を おえる と つぎ が ひらく。🚀 とびきゅう テスト（8わり）で 先 に すすめる */
+(function () {
+  const C = window.CJ_COURSE, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const tx = (o, k) => CJ.lang() === 'en' ? o[k] : o[k + 'Ja'];
+  const nameOf = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa);
+  const keyOf = (u, l) => u.id + '.' + (l === 'test' ? 't' : l.id);
+  let L = null, openUnit = null;   // L：いま の レッスン
+
+  // ---- きろく と ロック ----
+  const rec = () => CJ.courseRec();
+  const stars = (u, l) => { const r = rec()[keyOf(u, l)]; return r ? r.s : 0; };
+  const lessonDone = (u, l) => !!rec()[keyOf(u, l)];
+  const unitDone = u => u.lessons.every(l => lessonDone(u, l)) && lessonDone(u, 'test');
+  const unitOpen = i => i === 0 || unitDone(C.UNITS[i - 1]);
+  const lessonOpen = (u, j) => j === 0 || lessonDone(u, u.lessons[j - 1]);
+  const testOpen = u => u.lessons.every(l => lessonDone(u, l));
+  const showRomaji = () => { const p = CJ.getPrefs().coRomaji; return p === 'on' || (p !== 'off' && !unitDone(C.UNITS[0])); };
+
+  // ---- 問題 を つくる ----
+  const fOf = w => [w[0], w[1], w[2]];
+  const wordsOf = ls => ls.reduce((a, l) => a.concat(l.w || []), []);
+  const kanaOf = ls => ls.reduce((a, l) => a.concat(l.k || []), []);
+  const pickN = (arr, n, not) => CJ.shuffle(arr.filter(x => x !== not && (!not || x[0] !== not[0]))).slice(0, n);
+  const TILE_MAX = 8;
+  function makeQs(lessons, n, unitLessons) {
+    const K = kanaOf(lessons), W = wordsOf(lessons), Kall = kanaOf(unitLessons).concat(K), Wall = wordsOf(unitLessons).concat(W);
+    const out = [], plan = [];
+    if (K.length) plan.push('kmatch', 'kpick', 'klisten', 'kpick', 'klisten', 'kmatch', 'kpick', 'klisten');
+    if (W.length) plan.push('ja2en', 'listen', 'match', 'en2ja', 'tiles', 'listen', 'ja2en', 'tiles', 'match', 'en2ja');
+    const order = K.length && W.length ? CJ.shuffle(plan) : plan;
+    let kq = CJ.shuffle(K), wq = CJ.shuffle(W);
+    const nextK = () => { if (!kq.length) kq = CJ.shuffle(K); return kq.pop(); };
+    const nextW = () => { if (!wq.length) wq = CJ.shuffle(W); return wq.pop(); };
+    for (let i = 0; out.length < n && i < order.length * 3; i++) {
+      const kind = order[i % order.length];
+      if (kind === 'kmatch') { const set = pickN(K, Math.min(4, K.length)); if (set.length >= 3) out.push({ kind, set: set.map(k => ({ say: k[0], ja: k[0], lab: k[1] })) }); }
+      else if (kind === 'kpick') { const x = nextK(); out.push({ kind, x, opts: CJ.shuffle([x[1]].concat(pickN(Kall, 3, x).map(k => k[1]).filter((v, i, a) => v !== x[1] && a.indexOf(v) === i)).slice(0, 4)), ans: x[1] }); }
+      else if (kind === 'klisten') { const x = nextK(); out.push({ kind, x, opts: CJ.shuffle([x].concat(pickN(Kall, 3, x))).map(k => k[0]), ans: x[0] }); }
+      else if (kind === 'match') { const set = pickN(W, Math.min(3, W.length)); if (set.length >= 3) out.push({ kind, set: set.map(w => ({ say: w[0], ja: w, lab: w[3] })) }); }
+      else if (kind === 'tiles') {
+        const x = nextW(), chars = Array.from(x[0].replace(/\s+/g, '').replace(/[？！。、]/g, ''));
+        if (chars.length > TILE_MAX || !Wall.length) { out.push(mk('listen', x, Wall)); continue; }
+        const pool = Array.from(new Set(Wall.map(w => w[0].replace(/\s+/g, '')).join('').replace(/[？！。、ー]/g, '')));
+        const extra = CJ.shuffle(pool.filter(c => !chars.includes(c))).slice(0, chars.length <= 3 ? 2 : 3);
+        out.push({ kind, x, ans: chars.join(''), tiles: CJ.shuffle(chars.concat(extra).map((c, i) => ({ c, i }))) });
+      }
+      else out.push(mk(kind, nextW(), Wall));
+    }
+    return out.slice(0, n);
+  }
+  function mk(kind, x, Wall) { const others = pickN(Wall, 3, x); return { kind, x, opts: CJ.shuffle([x].concat(others)), ans: x }; }
+
+  // ---- 表示 ----
+  const jaShow = (f, tap) => '<span class="ja">' + (tap ? CJ.jaTapHtml(f) : CJ.jaHtml(f)) + '</span>' + (showRomaji() && f[1] ? '<small class="romaji">' + esc(f[1]) + '</small>' : '');
+  const ins = (icon, key) => '<div class="co-ins"><span class="co-ins-ic">' + icon + '</span><span>' + esc(t(key)) + '</span></div>';
+  const playBig = say => '<button type="button" class="co-play" data-say="' + esc(say) + '" aria-label="' + esc(t('say.play')) + '">▶</button>';
+
+  function mapHtml() {
+    const all = C.UNITS.reduce((n, u) => n + u.lessons.length + 1, 0), done = Object.keys(rec()).filter(k => C.UNITS.some(u => k.indexOf(u.id + '.') === 0)).length;
+    const starN = Object.keys(rec()).reduce((n, k) => n + rec()[k].s, 0);
+    // つぎ に やる レッスン
+    let next = null;
+    C.UNITS.some((u, i) => { if (!unitOpen(i)) return true; const j = u.lessons.findIndex((l, j) => !lessonDone(u, l)); if (j >= 0) { next = [u, u.lessons[j]]; return true; } if (!lessonDone(u, 'test')) { next = [u, 'test']; return true; } return false; });
+    let h = '<div class="card co-head"><div class="co-gauge"><b>' + starN + ' ★</b><span>' + esc(t('co.done', { a: done, b: all })) + '</span></div>' +
+      '<div class="progress"><div style="width:' + Math.round(done / all * 100) + '%"></div></div>' +
+      (next ? '<button class="btn" data-start="' + next[0].id + '|' + (next[1] === 'test' ? 'test' : next[1].id) + '">▶ ' + esc(t('co.cont', { u: nameOf(next[0]), l: next[1] === 'test' ? t('co.test') : nameOf(next[1]) })) + '</button>' : '<p style="text-align:center; margin:0;">🎉 ' + esc(t('co.allDone')) + '</p>') +
+      '<p class="muted co-note">' + esc(t('co.note')) + '</p></div>';
+    if (openUnit === null) { const nu = next ? next[0].id : C.UNITS[0].id; openUnit = nu; }
+    C.UNITS.forEach((u, i) => {
+      const open = unitOpen(i), nDone = u.lessons.filter(l => lessonDone(u, l)).length + (lessonDone(u, 'test') ? 1 : 0), isOpen = openUnit === u.id;
+      h += '<section class="card co-unit' + (open ? '' : ' locked') + (unitDone(u) ? ' done' : '') + '">' +
+        '<button type="button" class="co-uhead" data-unit="' + u.id + '" aria-expanded="' + isOpen + '"><span class="co-uic">' + (open ? u.icon : '🔒') + '</span>' +
+        '<span class="co-ut"><small>' + esc(t('co.unit', { n: i + 1 })) + '</small><b>' + esc(nameOf(u)) + '</b></span><span class="co-un">' + nDone + '/' + (u.lessons.length + 1) + ' ' + (isOpen ? '▴' : '▾') + '</span></button>';
+      if (isOpen) {
+        h += '<p class="muted co-ud">' + esc(CJ.lang() === 'en' ? u.d : CJ.jaText(u.dJa)) + '</p>';
+        if (!open) h += '<div class="co-skip"><p>' + esc(t('co.lockedMsg')) + '</p><button class="btn" data-skip="' + u.id + '">🚀 ' + esc(t('co.skipBtn')) + '</button></div>';
+        h += '<div class="co-grid">' + u.lessons.map((l, j) => nodeHtml(u, l, open && lessonOpen(u, j), j + 1)).join('') + nodeHtml(u, 'test', open && testOpen(u), '📝') + '</div>';
+      }
+      h += '</section>';
+    });
+    return h;
+  }
+  function nodeHtml(u, l, open, label) {
+    const s = stars(u, l), done = lessonDone(u, l), name = l === 'test' ? t('co.test') : nameOf(l);
+    return '<button type="button" class="co-node' + (done ? ' done' : open ? ' open' : ' locked') + (l === 'test' ? ' test' : '') + '"' + (open || done ? ' data-start="' + u.id + '|' + (l === 'test' ? 'test' : l.id) + '"' : ' disabled') + '>' +
+      '<span class="co-circle">' + (done || open ? esc(String(label)) : '🔒') + '</span><span class="co-nn">' + esc(name) + '</span>' +
+      '<span class="co-stars" aria-label="' + s + ' stars">' + (done ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '&nbsp;') + '</span></button>';
+  }
+
+  function qHtml() {
+    const q = L.qs[L.i], answered = L.picked !== null;
+    let h = CJ.drillTop(L.i, L.qs.length, 'data-quit');
+    if (q.kind === 'kmatch' || q.kind === 'match') {
+      h += ins('🔀', q.kind === 'kmatch' ? 'co.q.kmatch' : 'co.q.match') + '<div class="co-match">';
+      L.mOrderL = L.mOrderL || CJ.shuffle(q.set.map((x, i) => i)); L.mOrderR = L.mOrderR || CJ.shuffle(q.set.map((x, i) => i));
+      L.mOrderL.forEach((li, r) => {
+        const ri = L.mOrderR[r], a = q.set[li], b = q.set[ri];
+        h += '<div class="co-mrow"><button type="button" class="co-mplay c' + (r % 3) + (L.mDone.includes(li) ? ' ok' : '') + (L.mSel === li ? ' sel' : '') + '" data-ml="' + li + '">' +
+          (L.mDone.includes(li) ? (q.kind === 'kmatch' ? '<b class="ja">' + esc(a.ja) + '</b>' : '✓') : '▶') + '</button>' +
+          '<button type="button" class="co-mword c' + ((r + 1) % 3) + (L.mDone.includes(ri) ? ' ok' : '') + (L.mBad === ri ? ' bad' : '') + '" data-mr="' + ri + '"' + (L.mDone.includes(ri) ? ' disabled' : '') + '>' +
+          (q.kind === 'kmatch' ? '<b>' + esc(b.lab) + '</b>' : '<b>' + esc(b.lab) + '</b>' + (L.mDone.includes(ri) ? '<small class="ja">' + CJ.jaHtml(fOf(b.ja)) + '</small>' : '')) + '</button></div>';
+      });
+      return h + '</div>';
+    }
+    if (q.kind === 'tiles') {
+      h += ins('🧩', 'co.q.tiles') + '<div class="co-qrow">' + playBig(q.x[0]) + '<div class="co-hint">' + esc(q.x[3]) + '</div></div>' +
+        '<div class="co-slots">' + (L.tile.length ? L.tile.map(i => '<span class="co-tile on ja">' + esc(q.tiles.find(x => x.i === i).c) + '</span>').join('') : '<span class="co-blank">' + '＿ '.repeat(q.ans.length) + '</span>') +
+        '<button type="button" class="co-bs" data-bs aria-label="⌫">⌫</button></div>' +
+        '<div class="co-tiles">' + q.tiles.map(x => '<button type="button" class="co-tile ja" data-tile="' + x.i + '"' + (L.tile.includes(x.i) || answered ? ' disabled' : '') + '>' + esc(x.c) + '</button>').join('') + '</div>' +
+        (answered ? '' : '<button class="btn co-check" data-check' + (L.tile.length ? '' : ' disabled') + '>' + esc(t('co.check')) + '</button>');
+      return h;
+    }
+    // えらぶ 問題
+    const optHtml = (o, k) => {
+      const tag = answered ? 'div' : 'button', isAns = q.kind === 'kpick' || q.kind === 'klisten' || q.kind === 'ja2en' ? o === (q.kind === 'ja2en' ? q.x[3] : q.ans) : o === q.ans;
+      const cls = 'option-btn co-opt' + (answered ? ' done' + (isAns ? ' correct' : k === L.picked ? ' wrong' : '') : '');
+      const inner = q.kind === 'kpick' || q.kind === 'ja2en' ? '<b>' + esc(o) + '</b>' : q.kind === 'klisten' ? '<b class="ja co-kana">' + esc(o) + '</b>' : jaShow(fOf(o), answered);
+      return '<' + tag + ' class="' + cls + '" data-opt="' + k + '">' + inner + '</' + tag + '>';
+    };
+    if (q.kind === 'kpick') h += ins('🔤', 'co.q.kpick') + '<div class="co-big ja">' + esc(q.x[0]) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
+    else if (q.kind === 'klisten' || q.kind === 'listen') h += '<div class="co-ins">' + playBig(q.x[0]) + '<span>' + esc(t('co.q.listen')) + '</span></div>';
+    else if (q.kind === 'ja2en') h += ins('🔤', 'co.q.ja2en') + '<div class="co-big co-bigw">' + jaShow(fOf(q.x), answered) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
+    else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
+    const opts = q.kind === 'ja2en' ? q.opts.map(o => o[3]) : q.opts;
+    return h + '<div class="options co-opts">' + opts.map(optHtml).join('') + '</div>';
+  }
+
+  function endHtml() {
+    const n = L.first, total = L.base, wrong = L.miss, pct = (total - wrong) / total;
+    const pass = L.mode === 'lesson' ? true : pct >= C.PASS;
+    const s = !pass ? 0 : wrong <= 1 ? 3 : wrong <= 3 ? 2 : 1;
+    return '<div class="card co-end">' + CJ.fuu(pass ? 'cheer' : 'oops', 96) + '<div class="co-endstars">' + (pass ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '') + '</div>' +
+      '<div class="score-big">' + (total - wrong) + ' / ' + total + '</div><p style="text-align:center;">' + esc(t(pass ? (L.mode === 'skip' ? 'co.skipOk' : 'co.endOk') : 'co.endRetry')) + '</p>' +
+      '<button class="btn" data-map>' + esc(t('co.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button></div>';
+  }
+
+  function render() {
+    const box = $('coBox');
+    CJ.drillFocus(!!(L && !L.end));
+    if (!L) { box.innerHTML = mapHtml(); return; }
+    box.innerHTML = L.end ? endHtml() : '<div class="co-q">' + qHtml() + '</div>';
+  }
+
+  // ---- すすめる ----
+  function start(uid, lid, mode) {
+    const ui = C.UNITS.findIndex(u => u.id === uid), u = C.UNITS[ui];
+    let qs, lessonsAll;
+    if (mode === 'skip') {
+      const from = C.UNITS.slice(0, ui).filter(x => !unitDone(x)); lessonsAll = from.reduce((a, x) => a.concat(x.lessons), []);
+      qs = makeQs(lessonsAll, 10, lessonsAll); L = { mode, u, skipUnits: from };
+    } else if (lid === 'test') { qs = makeQs(u.lessons, 10, u.lessons); L = { mode: 'test', u, l: 'test' }; }
+    else { const j = u.lessons.findIndex(x => x.id === lid), l = u.lessons[j]; qs = makeQs([l], 10, u.lessons.slice(Math.max(0, j - 2), j + 1)); L = { mode: 'lesson', u, l }; }   // まちがい の 選択肢 は いま と 前 の レッスン から（まだ ならって いない もの は 出さない）
+    Object.assign(L, { qs, i: 0, base: qs.length, miss: 0, first: 0, combo: 0, picked: null, tile: [], mDone: [], mSel: null, mBad: null, retried: new Set(), uid, lid });
+    render(); window.scrollTo({ top: 0 });
+    autoPlay();
+  }
+  function autoPlay() { const q = L && !L.end && L.qs[L.i]; if (q && (q.kind === 'klisten' || q.kind === 'listen' || q.kind === 'tiles')) setTimeout(() => CJ.speak(q.x[0]), 350); }
+  function result(ok) {
+    const q = L.qs[L.i];
+    if (!ok && !L.retried.has(L.i)) { if (L.i < L.base) L.miss++; L.retried.add(L.i); L.qs.push(Object.assign({}, q)); }   // まちがい → 最後 に もう いちど
+    L.combo = ok ? L.combo + 1 : 0;
+    const say = q.x ? q.x[0] : null, sub = q.x ? [q.x[1], q.x[3]].filter(Boolean).join(' · ') : '';
+    render();
+    CJ.resultSheet({ ok, combo: L.combo, say: !ok && say ? (q.x[2] ? CJ.plain(q.x[2]) : say) : null, sub2: !ok ? sub : '', last: L.i + 1 >= L.qs.length, left: L.qs.length - L.i - 1, onNext: next });
+  }
+  function next() {
+    L.i++; L.picked = null; L.tile = []; L.mDone = []; L.mSel = null; L.mBad = null; L.mMiss = false; L.mOrderL = null; L.mOrderR = null;
+    if (L.i >= L.qs.length) finish(); else { render(); autoPlay(); }
+  }
+  function finish() {
+    L.end = true;
+    const pct = (L.base - L.miss) / L.base, s = L.miss <= 1 ? 3 : L.miss <= 3 ? 2 : 1;
+    if (L.mode === 'lesson') CJ.courseSave(keyOf(L.u, L.l), s);
+    else if (L.mode === 'test' && pct >= C.PASS) CJ.courseSave(keyOf(L.u, 'test'), s);
+    else if (L.mode === 'skip' && pct >= C.PASS) L.skipUnits.forEach(u => { u.lessons.forEach(l => { if (!lessonDone(u, l)) CJ.courseSave(keyOf(u, l), 1); }); if (!lessonDone(u, 'test')) CJ.courseSave(keyOf(u, 'test'), 1); });
+    if (L.mode === 'lesson' || pct >= C.PASS) CJ.cheer('done');
+    render(); window.scrollTo({ top: 0 });
+  }
+
+  document.addEventListener('click', e => {
+    const T = s => e.target.closest(s);
+    let el;
+    if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
+    if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l, 'lesson'); return; }
+    if ((el = T('[data-skip]'))) { start(el.dataset.skip, null, 'skip'); return; }
+    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { L = null; CJ.closeSheet(false); render(); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; openUnit = u.id; render(); window.scrollTo({ top: 0 }); return; }
+    if (T('[data-again]')) { start(L.uid, L.lid, L.mode); return; }
+    if (!L || L.end) return;
+    const q = L.qs[L.i];
+    if ((el = T('button[data-opt]')) && L.picked === null) {
+      L.picked = +el.dataset.opt;
+      const opts = q.kind === 'ja2en' ? q.opts.map(o => o[3]) : q.opts, v = opts[L.picked];
+      const ok = q.kind === 'ja2en' ? v === q.x[3] : v === q.ans;
+      if (!ok) CJ.speak(q.x[0]); else if (q.kind !== 'listen' && q.kind !== 'klisten') CJ.speak(q.x[0]);
+      result(ok); return;
+    }
+    if ((el = T('[data-ml]'))) { const i = +el.dataset.ml; if (L.mDone.includes(i)) return; L.mSel = i; L.mBad = null; CJ.speak(q.set[i].say); render(); return; }
+    if ((el = T('[data-mr]'))) {
+      const r = +el.dataset.mr; if (L.mSel === null) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); return; }
+      if (r === L.mSel) { L.mDone.push(r); L.mSel = null; L.mBad = null; if (L.mDone.length === q.set.length) { render(); result(!L.mMiss); L.mMiss = false; return; } }
+      else { L.mBad = r; L.mMiss = true; }
+      render(); return;
+    }
+    if ((el = T('[data-tile]'))) { L.tile.push(+el.dataset.tile); render(); return; }
+    if (T('[data-bs]')) { L.tile.pop(); render(); return; }
+    if (T('[data-check]')) { const s = L.tile.map(i => q.tiles.find(x => x.i === i).c).join(''); L.picked = 0; result(s === q.ans); return; }
+  });
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  render();
+})();
+</script>
+</body>
+</html>

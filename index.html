@@ -49,6 +49,7 @@
 <script src="kanji-data.js"></script>
 <script src="words-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="course-data.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -105,8 +106,18 @@
     box.innerHTML = CJ.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
   }
   // 🌱 はじめの一歩（v116）：おわる まで ホーム の 上 に。おわったら「N5 に する？」、N5 など の 8わり で「つぎ の レベル へ？」
+  // 📚 コース（v117）：ホーム の いちばん 上。🌱 はじめの一歩 は コース の 中 に まとめた
   function renderStart() {
     const box = $('homeStart'); if (!box) return;
+    const C = window.CJ_COURSE, r = CJ.courseRec();
+    if (C) {
+      const all = C.UNITS.reduce((n, u) => n + u.lessons.length + 1, 0), done = Object.keys(r).filter(k => C.UNITS.some(u => k.indexOf(u.id + '.') === 0)).length;
+      const starN = Object.keys(r).reduce((n, k) => n + r[k].s, 0);
+      box.innerHTML = '<div class="card home-course"><h2>📚 ' + esc(t('co.title')) + ' <span style="float:right; color:#fbbf24;">' + starN + ' ★</span></h2>' +
+        '<p class="muted">' + esc(t('co.homeDesc')) + '</p><div class="progress"><div style="width:' + Math.round(done / all * 100) + '%"></div></div>' +
+        '<a class="btn" href="course.html">' + esc(done ? t('co.done', { a: done, b: all }) + ' → ' : t('co.start')) + '</a></div>' + CJ.levelUpHtml();
+      return;
+    }
     if (!CJ.startActive()) { box.innerHTML = CJ.levelUpHtml(); return; }
     const d = CJ.startDone(), next = [1, 2, 3, 4].find(n => !d.includes(n));
     box.innerHTML = '<div class="card home-start"><h2>🌱 ' + esc(t('st0.title')) + ' <span class="muted" style="font-weight:700;">' + d.length + ' / 4</span></h2>' +

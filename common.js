@@ -4,11 +4,13 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v116';
-  const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
+  const APP_VERSION = 'v117';
+  const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
+  // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
-  const BACKUP_VERSION = 6;           // v6：fav・rest・srs・notes・custom を 追加。v1〜v5 の バックアップ も 読み込める
+  const BACKUP_VERSION = 7;           // v7：📚 コース の 進み(course) を 追加。v1〜v6 の バックアップ も 読み込める
+  // まえ：BACKUP_VERSION 6;           // v6：fav・rest・srs・notes・custom を 追加。v1〜v5 の バックアップ も 読み込める
   const BACKUP_VERSION_OLD = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
   const KEY_PT = 'cj_pt';             // 🔁 型 の 記録（⭕△❌ の 回数・最後 の 結果・日付）。バックアップ 対象
 
@@ -187,7 +189,7 @@
     drawer.id = 'drawer'; drawer.className = 'drawer';
     drawer.innerHTML = '<div class="drawer-bg" data-close="1"></div><aside class="drawer-panel" role="navigation">' +
       '<div class="drawer-head"><span class="logo">🌸 マルちゃんのペースでいいよ</span><button type="button" class="drawer-x" data-close="1" aria-label="Close">✕</button></div>' +
-      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') + navLink(['start.html', '🌱', 'st0.title'], 'drawer-link') +
+      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') + navLink(['course.html', '📚', 'co.title'], 'drawer-link') +
       '<div class="drawer-gap"></div>' + navCatsHtml('') +
       '<div class="drawer-gap"></div>' + NAV_BOTTOM.map(m => navLink(m, 'drawer-link')).join('') +
       '</aside>';
@@ -514,7 +516,7 @@
        asks: [{ id, t: 時刻, type: 種類, text: 本文, ctx: どこから, done: 解決した }],  pref: [覚えた都道府県], words: [覚えた単語] */
   /* ⏰ 間隔反復（v84）：箱 0〜6。言えたら 1つ 上 の 箱 → その 日数 後 に また 出る。言えなかったら 箱 0（その 日 の うち に もう いちど） */
   const SRS_DAYS = [0, 1, 2, 4, 7, 15, 30];
-  function defaultData() { return { v: DATA_VERSION, learned: [], kanji: [], wrong: {}, history: {}, quiz: { correct: 0, total: 0 }, read: {}, prac: {}, daily: {}, asks: [], pref: [], words: [], fav: [], rest: [], srs: {}, notes: {}, custom: [] }; }
+  function defaultData() { return { v: DATA_VERSION, learned: [], kanji: [], wrong: {}, history: {}, quiz: { correct: 0, total: 0 }, read: {}, prac: {}, daily: {}, asks: [], pref: [], words: [], fav: [], rest: [], srs: {}, notes: {}, custom: [], course: {} }; }
   const ASK_TYPES = ['say', 'read', 'kanji', 'voice', 'q', 'feature', 'other'];
   function normAsks(list) {
     const seen = new Set(), out = [];
@@ -581,6 +583,11 @@
       const v = s.notes[k]; if (typeof v === 'string' && v.trim() && k.length < 100) d.notes[k] = v.trim().slice(0, 300);
     });
     d.custom = normCustom(s.custom);
+    // 📚 コース（v6）：{ 'u3.l1': { s: ★0〜3, d: '日付' } }。ない（古い データ）とき は 空
+    if (s.course && typeof s.course === 'object' && !Array.isArray(s.course)) Object.keys(s.course).slice(0, 2000).forEach(k => {
+      const e = s.course[k]; if (!e || typeof e !== 'object' || !/^[a-z0-9]{1,8}\.[a-z0-9]{1,8}$/.test(k)) return;
+      d.course[k] = { s: Math.max(0, Math.min(3, Math.floor(Number(e.s) || 0))), d: isDate(e.d) ? e.d : '' };
+    });
     return d;
   }
   // ➕ 追加カード（追加 ファイル から 読みこんだ カード）。[かな, ローマ字, 漢字(よみ)] の 形
@@ -607,6 +614,13 @@
   function saveData(d) { return safeSet(KEY_DATA, JSON.stringify(normalizeData(d))); }
 
   function touchToday(d) { d.history[dateKey()] = true; }
+  // 📚 コース の 記録（v117）：レッスン を おえる と ★（0〜3）。前 より ★ が 多い とき だけ 上書き。勉強 した 日 にも なる
+  function courseRec() { return getData().course; }
+  function courseSave(key, stars) {
+    const d = getData(), cur = d.course[key];
+    if (!cur || stars > cur.s) d.course[key] = { s: Math.max(0, Math.min(3, stars)), d: dateKey() };
+    touchToday(d); saveData(d);
+  }
   function isLearned(id) { return getData().learned.includes(id); }
   function toggleIn(field, id) {
     const d = getData(), i = d[field].indexOf(id);
@@ -1353,6 +1367,8 @@
       Object.keys(inc.srs).forEach(k => { const a = cur.srs[k], b = inc.srs[k]; if (a && b.due > a.due) out.srs[k] = b; });
       out.notes = Object.assign({}, inc.notes, cur.notes);
       out.custom = normCustom(cur.custom.concat(inc.custom));
+      out.course = Object.assign({}, cur.course);   // 📚 コース：★ の 多い ほう
+      Object.keys(inc.course).forEach(k => { const x = out.course[k], y = inc.course[k]; if (!x || y.s > x.s) out.course[k] = y; });
       out.daily = Object.assign({}, inc.daily);
       Object.keys(cur.daily).forEach(k => {
         const a = cur.daily[k], b = out.daily[k];
@@ -1642,7 +1658,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    courseRec, courseSave, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 
