@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v107';
+  const APP_VERSION = 'v108';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1349,6 +1349,18 @@
   function setDev(on) { try { if (on) localStorage.setItem(KEY_DEV, '1'); else localStorage.removeItem(KEY_DEV); } catch (e) {} applyDev(); }
   function applyDev() { document.querySelectorAll('[data-dev]').forEach(el => { el.style.display = isDev() ? '' : 'none'; }); }
   applyDev(); document.addEventListener('DOMContentLoaded', applyDev);
+  /* 📊 訪問数（GoatCounter）v108：公開サイト（github.io）だけ。かんり モード が ON の 端末（ようちゃん）は 数えない。
+     個人 を 特定 する 情報 は 送らない（クッキー なし）。統計：https://yochan-jp.goatcounter.com */
+  const GC_CODE = 'yochan-jp';
+  (function loadCounter() {
+    try {
+      if (isDev() || !/\.github\.io$/.test(location.hostname) || document.getElementById('gcScript')) return;
+      const s = document.createElement('script');
+      s.id = 'gcScript'; s.async = true; s.src = 'https://gc.zgo.at/count.js';
+      s.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count');
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  })();
   /* 音読み・訓読み の札。detail = true で「食 しょく＝音 ・ 事 じ＝音」の内訳 も出す */
   function rtHtml(kj, detail) {
     const K = window.CJ_KANJI; if (!K || !K.readType) return '';
