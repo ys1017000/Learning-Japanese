@@ -1,5 +1,5 @@
 /* マルちゃんのペースでいいよ - 画面の言葉（英語 / 日本語）
-   日本語は、マルちゃんが読めるように ひらがな・カタカナ だけで書く（漢字なし）。
+   日本語は、漢字が読めない人も読めるように ひらがな・カタカナ だけで書く（漢字なし）。
    { キー: [英語, 日本語] }。{n} のような部分は CJ.t(key, {n: 3}) で置き換わる */
 window.CJ_I18N = {
   // 共通
@@ -20,7 +20,7 @@ window.CJ_I18N = {
   'toast.noSpeech': ['Sorry, this browser can\'t read aloud.', 'この ブラウザ は よみあげ が できません。'],
 
   // ホーム
-  'home.hello': ['Heyy マルちゃん！ 👋', 'Heyy マルちゃん！ 👋'],
+  'home.hello': ['Hey there! 👋', 'やっほー！ 👋'],
   'home.intro': ['Speak natural Japanese — with friends, at work and in shops. Words, phrases, grammar, kanji and real conversations, a little every day. 🌸',
     'しぜん な にほんご を はなそう — ともだち と、しごと や おみせ で。ことば、フレーズ、ぶんぽう、かんじ、かいわ を、まいにち すこし ずつ。🌸'],
   'home.help': ['How to use this app', 'アプリ の つかいかた'],
@@ -156,7 +156,7 @@ window.CJ_I18N = {
   'form.negPast': ['negative past (なかった)', 'ひてい の かこ（なかった）'], 'form.dont': ['don\'t / without (ないで)', '〜しないで'], 'form.neg': ['negative (ない)', 'ひてい（ない）'], 'form.chau': ['end up / go ahead (ちゃう)', '〜しちゃう'],
   'form.teiru': ['~ing / state (ている)', '〜している（ている）'], 'form.tara': ['if / when (たら)', '〜したら'], 'form.te': ['て-form', 'て の かたち'], 'form.past': ['past (た)', 'かこ（た）'], 'form.vol': ['let\'s (casual)', 'さそう（〜よう・〜こう）'], 'form.can': ['can (potential)', 'できる かたち'],
   'form.too': ['too ~ (すぎ)', '〜すぎ'], 'form.adv': ['adverb form (く)', 'く の かたち'],
-  'mw.title': ['💬 Your words', '💬 マルちゃん の ことば'],
+  'mw.title': ['💬 Your words', '💬 わたし の ことば'],
   'mw.intro': ['Words and phrases you often use in English — now in Japanese. Each one has an example sentence (tap it: polite → casual → slang).', 'えいご で よく つかう ことば を にほんご で。れい の 文 つき（タップ で ていねい → ふつう → スラング）。'],
   'mw.list': ['List', 'いちらん'], 'mw.cards': ['Cards', 'カード'], 'mw.quiz': ['Quiz', 'クイズ'],
   'mw.count': ['{n} / {m} learned', 'おぼえた：{n} / {m}'],
@@ -165,7 +165,7 @@ window.CJ_I18N = {
   'mw.quizEJ': ['Which one means this?', 'これ は にほんご で どれ？'],
   'mw.quizJE': ['What does this mean?', 'これ は どういう いみ？'],
   'mw.again': ['Nice! Try again to remember them all.', 'いいね！ もう いちど で ぜんぶ おぼえよう。'],
-  'menu.mywords': ['Your words', 'マルちゃん の ことば'],
+  'menu.mywords': ['Your words', 'わたし の ことば'],
   'cat.speak': ['Speak', 'はなす'], 'cat.words': ['Words & kanji', 'ことば・かんじ'], 'cat.listen': ['Listen', 'きく'],
   'cat.quiz': ['Quiz', 'クイズ'], 'cat.culture': ['Japan & culture', 'にほん・ぶんか'],
   'nav.pick': ['🧭 What do you want to do?', '🧭 なに を する？'],
@@ -432,7 +432,7 @@ window.CJ_I18N = {
   'rec.link': ['🎙️ Recorded voice — recording mode', '🎙️ ろくおん の こえ — ろくおん モード'],
   'rec.linkDesc': ['When a sentence is recorded, 🔊 plays the real voice instead of the computer voice. Buttons with a small green dot ● have a recorded voice.', 'ろくおん した ぶん は、🔊 で きかい の こえ ではなく ほんもの の こえ が ながれます。みどり の ちいさな てん ● が ついた ボタン は ろくおん の こえ です。'],
   'rec.title': ['🎙️ Record a voice', '🎙️ こえ を ろくおん'],
-  'rec.intro': ['Tap 🎙️, read the sentence naturally, then tap ⏹. The recording plays on this phone right away. To send it to Maru\'s iPhone, download the zip below and upload it to GitHub.', '🎙️ を おして、しぜん に よんで、⏹ で とめる。ろくおん は この スマホ で すぐ つかえます。マルちゃん の iPhone に とどける には、した の zip を GitHub に アップロード して ね。'],
+  'rec.intro': ['Tap 🎙️, read the sentence naturally, then tap ⏹. The recording plays on this phone right away. To add it to the app for everyone, download the zip below and upload it to GitHub.', '🎙️ を おして、しぜん に よんで、⏹ で とめる。ろくおん は この スマホ で すぐ つかえます。アプリ に のせて みんな に とどける には、した の zip を GitHub に アップロード して ね。'],
   'rec.onlyTodo': ['Only sentences not recorded yet', 'まだ ろくおん して いない ぶん だけ'],
   'rec.count': ['{n} / {m} recorded', '{n} / {m} ろくおん ずみ'],
   'rec.g.cards': ['🃏 Polite ⇔ Casual cards', '🃏 ていねい ⇔ ふつう の カード'],
@@ -457,7 +457,7 @@ window.CJ_I18N = {
   'rec.micErr': ['The microphone is not available. Please allow it in the browser settings.', 'マイク が つかえません。ブラウザ の せってい で きょか して ね。'],
   'rec.convErr': ['Could not save the recording. Please try again.', 'ろくおん を ほぞん できません でした。もう いちど ためして ね。'],
   'rec.noRec': ['This browser cannot record. Please use Chrome (Android) or Safari (iPhone).', 'この ブラウザ では ろくおん できません。Chrome（Android） か Safari（iPhone） を つかって ね。'],
-  'rec.sendTitle': ['📤 Send the voices to Maru\'s iPhone', '📤 マルちゃん の iPhone に とどける'],
+  'rec.sendTitle': ['📤 Add the voices to the app', '📤 アプリ に のせて みんな に とどける'],
   'rec.localCount': ['{n} recordings on this phone.', 'この スマホ に {n} この ろくおん が あります。'],
   'rec.noLocal': ['Nothing recorded on this phone yet.', 'この スマホ には まだ ろくおん が ありません。'],
   'rec.export': ['⬇️ Download for GitHub (zip)', '⬇️ GitHub よう に ダウンロード（zip）'],
@@ -894,7 +894,7 @@ Object.assign(window.CJ_I18N, {
   'g.gr': ['🧩 Grammar', '🧩 ぶんぽう'],
   'g.rd': ['📖 Reading', '📖 よむ'],
   'g.ex': ['📝 Example sentences', '📝 れいぶん'],
-  'g.yours': ['💬 Your words', '💬 マルちゃん の ことば'],
+  'g.yours': ['💬 Your words', '💬 わたし の ことば'],
   'g.slang': ['🔥 Has slang', '🔥 スラング あり'],
   'g.my': ['➕ Added cards', '➕ ついか した カード'],
   'g.pk': ['📦 Card packs', '📦 カード パック'],

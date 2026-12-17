@@ -82,7 +82,7 @@
       ['For that, I need to study keigo more.', ['その ため に、 けいご を もっと べんきょう しなきゃ', 'sono tame ni, keigo o motto benkyou shinakya', 'そのために、{敬語|けいご}をもっと{勉強|べんきょう}しなきゃ'], ['その ため に、 けいご を もっと べんきょう しなければ なりません', 'sono tame ni, keigo o motto benkyou shinakereba narimasen', 'そのために、{敬語|けいご}をもっと{勉強|べんきょう}しなければなりません']],
       ['If you\'re ever stuck, just ask me anytime.', ['こまった こと が あったら、 いつでも きいて ね', 'komatta koto ga attara, itsudemo kiite ne', '{困|こま}ったことがあったら、いつでも{聞|き}いてね'], ['こまった こと が あったら、 いつでも きいて ください', 'komatta koto ga attara, itsudemo kiite kudasai', '{困|こま}ったことがあったら、いつでも{聞|き}いてください']]] },
     { id: 'intro', icon: '🤝', title: 'Introducing yourself', titleJa: 'じこしょうかい', lines: [
-      ['Nice to meet you. I\'m Maru.', ['はじめまして！ マル だよ', 'hajimemashite! maru da yo', 'はじめまして！マルだよ'], ['はじめまして、 マル です', 'hajimemashite, maru desu', 'はじめまして、マルです'], 'p'],
+      ['Nice to meet you. I\'m Anna.', ['はじめまして！ アンナ だよ', 'hajimemashite! anna da yo', 'はじめまして！アンナだよ'], ['はじめまして、 アンナ です', 'hajimemashite, anna desu', 'はじめまして、アンナです'], 'p'],
       ['I\'m from Germany.', ['ドイツ から きた よ', 'doitsu kara kita yo', 'ドイツから{来|き}たよ'], ['ドイツ から きました', 'doitsu kara kimashita', 'ドイツから{来|き}ました']],
       ['I want to be an English teacher in Japan.', ['にほん で えいご の せんせい に なりたい んだ', 'nihon de eigo no sensei ni naritai n da', '{日本|にほん}で{英語|えいご}の{先生|せんせい}になりたいんだ'], ['にほん で えいご の きょうし に なりたい です', 'nihon de eigo no kyoushi ni naritai desu', '{日本|にほん}で{英語|えいご}の{教師|きょうし}になりたいです']],
       ['I love nature and camping.', ['しぜん と キャンプ が だいすき', 'shizen to kyanpu ga daisuki', '{自然|しぜん}とキャンプが{大好|だいす}き'], ['しぜん と キャンプ が だいすき です', 'shizen to kyanpu ga daisuki desu', '{自然|しぜん}とキャンプが{大好|だいす}きです']],

@@ -1,4 +1,4 @@
-/* 🧱 きほん（つまずきやすい ところ）のデータ。説明 は 英語（マルちゃん 用）＋ ひらがな。
+/* 🧱 きほん（つまずきやすい ところ）のデータ。説明 は 英語＋ ひらがな。
    例文 は [ひらがな, ローマ字, 英語, 漢字の書き方]。PARTICLE_Q と SOUNDS は クイズ（quiz.html）でも つかう */
 (function () {
   const SECTIONS = [
@@ -6,7 +6,7 @@
       intro: 'Particles are small words after a noun. They show its job in the sentence. Most learners mix up は/が and に/で — that\'s normal!',
       introJa: 'じょし は めいし の うしろ の ちいさい ことば。ぶん の なか の やくわり を あらわします。は／が、に／で は みんな まよう ので だいじょうぶ！',
       rows: [
-        ['は (wa)', 'The topic: "As for ~". Use it for what you are talking about.', 'わたし は マル です', 'watashi wa maru desu', 'I am Maru.', 'わたしはマルです'],
+        ['は (wa)', 'The topic: "As for ~". Use it for what you are talking about.', 'わたし は アンナ です', 'watashi wa anna desu', 'I am Anna.', 'わたしはアンナです'],
         ['が', 'The subject — new info, or after question words (だれ が？). Also with すき／ほしい／わかる.', 'ねこ が すき', 'neko ga suki', 'I like cats.', '{猫|ねこ}が{好|す}き'],
         ['を (o)', 'The object: what you eat, see, do.', 'パスタ を たべる', 'pasuta o taberu', 'I eat pasta.', 'パスタを{食|た}べる'],
         ['に', 'A point: time (6じ に), place you go to / are at (いる・ある), person you meet or give to.', 'ろくじ に おきた', 'rokuji ni okita', 'I got up at six.', '{六時|ろくじ}に{起|お}きた'],
@@ -126,7 +126,7 @@
   ];
   // 助詞 クイズ：[前, 正解, 後, 英語, まちがい の 選択肢, 理由(英), 漢字の書き方(前), 漢字(後)]
   const PARTICLE_Q = [
-    ['わたし', 'は', 'マル です', 'I am Maru.', ['が', 'を', 'に'], 'は = topic ("as for me…")'],
+    ['わたし', 'は', 'アンナ です', 'I am Anna.', ['が', 'を', 'に'], 'は = topic ("as for me…")'],
     ['パスタ', 'を', 'たべる', 'I eat pasta.', ['が', 'に', 'で'], 'を = the thing you eat'],
     ['えき', 'で', 'まってる ね', 'I\'ll wait at the station.', ['に', 'を', 'は'], 'で = where you DO something (wait)'],
     ['いま えき', 'に', 'いる よ', 'I\'m at the station now.', ['で', 'を', 'が'], 'に = where you ARE (いる)'],

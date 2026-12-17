@@ -163,7 +163,7 @@
     'rd:night:2': ['Good night DM — cheering for tomorrow', 'Also: あした も ファイト！'],
     'rd:night:3': ['Good night DM — caring', 'Also: ゆっくり やすんで ね'],
     'rd:night:4': ['Good night DM — last message', 'Also: また あした ね'],
-    'rd:intro:0': ['Self-introduction — first words', 'Also: マル と いいます (my name is Maru)'],
+    'rd:intro:0': ['Self-introduction — first words', 'Also: アンナ と いいます (my name is Anna)'],
     'rd:intro:1': ['Self-introduction — where you are from', 'Also: ドイツ しゅっしん です (I\'m from Germany)'],
     'rd:intro:2': ['Self-introduction — your dream job', 'Pattern: 〜 に なりたい です (I want to become ~)'],
     'rd:intro:3': ['Self-introduction — your hobbies', 'Also: しゅみ は キャンプ です (my hobby is camping)'],
