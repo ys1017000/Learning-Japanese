@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v106', d: [2026, 12, 17], icon: '🔍', link: 'practice.html',
+      title: 'Cards: "🔍 More" section', titleJa: 'カード の「🔍 くわしく」',
+      text: 'After you see the answer in Today\'s practice, "🔍 More" groups everything in one place: 🎨 nuance, 🔄 other ways to say it, 📖 grammar, and the new 🔁 pattern — the same sentence shape with other words, so you can reuse it.',
+      textJa: 'きょう の れんしゅう で こたえ を みた あと、「🔍 くわしく」に ニュアンス・いいかえ・ぶんぽう と、 あたらしい「🔁 かた（いれかえ）」が まとまりました。 おなじ かたち で ことば を かえた れい を きいて、 じぶん でも つかえる よう に なります。' },
     { id: 'v103', d: [2026, 12, 17], icon: '🍵', link: 'index.html',
       title: 'Today\'s 1-minute culture', titleJa: 'きょう の 1ぷん カルチャー',
       text: 'The home screen now shows one short culture topic a day — just read the one-line idea, and tap "Read more" if you\'re curious. Every topic in "Japan: why is it like this?" also starts with a 💡 one-line summary.',

@@ -698,3 +698,25 @@ button[hidden] { display: none !important; }
 .lv-pick-h { font-weight: 800; font-size: 1rem; white-space: nowrap; }
 .lv-pick select.pick { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; padding: 0.55rem 0.6rem; }
 .lv-mix { display: block; font-size: 0.8rem; color: #666; margin: 0.4rem 0.2rem 0; }
+
+/* v106：🔍 くわしく（英語 アプリ と 同じ 形） */
+.mo-wrap { margin: 0.8rem 0 0.4rem; border: 1px solid var(--border); border-radius: 14px; padding: 0.5rem 0.6rem; background: #fcfcfd; text-align: left; }
+.mo-wrap > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 0.2rem 0.1rem; }
+.mo-wrap > summary::-webkit-details-marker { display: none; }
+.mo-wrap > summary::after { content: '▾'; margin-left: auto; color: var(--text-muted); }
+.mo-wrap[open] > summary::after { content: '▴'; }
+.mo-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+.mo-sec { margin-top: 0.45rem; border: 1px solid var(--border); border-left: 4px solid #a78bfa; border-radius: 10px; background: #fff; }
+.mo-sec.mo-alt { border-left-color: #14b8a6; }
+.mo-sec.mo-gr { border-left-color: #22c55e; }
+.mo-sec.mo-kata { border-left-color: #6366f1; }
+.mo-sec > summary { cursor: pointer; padding: 0.55rem 0.6rem; }
+.mo-body { padding: 0 0.6rem 0.6rem; font-size: 0.9rem; }
+.mo-body .ct-box, .mo-body .nu-note, .mo-body .po-note, .mo-body .sl-note { margin-top: 0.4rem; }
+.mo-also { margin: 0.2rem 0 0.3rem; }
+.mo-note { color: var(--text-muted); margin-bottom: 0.4rem; }
+.mo-ex { padding: 0.35rem 0; border-top: 1px dashed var(--border); }
+.mo-ex .muted { font-size: 0.8rem; margin-left: 2.1rem; }
+.mo-link { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; }
+.mo-body .ct-swap .ct-h { display: none; }
+.mo-body .ct-box { border: 0; padding: 0; background: none; }

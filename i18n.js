@@ -156,7 +156,7 @@ window.CJ_I18N = {
   'form.negPast': ['negative past (なかった)', 'ひてい の かこ（なかった）'], 'form.dont': ['don\'t / without (ないで)', '〜しないで'], 'form.neg': ['negative (ない)', 'ひてい（ない）'], 'form.chau': ['end up / go ahead (ちゃう)', '〜しちゃう'],
   'form.teiru': ['~ing / state (ている)', '〜している（ている）'], 'form.tara': ['if / when (たら)', '〜したら'], 'form.te': ['て-form', 'て の かたち'], 'form.past': ['past (た)', 'かこ（た）'], 'form.vol': ['let\'s (casual)', 'さそう（〜よう・〜こう）'], 'form.can': ['can (potential)', 'できる かたち'],
   'form.too': ['too ~ (すぎ)', '〜すぎ'], 'form.adv': ['adverb form (く)', 'く の かたち'],
-  'mw.title': ['💬 Your words', '💬 マルちゃん の ことば'],
+  'mw.title': ['💬 Maru-chan\'s words', '💬 マルちゃん の ことば'],
   'mw.intro': ['Words and phrases you often use in English — now in Japanese. Each one has an example sentence (tap it: polite → casual → slang).', 'えいご で よく つかう ことば を にほんご で。れい の 文 つき（タップ で ていねい → ふつう → スラング）。'],
   'mw.list': ['List', 'いちらん'], 'mw.cards': ['Cards', 'カード'], 'mw.quiz': ['Quiz', 'クイズ'],
   'mw.count': ['{n} / {m} learned', 'おぼえた：{n} / {m}'],
@@ -165,7 +165,7 @@ window.CJ_I18N = {
   'mw.quizEJ': ['Which one means this?', 'これ は にほんご で どれ？'],
   'mw.quizJE': ['What does this mean?', 'これ は どういう いみ？'],
   'mw.again': ['Nice! Try again to remember them all.', 'いいね！ もう いちど で ぜんぶ おぼえよう。'],
-  'menu.mywords': ['Your words', 'マルちゃん の ことば'],
+  'menu.mywords': ['Maru-chan\'s words', 'マルちゃん の ことば'],
   'cat.speak': ['Speak', 'はなす'], 'cat.words': ['Words & kanji', 'ことば・かんじ'], 'cat.listen': ['Listen', 'きく'],
   'cat.quiz': ['Quiz', 'クイズ'], 'cat.culture': ['Japan & culture', 'にほん・ぶんか'],
   'nav.pick': ['🧭 What do you want to do?', '🧭 なに を する？'],
@@ -894,7 +894,7 @@ Object.assign(window.CJ_I18N, {
   'g.gr': ['🧩 Grammar', '🧩 ぶんぽう'],
   'g.rd': ['📖 Reading', '📖 よむ'],
   'g.ex': ['📝 Example sentences', '📝 れいぶん'],
-  'g.yours': ['💬 Your words', '💬 マルちゃん の ことば'],
+  'g.yours': ['💬 Maru-chan\'s words', '💬 マルちゃん の ことば'],
   'g.slang': ['🔥 Has slang', '🔥 スラング あり'],
   'g.my': ['➕ Added cards', '➕ ついか した カード'],
   'g.pk': ['📦 Card packs', '📦 カード パック'],
@@ -1703,4 +1703,14 @@ Object.assign(window.CJ_JK, {
 Object.assign(window.CJ_I18N, {
   'home.cult': ['🍵 Today\'s 1-minute culture', '🍵 きょう の 1ぷん カルチャー'],
   'home.cultMore': ['Read more →', 'くわしく みる →']
+});
+/* v106：🔍 くわしく（ニュアンス・言いかえ・文法・型） */
+Object.assign(window.CJ_I18N, {
+  'mo.title': ['🔍 More', '🔍 くわしく'],
+  'mo.subs': ['nuance · other ways · grammar · pattern', 'ニュアンス・いいかえ・ぶんぽう・かた'],
+  'mo.nu': ['🎨 Nuance', '🎨 ニュアンス'],
+  'mo.alt': ['🔄 Other ways to say it', '🔄 いいかえ'],
+  'mo.gr': ['📖 Grammar', '📖 ぶんぽう'],
+  'mo.kata': ['🔁 Pattern (swap it)', '🔁 かた（いれかえ）'],
+  'mo.toPat': ['🔁 Practice patterns →', '🔁 かた の れんしゅう へ →']
 });
