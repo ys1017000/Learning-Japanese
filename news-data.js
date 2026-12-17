@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v113', d: [2026, 12, 17], icon: '🏆', link: 'stats.html',
+      title: 'New look + Stats & badges', titleJa: 'あたらしい {見|み}た{目|め} と きろく・じっせき',
+      text: 'The app now has a calm, dark look. 🌙 Night is the first color, and Pink, Matcha and Pastel blue are dark too (Settings → Color). Tap 🔥 at the top right to see your stats and badges — each ★ is a new level. In Settings you can also choose how many cards are in Today\'s practice and how many questions a quiz has.',
+      textJa: 'アプリ が {落|お}ち{着|つ}いた {暗|くら}い いろ に なりました。 さいしょ は 🌙 よる で、 ピンク・まっちゃ・パステルブルー も {暗|くら}い いろ です（せってい → いろ）。 みぎ うえ の 🔥 を タップ する と、 きろく と じっせき が みられます。 ★ ひとつ が ひとつ の レベル です。 せってい で、 きょう の れんしゅう の カード の かず と、 クイズ の もんだい の かず も えらべます。' },
     { id: 'v112', d: [2026, 12, 17], icon: '🌙', link: 'settings.html',
       title: 'New color: 🌙 Night', titleJa: 'あたらしい いろ：🌙 よる',
       text: 'In Settings → Color you can now pick "🌙 Night": a deep purple screen like the night sky, with round buttons. Easy on the eyes in the evening. You can go back to Pink anytime.',

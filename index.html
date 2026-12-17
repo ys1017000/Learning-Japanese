@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#e0517a">
+<meta name="theme-color" content="#1f0f47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,6 @@
 <main class="container">
   <div id="homeNews"></div>
   <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
-  <div class="card streak-card">
-    <div class="streak-big"><span class="fire">🔥</span><span id="skNum">0</span><span class="unit" id="skUnit"></span></div>
-    <div class="streak-week" id="skWeek"></div>
-    <p class="muted streak-msg" id="skMsg"></p>
-    <div class="sk-rest" id="skRest"></div>
-  </div>
-
   <div class="card">
     <h2 data-i18n="home.today"></h2>
     <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
@@ -36,19 +29,6 @@
   <div class="card home-nav" id="homeNav">
     <h2 data-i18n="nav.pick"></h2>
     <div id="homeCats"></div>
-  </div>
-
-  <div class="card">
-    <h2 data-i18n="home.progress"></h2>
-    <div class="stats-grid two">
-      <div><div class="stat-number" id="stLearned">0</div><div class="stat-label" data-i18n="st.cards"></div></div>
-      <div><div class="stat-number" id="stKanji">0</div><div class="stat-label" data-i18n="st.kanji"></div></div>
-      <div><div class="stat-number" id="stWords">0</div><div class="stat-label" data-i18n="st.words"></div></div>
-      <div><div class="stat-number" id="stPref">0</div><div class="stat-label">🗾 / 47</div></div>
-      <div><div class="stat-number" id="stAcc">–</div><div class="stat-label" data-i18n="st.acc"></div></div>
-      <div><div class="stat-number" id="stVoices">–</div><div class="stat-label" data-i18n="st.voices"></div></div>
-    </div>
-    <a class="btn" id="mistakeBtn" href="quiz.html?mode=mistakes" style="display:none; margin-top:1rem; background:var(--t-bg-be123c, #be123c);"></a>
   </div>
 
   <p class="muted home-note" data-i18n="home.notPerfect"></p>
@@ -74,43 +54,6 @@
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   // 🧭 カテゴリ → 練習（☰ メニュー と 同じ 分け方）
   $('homeCats').innerHTML = CJ.navCatsHtml(''); CJ.navOneOpen($('homeCats')); CJ.applyI18n && CJ.applyI18n();
-
-  // 🔥 れんぞく きろく：日数 と、この 1週間 の ○●。🧊 = おやすみ チケット で まもった 日
-  // 曜日：漢字 モード は 日 月 火…（「か」 など は 辞書 で かえられない ので ここ で）
-  const wdName = i => (CJ.lang() === 'ja' && CJ.jaStyle() === 'kanji' ? '日|月|火|水|木|金|土' : t('sk.wd')).split('|')[i];
-  function renderStreak() {
-    const d = CJ.getData(), info = CJ.streakInfo(d.history), n = info.n, today = CJ.dateKey();
-    $('skNum').textContent = n;
-    $('skUnit').textContent = t(n === 1 ? 'sk.day' : 'sk.days');
-    const days = [];
-    for (let i = 6; i >= 0; i--) { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - i); days.push(x); }
-    $('skWeek').innerHTML = days.map(x => {
-      const k = CJ.dateKey(x), on = !!d.history[k], rest = info.rest.includes(k);
-      return '<span class="sk-day' + (on ? ' on' : rest ? ' rest' : '') + (k === today ? ' today' : '') + '"><i>' + (on ? '🔥' : rest ? '🧊' : '・') + '</i>' + esc(wdName(x.getDay())) + '</span>';
-    }).join('');
-    $('skMsg').textContent = t(d.history[today] ? 'sk.doneToday' : n ? 'sk.keep' : 'sk.start');
-    const used = CJ.restUsedThisWeek(d.history);
-    $('skRest').innerHTML = used ? esc(t('sk.restUsed', { d: wdName(new Date(used + 'T12:00:00').getDay()) })) : esc(t('sk.restReady'));
-    $('skRest').classList.toggle('used', !!used);
-  }
-
-  function renderStats() {
-    const d = CJ.getData();
-    const ids = new Set(D.CARDS.map(c => c.id)), ks = new Set(K.KANJI.map(k => k.k));
-    $('stLearned').textContent = d.learned.filter(x => ids.has(x)).length + '/' + D.CARDS.length;
-    $('stKanji').textContent = d.kanji.filter(x => ks.has(x)).length + '/' + K.KANJI.length;
-    const ws = new Set(window.CJ_WORDS.WORDS.map(w => w.id));
-    $('stWords').textContent = d.words.filter(x => ws.has(x)).length + '/' + ws.size;
-    $('stPref').textContent = d.pref.length;
-    $('stAcc').textContent = d.quiz.total ? Math.round(d.quiz.correct / d.quiz.total * 100) + '%' : '–';
-    // 🎙️ ほんもの の 声 で 録音 した 文 の 数（voices/index.json）
-    CJ.voicesReady.then(() => { const n = CJ.siteVoiceIds().length; $('stVoices').textContent = n ? n.toLocaleString('en-US') : '–'; });
-    const nWrong = Object.keys(d.wrong).length;
-    $('mistakeBtn').style.display = nWrong ? '' : 'none';
-    $('mistakeBtn').textContent = t('home.mistakes', { n: nWrong });
-  }
-
-
 
   // きょう の れんしゅう（ひる／よる）の状況
   function renderToday() {
@@ -160,7 +103,7 @@
     if (face === 'normal' && (h >= 23 || h < 5)) { face = 'sleepy'; msg += '<br>' + esc(t('fh.sleep')); }
     box.innerHTML = CJ.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
   }
-  function renderAll() { renderNews(); renderHello(); renderStreak(); renderToday(); renderCult(); renderStats(); }
+  function renderAll() { renderNews(); renderHello(); renderToday(); renderCult(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

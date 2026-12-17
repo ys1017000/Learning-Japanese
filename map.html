@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Japan map – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#e0517a">
+<meta name="theme-color" content="#1f0f47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="common.css">
@@ -99,7 +99,7 @@
     } else html += '<p class="muted" style="text-align:center;">' + esc(t('map.tapHint')) + '</p>';
     bar.innerHTML = html;
   }
-  function startQuiz() { quiz = { order: CJ.shuffle(M.PREFS.map(p => p.id)).slice(0, 10), i: 0, score: 0, answered: null }; render(); $('quizBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function startQuiz() { quiz = { order: CJ.shuffle(M.PREFS.map(p => p.id)).slice(0, CJ.quizN()), i: 0, score: 0, answered: null }; render(); $('quizBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   function render() { renderMap(); renderDetail(); renderQuiz(); }
 

@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Today's practice – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#e0517a">
+<meta name="theme-color" content="#1f0f47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="common.css">
@@ -64,7 +64,7 @@
 (function () {
   const D = window.CJ_DATA, G = window.CJ_GRAMMAR.GRAMMAR, R = window.CJ_READ.PASSAGES;
   const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const N = 8, MAX_ROUND = 3, CIRC = ['', '①', '②', '③'];
+  const N = CJ.dailyN(), MAX_ROUND = 3, CIRC = ['', '①', '②', '③'];
 
   /* ---------- 練習カードの山 = 文の倉庫（カード・文法・よむ・例文）のすべての文 ----------
      答えは「ふつう」。タップすると「ていねい」に切り替わる */

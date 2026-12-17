@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Switch it – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#e0517a">
+<meta name="theme-color" content="#1f0f47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="common.css">
@@ -42,7 +42,7 @@
    記録：CJ.recordPrac('sw:' + 文のkey, ok)（cj_data の prac に 入る。新しい キー は 増やさない） */
 (function () {
   const D = window.CJ_DATA, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const ROUND = 10;
+  const ROUND = CJ.quizN();
   const box = $('box');
 
   /* 方向（v75 で スラング を 追加）：cp ふつう→ていねい／pc ていねい→ふつう／cs ふつう→スラング／sc スラング→ふつう

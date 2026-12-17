@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v112';
+  const APP_VERSION = 'v113';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -28,7 +28,7 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'pink', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'night', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky', 'night'];
   function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
@@ -38,9 +38,17 @@
     const p = getPrefs();
     document.body.classList.toggle('no-romaji', !p.romaji);
     // 色のテーマ（🌸 ピンク / 🍵 まっちゃ / 🫧 パステルブルー）
-    THEMES.forEach(th => document.body.classList.toggle('theme-' + th, (THEMES.includes(p.theme) ? p.theme : 'pink') === th));
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', ({ pink: '#e0517a', matcha: '#5b8c51', sky: '#4f8fc9', night: '#2a1170' })[THEMES.includes(p.theme) ? p.theme : 'pink']);
+    // v113：4色 とも 暗い シック な テーマ（body.dk）。さいしょ は 🌙 よる。
+    // まえ の さいしょ の 色（pink）の まま の 端末 は いちど だけ よる に する（themeV。設定 なので バックアップ には 入らない）
+    if (p.themeV !== 2) { const keep = p.theme && p.theme !== 'pink'; p.themeV = 2; if (!keep) p.theme = 'night'; safeSet(KEY_PREFS, JSON.stringify(p)); }
+    const th0 = THEMES.includes(p.theme) ? p.theme : 'night';
+    document.body.classList.add('dk');
+    THEMES.forEach(th => document.body.classList.toggle('theme-' + th, th0 === th));
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', ({ pink: '#33102a', matcha: '#142f20', sky: '#112640', night: '#1f0f47' })[th0]);
   }
+  // 問題 の 数（v113。設定 で えらぶ。端末 ごと・バックアップ 対象外 の cj_prefs）
+  function dailyN() { const n = Number(getPrefs().dailyN); return [5, 8, 10, 15].includes(n) ? n : 8; }
+  function quizN() { const n = Number(getPrefs().quizN); return [5, 10, 15, 20].includes(n) ? n : 10; }
   function drillSecs() { const n = Number(getPrefs().drillSecs); return [3, 5, 8].includes(n) ? n : 5; }
 
   /* ---------- 画面の言語（英語 / 日本語） ---------- */
@@ -63,7 +71,9 @@
       .replace(/([぀-ヿ一-鿿々ー、。！？」）)])[ ]+((?:<[^>]+>)+)[ ]*(?=[぀-ヿ一-鿿々ー「（])/g, '$1$2')
       .replace(/([぀-ヿ一-鿿々ー、。！？」）)])((?:<[^>]+>)+)[ ]+(?=[぀-ヿ一-鿿々ー「（])/g, '$1$2');
   }
-  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? kanjify(s) : String(s).replace(JK_MARK, '$2'); }
+  // 「漢字だけ」（jaLevel = 'kanji'）の とき は、画面 の ことば も 漢字(よみ) の (よみ) を つけない（v113）
+  const noYomi = s => String(s).replace(/([一-鿿々〆ヶ])\(([぀-ゟー]+)\)/g, '$1');
+  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? (jaLevel() === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
   // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
   function jaMarkup(s) {
     const JK = window.CJ_JK || {};
@@ -114,7 +124,12 @@
     const b = document.createElement('button');
     b.id = 'langBtn'; b.className = 'lang-btn'; b.type = 'button';
     b.addEventListener('click', () => setLang(lang() === 'en' ? 'ja' : jaStyle() === 'kana' ? 'jk' : 'en'));   // EN → あ → 漢 → EN
-    const badge = document.getElementById('streakBadge');
+    let badge = document.getElementById('streakBadge');
+    // 🔥 れんぞく の バッジ → タップ で きろく と じっせき（v113）
+    if (badge && badge.tagName !== 'A') {
+      const a = document.createElement('a'); a.id = 'streakBadge'; a.className = badge.className; a.href = 'stats.html';
+      a.textContent = badge.textContent; a.setAttribute('aria-label', t('sa.badgeAria')); badge.replaceWith(a); badge = a;
+    }
     wrap.appendChild(b);
     if (badge) wrap.appendChild(badge);
     head.appendChild(wrap);
@@ -133,7 +148,7 @@
     { id: 'learn', icon: '📚', key: 'cat.learn', items: [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']] },
     { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['manners.html', '🙇', 'menu.manners'], ['map.html', '🗾', 'home.m.map']] }
   ];
-  const NAV_BOTTOM = [['news.html', '🆕', 'menu.news'], ['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '✉️', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
+  const NAV_BOTTOM = [['stats.html', '🏆', 'menu.stats'], ['news.html', '🆕', 'menu.news'], ['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '✉️', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
   const hereHref = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
   const isHere = href => { const h = hereHref(); return href === h || (href.indexOf('?') < 0 && href === h.split('?')[0] && h.indexOf('?') < 0); };
   function navLink(m, cls) {
@@ -1137,6 +1152,7 @@
     e.preventDefault(); e.stopPropagation();
     setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana'); syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
+    if (lang() === 'ja' && jaStyle() === 'kanji') applyI18n();   // 画面 の ことば の (よみ) も つけ／はずし
   }, true);
   function syncKanjiToggles() { upgradeToggles(); syncLevelSegs(); }
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('[data-kanji-toggle]')) upgradeToggles(); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -1557,7 +1573,7 @@
     jaLevel, rubyL, levelSegHtml,
     LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,
     focusOf, setFocus, focusChips, FOCUS_ICON,
-    jaText, jaStyle,
+    jaText, jaStyle, dailyN, quizN,
     getPtRec, recordPattern, isWeakPattern,
     rtHtml,
     isDev, setDev, applyDev, ttsSpeak,

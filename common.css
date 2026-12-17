@@ -1,5 +1,6 @@
-:root { --nav-h: 56px; --primary: #e0517a; --primary-hover: #c73d65; --primary-soft: #fde7ee; --bg: #fdf8f6; --card-bg: #ffffff; --text: #1e293b; --text-muted: #64748b; --border: #eee2df; --radius: 14px; --ok: #15803d; --bad: #b91c1c; --polite: #2563eb; --polite-soft: #e0ecff; --casual: #db2777; --casual-soft: #fde7f1; }
+:root { --nav-h: 56px; --primary: #e0517a; --primary-hover: #c73d65; --primary-soft: #fde7ee; --bg: #1a0b3d; --card-bg: #ffffff; --text: #1e293b; --text-muted: #64748b; --border: #eee2df; --radius: 14px; --ok: #15803d; --bad: #b91c1c; --polite: #2563eb; --polite-soft: #e0ecff; --casual: #db2777; --casual-soft: #fde7f1; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #12072b; }   /* v113：ページ を ひらいた 一瞬 に 白く ひからない ように */
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif; background:var(--bg); color:var(--text); line-height: 1.6; -webkit-text-size-adjust: 100%; padding-bottom: calc(var(--nav-h) + 32px + env(safe-area-inset-bottom, 0px)); }
 header { background:var(--card-bg); padding: 0.9rem 1.25rem; padding-top: calc(0.9rem + env(safe-area-inset-top, 0px)); border-bottom:1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
 .logo { font-weight: 800; font-size: 1.05rem; color:var(--primary); text-decoration: none; }
@@ -169,9 +170,6 @@ details.tips[open] > summary { margin-bottom: 0.6rem; }
 .stats-grid.two { grid-template-columns: repeat(2, 1fr); row-gap: 0.9rem; }
 
 /* ---- v3: 色のテーマ（マルちゃんの好きな色） ---- */
-body.theme-matcha { --primary: #5b8c51; --primary-hover: #4a7642; --primary-soft: #e6f0df; --bg: #f7f9f2; --border: #e1e8d8; --casual: #4d7c0f; --casual-soft: #ecfccb; }
-body.theme-sky { --primary: #4f8fc9; --primary-hover: #3f7bb3; --primary-soft: #e3f0fb; --bg: #f5f9fd; --border: #dde8f2; --casual: #0e7490; --casual-soft: #cffafe; }
-body.theme-matcha .streak-badge { color:var(--t-fg-365314, #365314); } body.theme-sky .streak-badge { color:var(--t-fg-1e4e79, #1e4e79); }
 .btn-ok { background:var(--t-bg-16a34a, #16a34a); }
 
 /* ---- v3: サブナビ（まなぶ：カード／ごび／ぶんぽう） ---- */
@@ -797,6 +795,7 @@ body.drill-focus .container { padding-top: 0.75rem; }
 .judge-row .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
 .fuu-sheet { position: fixed; inset: 0; z-index: 9990; pointer-events: none; }
 .fuu-sheet .fs-back { position: absolute; inset: 0; background:rgba(60, 30, 40, 0.12); opacity: 0; transition: opacity 0.2s; pointer-events: auto; }
+.fuu-sheet:not(.show) .fs-back { pointer-events: none; }   /* 閉じて いる あいだ は 下 を タップ できる */
 .fuu-sheet.show .fs-back { opacity: 1; }
 .fuu-sheet .fs-panel { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; background:var(--t-bg-ddf5e5, #ddf5e5); border-top:4px solid var(--t-bd-a9e2bd, #a9e2bd); border-radius:22px 22px 0 0; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.24s cubic-bezier(.2,.9,.3,1.1); }
 .fuu-sheet.show .fs-panel { transform: translateY(0); }
@@ -825,13 +824,14 @@ body.drill-focus .container { padding-top: 0.75rem; }
   .fs-conf i, .fuu-sheet.show .fuu, .slot.flash { animation: none; }
 }
 
-/* ===== 🌙 よる テーマ（紫 の グラデーション・まるい ボタン）。色 は var(--t-…) を 夜 の 色 に 置きかえる ===== */
-body.theme-night {
-  --primary: #a78bfa; --primary-hover: #8b5cf6; --primary-soft: #3b2a6e;
-  --bg: #1a0b3d; --card-bg: rgba(255,255,255,0.07); --text: #f3eefe; --text-muted: #b9addb;
-  --border: rgba(255,255,255,0.13); --ok: #6ee7a8; --bad: #fca5a5;
+/* ===== v113：シック な 暗い テーマ（4色 とも）。body.dk が 共通、色 だけ テーマ ごと =====
+   ふるい 明るい 色 は var(--t-…, もと の 色) の 「もと の 色」に のこって いる（dk が ない とき だけ 使われる） */
+body.dk {
+  --primary-hover: var(--primary); --ok: #6ee7a8; --bad: #fca5a5;
   --polite: #93c5fd; --polite-soft: #1e2f63; --casual: #f9a8d4; --casual-soft: #4a1d4a;
-  --radius: 18px; color-scheme: dark;
+  --text: #f4f0fb; --text-muted: var(--dk-muted); --border: rgba(255,255,255,0.13);
+  --card-bg: rgba(255,255,255,0.065); --radius: 18px; color-scheme: dark;
+  --dk-ink: #f4f0fb;
   --t-bd-14b8a6: #14b8a6;
   --t-bd-16a34a: #16a34a;
   --t-bd-1e293b: #1e293b;
@@ -853,10 +853,10 @@ body.theme-night {
   --t-bd-c6dcf3: #2b5682;
   --t-bd-cbd5e1: #385475;
   --t-bd-cdefd7: #2b8245;
-  --t-bd-d1d5db: #4f3875;
+  --t-bd-d1d5db: var(--dk-line);
   --t-bd-dc2626: #dc2626;
   --t-bd-e2e8f0: #385275;
-  --t-bd-e5e7eb: #4f3875;
+  --t-bd-e5e7eb: var(--dk-line);
   --t-bd-e8d9b5: #82692b;
   --t-bd-f1d5dd: #822b44;
   --t-bd-f3d3dd: #822b46;
@@ -877,7 +877,7 @@ body.theme-night {
   --t-bd-ffd98a: #ffd98a;
   --t-bg-15803d: #15803d;
   --t-bg-16a34a: #16a34a;
-  --t-bg-1e293b: #1b0f2e;
+  --t-bg-1e293b: var(--dk-deep);
   --t-bg-22c55e: #22c55e;
   --t-bg-23804a: #23804a;
   --t-bg-2e9e5b: #2e9e5b;
@@ -895,13 +895,13 @@ body.theme-night {
   --t-bg-e0517a: #e0517a;
   --t-bg-e0f2fe: #193e57;
   --t-bg-e5484d: #e5484d;
-  --t-bg-e5e7eb: #321f51;
-  --t-bg-e7dcd9: #321f51;
+  --t-bg-e5e7eb: var(--dk-surface2);
+  --t-bg-e7dcd9: var(--dk-surface2);
   --t-bg-eaf1ff: #192e57;
   --t-bg-eaf2fb: #21374f;
   --t-bg-ecfdf5: #1d533a;
   --t-bg-ede9fe: #251957;
-  --t-bg-eeeeee: #2a1458;
+  --t-bg-eeeeee: var(--dk-surface);
   --t-bg-eef4ff: #192f57;
   --t-bg-eef6ff: #193657;
   --t-bg-ef4444: #ef4444;
@@ -911,22 +911,22 @@ body.theme-night {
   --t-bg-f1d5dd: #492731;
   --t-bg-f1e6e3: #43322d;
   --t-bg-f1e9e7: #41332f;
-  --t-bg-f1eae8: #321f51;
-  --t-bg-f1f5f9: #2a1458;
+  --t-bg-f1eae8: var(--dk-surface2);
+  --t-bg-f1f5f9: var(--dk-surface);
   --t-bg-f3e8ff: #371957;
   --t-bg-f3f0ff: #261957;
-  --t-bg-f3f4f6: #2a1458;
+  --t-bg-f3f4f6: var(--dk-surface);
   --t-bg-f58529: #f58529;
   --t-bg-f5f3ff: #241957;
-  --t-bg-f6eeec: #2a1458;
-  --t-bg-f6faf7: #2a1458;
-  --t-bg-f8fafc: #2a1458;
-  --t-bg-f9fafb: #2a1458;
-  --t-bg-faf5f3: #2a1458;
+  --t-bg-f6eeec: var(--dk-surface);
+  --t-bg-f6faf7: var(--dk-surface);
+  --t-bg-f8fafc: var(--dk-surface);
+  --t-bg-f9fafb: var(--dk-surface);
+  --t-bg-faf5f3: var(--dk-surface);
   --t-bg-faf5ff: #381957;
-  --t-bg-fafafa: #2a1458;
+  --t-bg-fafafa: var(--dk-surface);
   --t-bg-fce7f3: #521e3c;
-  --t-bg-fcfcfd: #2a1458;
+  --t-bg-fcfcfd: var(--dk-surface);
   --t-bg-fde047: #fde047;
   --t-bg-fde2ea: #551b2c;
   --t-bg-fdf2f5: #511f2d;
@@ -946,7 +946,7 @@ body.theme-night {
   --t-bg-fffbe6: #574d19;
   --t-bg-fffbeb: #574b19;
   --t-bg-fffdf7: #574819;
-  --t-bg-ffffff: #2a1458;
+  --t-bg-ffffff: var(--dk-surface);
   --t-fg-0369a1: #d9e9f2;
   --t-fg-065f46: #d9f2eb;
   --t-fg-075985: #d9e9f2;
@@ -966,70 +966,122 @@ body.theme-night {
   --t-fg-2c4a8a: #93aadc;
   --t-fg-2e5e44: #ddeee5;
   --t-fg-2f5784: #96b6da;
-  --t-fg-334155: #e3ddee;
+  --t-fg-334155: var(--dk-ink);
   --t-fg-365314: #e7f2d9;
   --t-fg-3e5480: #9fafd0;
   --t-fg-3f2a00: #f2ead9;
-  --t-fg-475569: #e3ddee;
+  --t-fg-475569: var(--dk-ink);
   --t-fg-4a3500: #f2ebd9;
   --t-fg-4c1d95: #e3d9f2;
   --t-fg-5b21b6: #ad86e9;
-  --t-fg-666666: #c3b6d8;
+  --t-fg-666666: var(--dk-muted);
   --t-fg-6b21a8: #bc88e8;
   --t-fg-6b5320: #f2ead9;
-  --t-fg-6b7280: #c3b6d8;
+  --t-fg-6b7280: var(--dk-muted);
   --t-fg-6d28d9: #ad86ea;
   --t-fg-713f12: #f2e5d9;
-  --t-fg-777777: #c3b6d8;
+  --t-fg-777777: var(--dk-muted);
   --t-fg-78350f: #f2e2d9;
   --t-fg-7c2d12: #f2dfd9;
   --t-fg-7e22ce: #bb84eb;
   --t-fg-7f1d1d: #f2d9d9;
   --t-fg-854d0e: #f2e6d9;
-  --t-fg-888888: #c3b6d8;
+  --t-fg-888888: var(--dk-muted);
   --t-fg-8a5a00: #f2e9d9;
   --t-fg-92400e: #f2e2d9;
   --t-fg-94a3b8: #a9b5c6;
   --t-fg-991b1b: #ea8686;
-  --t-fg-999999: #c3b6d8;
+  --t-fg-999999: var(--dk-muted);
   --t-fg-9a3412: #f2dfd9;
-  --t-fg-9ca3af: #c3b6d8;
+  --t-fg-9ca3af: var(--dk-muted);
   --t-fg-9d174d: #ed82ad;
-  --t-fg-a08e8a: #c3b6d8;
+  --t-fg-a08e8a: var(--dk-muted);
   --t-fg-b45309: #f8af77;
   --t-fg-b91c1c: #ec8383;
   --t-fg-be123c: #f37d99;
   --t-fg-be185d: #ef80ae;
   --t-fg-c2410c: #f79d79;
   --t-fg-cbd5e1: #cbd5e1;
-  --t-fg-d1d5db: #c3b6d8;
+  --t-fg-d1d5db: var(--dk-muted);
   --t-fg-d97706: #fbbc74;
   --t-fg-f59e0b: #f9c876;
   --t-fg-f8fafc: #f8fafc;
   --t-fg-ffffff: #ffffff;
 }
-body.theme-night { background: linear-gradient(180deg, #2a1170 0%, #1a0b3d 45%, #12072b 100%) fixed; }
-body.theme-night header, body.theme-night nav { background: rgba(26,11,61,0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-body.theme-night .card { box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
-body.theme-night .big-ja { color: #ffffff; }
-body.theme-night .btn { border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #c084fc); box-shadow: 0 6px 18px rgba(139,92,246,0.35); }
-body.theme-night .btn:hover { background: linear-gradient(90deg, #7c3aed, #a855f7); }
-body.theme-night .btn-secondary { background: rgba(255,255,255,0.10); color: #f3eefe; box-shadow: none; }
-body.theme-night .btn-ok { background: linear-gradient(90deg, #16a34a, #22c55e); }
-body.theme-night .option-btn { border-radius: 999px; padding: 0.85rem 1.2rem; background: rgba(255,255,255,0.08); }
-body.theme-night .option-btn:hover:not(:disabled) { background: rgba(167,139,250,0.18); }
-body.theme-night .option-btn.correct { background: rgba(34,197,94,0.25); border-color: #4ade80; }
-body.theme-night .option-btn.wrong { background: rgba(239,68,68,0.22); border-color: #f87171; }
-body.theme-night .chip { background: rgba(255,255,255,0.08); }
-body.theme-night .chip.active { background: #a78bfa; border-color: #a78bfa; color: #1a0b3d; font-weight: 700; }
-body.theme-night .progress { background: rgba(255,255,255,0.12); }
-body.theme-night .progress > div { background: linear-gradient(90deg, #a78bfa, #f0abfc); }
-body.theme-night .streak-badge { color: #f5d0fe; }
-body.theme-night input, body.theme-night textarea, body.theme-night select { background: rgba(255,255,255,0.08); color: #f3eefe; border-color: rgba(255,255,255,0.18); }
-body.theme-night .icon-btn { color: #f3eefe; }
+/* 🌙 よる（むらさき）— さいしょ の 色 */
+body.theme-night { --primary: #a78bfa; --primary-soft: #3b2a6e; --bg: #1a0b3d; --grad: linear-gradient(180deg, #2a1170 0%, #1a0b3d 45%, #12072b 100%);
+  --dk-surface: #2a1458; --dk-surface2: #2c1b5c; --dk-deep: #160a33; --dk-line: #4c3a86; --dk-muted: #bfb3e0; --dk-panel: #1f0f47;
+  --btn-grad: linear-gradient(90deg, #8b5cf6, #c084fc); --btn-glow: rgba(139,92,246,0.35); --bar-grad: linear-gradient(90deg, #a78bfa, #f0abfc); --on-primary: #1a0b3d; }
+/* 🌸 ピンク（ワイン と ローズ） */
+body.theme-pink { --primary: #f472b6; --primary-soft: #5a1d43; --bg: #2a0c22; --grad: linear-gradient(180deg, #4a1238 0%, #2a0c22 45%, #18060f 100%);
+  --dk-surface: #451634; --dk-surface2: #47183a; --dk-deep: #1f0818; --dk-line: #7a3563; --dk-muted: #e2b8cf; --dk-panel: #33102a;
+  --btn-grad: linear-gradient(90deg, #db2777, #f472b6); --btn-glow: rgba(219,39,119,0.35); --bar-grad: linear-gradient(90deg, #f472b6, #fbcfe8); --on-primary: #2a0c22; }
+/* 🍵 まっちゃ（ふかい みどり） */
+body.theme-matcha { --primary: #86d39a; --primary-soft: #1f4a30; --bg: #0f261a; --grad: linear-gradient(180deg, #1c4430 0%, #0f261a 45%, #08150e 100%);
+  --dk-surface: #1d3d2b; --dk-surface2: #1f412f; --dk-deep: #0a1a11; --dk-line: #3c6b4f; --dk-muted: #b7d6c0; --dk-panel: #142f20;
+  --btn-grad: linear-gradient(90deg, #2e9e5b, #86d39a); --btn-glow: rgba(46,158,91,0.35); --bar-grad: linear-gradient(90deg, #86d39a, #d9f99d); --on-primary: #0f261a; }
+/* 🫧 パステルブルー（よる の うみ） */
+body.theme-sky { --primary: #7cc4fa; --primary-soft: #1d3a5e; --bg: #0d1f38; --grad: linear-gradient(180deg, #16365e 0%, #0d1f38 45%, #070f1d 100%);
+  --dk-surface: #1a3354; --dk-surface2: #1c3759; --dk-deep: #081426; --dk-line: #355a85; --dk-muted: #b4cbe4; --dk-panel: #112640;
+  --btn-grad: linear-gradient(90deg, #3b82f6, #7cc4fa); --btn-glow: rgba(59,130,246,0.35); --bar-grad: linear-gradient(90deg, #7cc4fa, #c7d2fe); --on-primary: #0d1f38; }
+
+body.dk { background: var(--grad); background-attachment: fixed; min-height: 100vh; }
+/* 上 の バー と ☰ メニュー・吹き出し は すけない（文字 が かさならない ように） */
+body.dk header { background: var(--dk-panel); }
+body.dk .drawer-panel, body.dk .wt-pop, body.dk .home-news, body.dk .toast { background: var(--dk-panel); }
+body.dk .drawer-bg { background: rgba(0,0,0,0.55); }
+body.dk .menu-toggle { background: rgba(255,255,255,0.08); }
+body.dk .card { box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+body.dk .big-ja { color: #ffffff; }
+body.dk .judge-row .btn { border-radius: 999px; }
+body.dk .btn:not(.judge-ok):not(.judge-ng) { border-radius: 999px; background: var(--btn-grad); color: #fff; box-shadow: 0 6px 18px var(--btn-glow); }
+body.dk .btn:not(.judge-ok):not(.judge-ng):hover { background: var(--btn-grad); filter: brightness(1.08); }
+body.dk .btn-secondary { background: rgba(255,255,255,0.10); color: var(--text); box-shadow: none; }
+body.dk .btn-ok, body.dk .btn-ok:hover { background: linear-gradient(90deg, #16a34a, #22c55e); }
+body.dk .option-btn { border-radius: 999px; padding: 0.85rem 1.2rem; background: rgba(255,255,255,0.08); }
+body.dk .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+body.dk .option-btn.correct { background: rgba(34,197,94,0.25); border-color: #4ade80; }
+body.dk .option-btn.wrong { background: rgba(239,68,68,0.22); border-color: #f87171; }
+body.dk .chip, body.dk .seg button { background: rgba(255,255,255,0.08); }
+body.dk .chip.active, body.dk .seg button.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700; }
+body.dk .drawer-link.active { color: var(--text); }
+body.dk .progress { background: rgba(255,255,255,0.12); }
+body.dk .progress > div { background: var(--bar-grad); }
+body.dk .streak-badge { color: var(--text); background: rgba(255,255,255,0.10); }
+body.dk input, body.dk textarea, body.dk select { background: rgba(255,255,255,0.08); color: var(--text); border-color: rgba(255,255,255,0.18); }
+body.dk select option { background: var(--dk-panel); color: var(--text); }
+body.dk .icon-btn { color: var(--text); }
 /* いろ の ボタン が 4つ に なったので、ひとつずつ の まるい ボタン に して 折りかえす */
 .setting-row:has(#themeSeg) { flex-wrap: wrap; }
 #themeSeg { display: flex; flex-wrap: wrap; gap: 6px; border: none; overflow: visible; border-radius: 0; }
 #themeSeg button { border: 1px solid var(--border); border-radius: 999px; }
 /* 🗾 地図 の マス と 地方 の ラベル は うすい 色 の まま → 夜 でも 文字 は こく */
-body.theme-night .reg-legend span, body.theme-night [data-p] { color: #1e1b3a; }
+body.dk .reg-legend span, body.dk [data-p] { color: #1e1b3a; }
+
+/* ===== 📊 きろく と 🏆 じっせき（stats.html, v113） ===== */
+a.streak-badge { text-decoration: none; cursor: pointer; }
+a.streak-badge:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sa-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); margin-bottom: 1rem; }
+.sa-tabs button { border: none; background: transparent; color: var(--text-muted); font: inherit; font-weight: 800; font-size: 1rem; padding: 0.7rem 0.4rem; border-radius: 999px; cursor: pointer; }
+.sa-tabs button.on { background: var(--btn-grad, var(--primary)); color: #fff; box-shadow: 0 4px 14px var(--btn-glow, transparent); }
+.sa-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin-bottom: 1rem; }
+.sa-tile { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 0.7rem; display: flex; flex-direction: column; gap: 2px; }
+.sa-tile b { font-size: 1.9rem; line-height: 1.1; font-weight: 900; }
+.sa-tile span { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); line-height: 1.3; }
+.sa-tile.c1 b { color: #fbbf24; } .sa-tile.c2 b { color: #67e8f9; } .sa-tile.c3 b { color: #a3e635; }
+.sa-bar { margin-bottom: 0.8rem; }
+.sa-bar-h { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+.sa-bar .progress { margin-bottom: 0; }
+.sa-ach { display: flex; gap: 0.9rem; align-items: center; padding: 0.9rem 1rem; }
+.sa-medal { flex: 0 0 64px; height: 72px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); border: 1px solid var(--border); filter: grayscale(1); opacity: 0.6; }
+.sa-medal span { font-size: 1.8rem; line-height: 1.1; }
+.sa-medal em { font-style: normal; font-size: 0.7rem; font-weight: 900; margin-top: 3px; }
+.sa-ach.got .sa-medal { filter: none; opacity: 1; background: linear-gradient(160deg, rgba(251,191,36,0.35), rgba(255,255,255,0.06)); border-color: rgba(251,191,36,0.6); }
+.sa-ach.max .sa-medal { background: linear-gradient(160deg, rgba(251,191,36,0.6), rgba(244,114,182,0.35)); }
+.sa-ach-b { flex: 1; min-width: 0; }
+.sa-ach-t { font-weight: 900; font-size: 1rem; }
+.sa-ach-d { font-size: 0.82rem; color: var(--text-muted); margin: 1px 0 0.45rem; }
+.sa-ach .progress { margin-bottom: 0.3rem; height: 10px; border-radius: 999px; }
+.sa-ach-n { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.sa-stars { color: #fbbf24; letter-spacing: 1px; }
+body.dk .home-news { border-color: var(--border); }

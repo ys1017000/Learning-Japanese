@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Quiz – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#e0517a">
+<meta name="theme-color" content="#1f0f47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="common.css">
@@ -45,7 +45,7 @@
 <script>
 (function () {
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const ROUND = 10;
+  const ROUND = CJ.quizN();
   const MODES = ['who', 'lvmean', 'fill', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
   const WORDS = window.CJ_WORDS.WORDS, wordBy = {}; WORDS.forEach(w => { wordBy[w.id] = w; });
   const cardById = {}; D.CARDS.forEach(c => { cardById[c.id] = c; });
@@ -299,21 +299,21 @@
       // おぼえた漢字があれば、半分くらいはそこから出す
       const learned = new Set(CJ.getData().kanji);
       const KL = K.KANJI.filter(x => CJ.inLevel(x.lv));   // 📚 レベル 以下 の 字
-      const mine = CJ.shuffle(KL.filter(x => learned.has(x.k))).slice(0, ROUND / 2);
+      const mine = CJ.shuffle(KL.filter(x => learned.has(x.k))).slice(0, Math.floor(ROUND / 2));
       const rest = CJ.levelMix(CJ.shuffle(KL.filter(x => !mine.includes(x))), x => x.lv).slice(0, ROUND - mine.length);
       qs = CJ.shuffle(mine.concat(rest)).map(x => kanjiQuestion(x));
     }
     else if (mode === 'onkun') {
       // 音 と 訓 を 半分ずつ くらい、まざってる を 少し
-      const by = ty => lvPick(OK_POOL.filter(o => o.ty === ty), o => o.lv, 10);
-      qs = CJ.shuffle(by('on').slice(0, 4).concat(by('kun').slice(0, 4), by('mix').slice(0, 2))).map(onkunQuestion);
+      const by = ty => lvPick(OK_POOL.filter(o => o.ty === ty), o => o.lv, ROUND);
+      const n4 = Math.round(ROUND * 0.4); qs = CJ.shuffle(by('on').slice(0, n4).concat(by('kun').slice(0, n4), by('mix').slice(0, ROUND - n4 * 2))).map(onkunQuestion);
     }
-    else if (mode === 'particles') qs = CJ.shuffle(BS.PARTICLE_Q.map((x, i) => i)).slice(0, 10).map(particleQuestion);
-    else if (mode === 'sounds') qs = CJ.shuffle(BS.SOUNDS.map((x, i) => i)).slice(0, 10).map(i => soundQuestion(i, Math.random() < 0.5 ? 0 : 1));
+    else if (mode === 'particles') qs = CJ.shuffle(BS.PARTICLE_Q.map((x, i) => i)).slice(0, ROUND).map(particleQuestion);
+    else if (mode === 'sounds') qs = CJ.shuffle(BS.SOUNDS.map((x, i) => i)).slice(0, ROUND).map(i => soundQuestion(i, Math.random() < 0.5 ? 0 : 1));
     else if (mode === 'words') {
       const learned = new Set(CJ.getData().words);
       const WL = WORDS.filter(w => CJ.inLevel(w.lv));   // 📚 レベル 以下 の 単語
-      const mine = CJ.shuffle(WL.filter(w => learned.has(w.id))).slice(0, ROUND / 2);
+      const mine = CJ.shuffle(WL.filter(w => learned.has(w.id))).slice(0, Math.floor(ROUND / 2));
       qs = CJ.shuffle(mine.concat(CJ.levelMix(CJ.shuffle(WL.filter(w => !mine.includes(w))), w => w.lv).slice(0, ROUND - mine.length))).map(wordQuestion);
     }
     else qs = CJ.shuffle(mistakeIds()).slice(0, ROUND).map(fromId);
