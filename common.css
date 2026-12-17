@@ -725,3 +725,31 @@ button[hidden] { display: none !important; }
 .mo-gr-item { margin: 0.2rem 0 0.4rem; }
 .mo-gr-item + .mo-gr-item { padding-top: 0.4rem; border-top: 1px dashed var(--border); }
 .mo-gr-item div { margin-top: 0.15rem; }
+
+/* 🌼 ふぅ（v109）：お祝い の 帯（下 から）と ホーム の お出迎え */
+.fuu { display: block; flex: none; }
+.fuu-cheer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; pointer-events: none; transform: translateY(110%); transition: transform 0.25s ease-out; }
+.fuu-cheer.show { transform: translateY(0); }
+.fc-bar { display: flex; align-items: center; justify-content: center; gap: 10px; background: #D9F7E8; border-top: 2px solid #A6E8C8; padding: 0.55rem 1rem calc(0.55rem + env(safe-area-inset-bottom)); }
+.fc-bar b { font-size: 1.15rem; color: #0F6E4A; }
+.fuu-cheer.combo .fc-bar, .fuu-cheer.done .fc-bar { background: #FFF4D6; border-top-color: #FFD98A; }
+.fuu-cheer.combo .fc-bar b, .fuu-cheer.done .fc-bar b { color: #8A5A00; }
+.fuu-cheer.oops .fc-bar { background: #EAF2FB; border-top-color: #C6DCF3; }
+.fuu-cheer.oops .fc-bar b { color: #2F5784; }
+.fuu-cheer.show .fuu { animation: fuuPop 0.4s cubic-bezier(.3,1.6,.5,1); }
+.fc-conf { position: absolute; left: 0; right: 0; bottom: 100%; height: 0; }
+.fc-conf i { position: absolute; bottom: -20px; width: 8px; height: 12px; border-radius: 3px; opacity: 0; }
+.fuu-cheer.show .fc-conf i { animation: fuuConf 0.9s ease-out forwards; }
+@keyframes fuuPop { from { transform: scale(0.6); } to { transform: scale(1); } }
+@keyframes fuuConf { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(-120px) rotate(320deg); } }
+.fuu-hello { display: flex; align-items: center; gap: 10px; margin: 0.2rem 0 0.9rem; }
+.fuu-hello:empty { display: none; }
+.fuu-hello .fuu { animation: fuuBob 1.6s ease-in-out infinite alternate; }
+.fh-bubble { flex: 1; background: #fff; border: 2px solid #CDEFD7; border-radius: 18px 18px 18px 4px; padding: 0.6rem 0.8rem; font-weight: 700; line-height: 1.45; }
+.fh-bubble em { font-style: normal; color: #0F6E4A; }
+@keyframes fuuBob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fuu-cheer { transition: none; }
+  .fuu-cheer.show .fuu, .fuu-hello .fuu { animation: none; }
+  .fc-conf { display: none; }
+}

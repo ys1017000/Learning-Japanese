@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v108';
+  const APP_VERSION = 'v109';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -1427,7 +1427,54 @@
   function markNewsSeen() { const N = window.CJ_NEWS || []; if (N.length) try { localStorage.setItem(KEY_NEWS, N[0].id); } catch (e) {} }
   const newsUnseen = () => { const N = window.CJ_NEWS || []; if (!N.length) return []; const k = N.findIndex(n => n.id === newsSeen()); return k < 0 ? N.slice(0, 3) : N.slice(0, k); };
 
+  /* 🌼 マスコット「ふぅ」（v109）：英語 アプリ の ふぅ を、日本語 アプリ では 緑 の 花 の かたち に した もの。絵 は SVG（画像 ファイル なし）
+     CJ.fuu(表情, 大きさpx)：normal（ふつう）/ happy（うれしい）/ cheer（おうえん）/ oops（おしい）/ sleepy（ねむい）
+     CJ.cheer(kind, text)：下 から 帯＋紙吹雪＋ふぅ を 出して 自動 で 消す。kind ＝ ok / combo（3回 つづけて）/ done（おわり）/ oops（おしい）
+     データ は 何も ふやさない（表示 だけ）。動き を へらす 設定 では アニメーション なし（common.css） */
+  const FUU_G = '#2E9E5B', FUU_INK = '#233B2C';
+  const FUU_BODY = (() => {
+    let p = '';
+    [-90, -18, 54, 126, 198].forEach(a => { const r = a * Math.PI / 180; p += '<circle cx="' + (60 + 36 * Math.cos(r)).toFixed(1) + '" cy="' + (60 + 36 * Math.sin(r)).toFixed(1) + '" r="20" fill="#CDEFD7" stroke="' + FUU_G + '" stroke-width="4"/>'; });
+    return p + '<circle cx="60" cy="60" r="32" fill="#fff" stroke="' + FUU_G + '" stroke-width="4"/>' +
+      '<ellipse cx="38" cy="68" rx="6" ry="3.5" fill="#FFB8AC"/><ellipse cx="82" cy="68" rx="6" ry="3.5" fill="#FFB8AC"/>';
+  })();
+  const FUU_HEART = '<path d="M101 8 C97 2 89 4 90 10 C91 15 101 20 101 20 C101 20 111 15 112 10 C113 4 105 2 101 8 Z" fill="#FF7A8A"/>';
+  const FUU_FACE = {
+    normal: '<circle cx="49" cy="56" r="4.5" fill="' + FUU_INK + '"/><circle cx="71" cy="56" r="4.5" fill="' + FUU_INK + '"/><path d="M55 66 Q60 71 65 66" fill="none" stroke="' + FUU_INK + '" stroke-width="3" stroke-linecap="round"/>' + FUU_HEART,
+    happy: '<path d="M43 58 Q49 50 55 58" fill="none" stroke="' + FUU_INK + '" stroke-width="3.5" stroke-linecap="round"/><path d="M65 58 Q71 50 77 58" fill="none" stroke="' + FUU_INK + '" stroke-width="3.5" stroke-linecap="round"/><path d="M53 65 Q60 77 67 65 Z" fill="#E5607F" stroke="' + FUU_INK + '" stroke-width="3" stroke-linejoin="round"/>' + FUU_HEART,
+    cheer: '<circle cx="49" cy="55" r="5.5" fill="' + FUU_INK + '"/><circle cx="71" cy="55" r="5.5" fill="' + FUU_INK + '"/><circle cx="51" cy="53" r="1.8" fill="#fff"/><circle cx="73" cy="53" r="1.8" fill="#fff"/><path d="M54 65 Q60 73 66 65" fill="none" stroke="' + FUU_INK + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M104 2 L106 8 L112 10 L106 12 L104 18 L102 12 L96 10 L102 8 Z" fill="#FFC94A"/><path d="M14 4 L15.5 8.5 L20 10 L15.5 11.5 L14 16 L12.5 11.5 L8 10 L12.5 8.5 Z" fill="#FFC94A"/>',
+    oops: '<circle cx="49" cy="57" r="4.5" fill="' + FUU_INK + '"/><circle cx="71" cy="57" r="4.5" fill="' + FUU_INK + '"/><path d="M42 50 L54 46 M78 50 L66 46" stroke="' + FUU_INK + '" stroke-width="3" stroke-linecap="round"/><path d="M55 70 Q60 65 65 70" fill="none" stroke="' + FUU_INK + '" stroke-width="3" stroke-linecap="round"/><path d="M104 60 Q108 68 104 72 Q100 68 104 60 Z" fill="#8EC5FF"/>',
+    sleepy: '<path d="M43 57 L55 57 M65 57 L77 57" stroke="' + FUU_INK + '" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="68" rx="3.5" ry="2.8" fill="' + FUU_INK + '"/><text x="96" y="22" font-size="16" font-weight="700" fill="#7FA38C" font-family="sans-serif">z</text><text x="106" y="11" font-size="12" font-weight="700" fill="#7FA38C" font-family="sans-serif">z</text>'
+  };
+  function fuu(expr, size) {
+    const sz = size || 64;
+    return '<svg class="fuu" viewBox="0 0 120 120" width="' + sz + '" height="' + sz + '" aria-hidden="true">' + FUU_BODY + (FUU_FACE[expr] || FUU_FACE.normal) + '</svg>';
+  }
+  let cheerTimer = 0;
+  function cheer(kind, text) {
+    try {
+      kind = kind || 'ok';
+      const cls = kind === 'read' ? 'ok' : kind === 'quiz' ? 'done' : kind;   // read・quiz は セリフ だけ ちがう
+      const pick = k => { const a = String(t(k)).split('|'); return a[Math.floor(Math.random() * a.length)]; };
+      const w = text || pick('fu.' + kind);
+      let el = document.getElementById('fuuCheer');
+      if (!el) { el = document.createElement('div'); el.id = 'fuuCheer'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+      const COL = ['#FFC94A', '#FF7A8A', '#2E9E5B', '#8EC5FF', '#B9E5C6'];
+      const n = cls === 'oops' ? 0 : cls === 'ok' ? 6 : 14;
+      let conf = '';
+      for (let i = 0; i < n; i++) conf += '<i style="left:' + (8 + Math.random() * 84).toFixed(0) + '%;background:' + COL[i % COL.length] + ';animation-delay:' + (Math.random() * 0.2).toFixed(2) + 's"></i>';
+      const face = cls === 'ok' ? 'happy' : cls === 'oops' ? 'oops' : 'cheer';
+      el.className = 'fuu-cheer ' + cls;
+      el.innerHTML = '<div class="fc-conf" aria-hidden="true">' + conf + '</div><div class="fc-bar">' + fuu(face, cls === 'ok' || cls === 'oops' ? 46 : 56) + '<b>' + esc(w) + '</b></div>';
+      void el.offsetWidth; el.classList.add('show');
+      clearTimeout(cheerTimer);
+      cheerTimer = setTimeout(() => el.classList.remove('show'), cls === 'ok' || cls === 'oops' ? 1100 : 1800);
+    } catch (e) {}
+  }
+
   window.CJ = {
+    fuu, cheer,
     newsSeen, markNewsSeen, newsUnseen, jaMarkup, tapText,
     jaLevel, rubyL, levelSegHtml,
     LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,

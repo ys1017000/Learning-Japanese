@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v109', d: [2026, 12, 17], icon: '🌼', link: 'index.html',
+      title: 'Meet Fuu, your little flower friend', titleJa: 'ふぅ が きました',
+      text: 'Fuu says hello on the home screen and cheers when you say a card, get a quiz right, or finish a set. If you miss one, Fuu just says "Daijoubu!" — no pressure. (If your phone is set to reduce motion, Fuu stays still.)',
+      textJa: 'ホーム で ふぅ が あいさつ して、 カード が いえた とき や クイズ で せいかい した とき、 セット が おわった とき に おいわい します。 まちがえて も「だいじょうぶ！」と いう だけ です。' },
     { id: 'v106', d: [2026, 12, 17], icon: '🔍', link: 'practice.html',
       title: 'Cards: "🔍 More" section', titleJa: 'カード の「🔍 くわしく」',
       text: 'After you see the answer in Today\'s practice, "🔍 More" groups everything in one place: 🎨 nuance, 🔄 other ways to say it, 📖 grammar, and the new 🔁 pattern — the same sentence shape with other words, so you can reuse it.',

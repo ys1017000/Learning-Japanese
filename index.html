@@ -17,6 +17,7 @@
 
 <main class="container">
   <div id="homeNews"></div>
+  <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
   <div class="card streak-card">
     <div class="streak-big"><span class="fire">🔥</span><span id="skNum">0</span><span class="unit" id="skUnit"></span></div>
     <div class="streak-week" id="skWeek"></div>
@@ -148,7 +149,21 @@
       '<p class="home-cult-hito">' + (ja ? CJ.tapText(o.hitoJa) : esc(o.hito)) + '</p>' +
       '<a class="btn btn-secondary" href="manners.html?open=' + encodeURIComponent(o.id) + '">' + esc(t('home.cultMore')) + '</a>';
   }
-  function renderAll() { renderNews(); renderStreak(); renderToday(); renderCult(); renderStats(); }
+  // 🌼 ふぅ の お出迎え（v109）：じかん の あいさつ ＋ きょう の れんしゅう の ようす ＋ 連続 の ふしめ ＋ 夜 は ねむい かお
+  function renderHello() {
+    const box = $('fuuHello'); if (!box) return;
+    const h = new Date().getHours(), d = CJ.getData(), v = d.daily[CJ.dateKey()] || {};
+    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s));
+    const sl = h < 16 ? 'lunch' : 'night', slDone = sl === 'lunch' ? lunch : night;
+    let face = 'normal', msg = esc(t(h < 5 ? 'fh.late' : h < 11 ? 'fh.morning' : h < 18 ? 'fh.day' : 'fh.evening'));
+    if (lunch && night) { face = 'cheer'; msg += '<br>' + esc(t('fh.done')); }
+    else if (!slDone && h >= 5) msg += '<br>' + esc(t('fh.left', { s: t('slot.' + sl) }));
+    const n = CJ.streakInfo(d.history).n;
+    if (face !== 'cheer' && n >= 3 && n % 7 === 0) { face = 'cheer'; msg += '<br>' + t('fh.streak', { n }); }
+    if (face === 'normal' && (h >= 23 || h < 5)) { face = 'sleepy'; msg += '<br>' + esc(t('fh.sleep')); }
+    box.innerHTML = CJ.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
+  }
+  function renderAll() { renderNews(); renderHello(); renderStreak(); renderToday(); renderCult(); renderStats(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

@@ -142,6 +142,7 @@
         const r = CJ.scoreJa([f[0], f[2]], alts);
         results[n] = r;
         CJ.recordRead(k, r.score);
+        if (r.score >= CJ.PASS_SCORE) CJ.cheer('read');   // 🌼 合格点
       },
       onError: m => { results[n] = { err: m }; },
       onState: on => { if (!on && curRec === rec) { curRec = null; listeningIdx = -1; render(); } }

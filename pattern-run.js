@@ -135,8 +135,9 @@
   function mark(ok) {
     const i = R.queue[R.i];
     R.res.push({ i, ok, score: R.vres && !R.vres.err ? R.vres.score : null });
+    R.combo = ok ? (R.combo || 0) + 1 : 0;   // 🌼 ふぅ（その場 だけ）
     R.i++;
-    if (R.i < R.queue.length) startItem(); else { stopAll(); R.phase = 'end'; render(); }
+    if (R.i < R.queue.length) { if (ok) CJ.cheer(R.combo % 3 === 0 ? 'combo' : 'ok'); startItem(); } else { stopAll(); R.phase = 'end'; CJ.cheer('done'); render(); }
   }
 
   function voiceResHtml(v) {

@@ -1712,3 +1712,20 @@ Object.assign(window.CJ_I18N, {
   'mo.kata': ['🔁 Pattern (swap it)', '🔁 かた（いれかえ）'],
   'mo.toPat': ['🔁 Practice patterns →', '🔁 かた の れんしゅう へ →']
 });
+/* v109：🌼 ふぅ の セリフ（| で 区切る と その 中 から ランダム） */
+Object.assign(window.CJ_I18N, {
+  'fu.ok': ['You said it!|Nice!|Yatta! やった|Perfect!|Sugoi! すごい|That\'s it!', 'いえた！|いいね！|やった！|ばっちり！|すごい！|その ちょうし！'],
+  'fu.combo': ['3 in a row! Sugoi! すごい|On a roll! 🔥|Three in a row! Yatta! やった', '3かい れんぞく！ すごい！|のって きた ね！ 🔥|3かい つづけて できた！'],
+  'fu.done': ['Set done! Otsukare おつかれ 🍵|All done — nice work!', 'おわり！ おつかれさま 🍵|ぜんぶ できた！ おつかれ'],
+  'fu.oops': ['So close! Daijoubu だいじょうぶ|No worries — next one!|Almost! Ganbatte がんばって', 'おしい！ だいじょうぶ|きに しないで、 つぎ！|もう すこし！ がんばって'],
+  'fu.quiz': ['Great quiz! Otsukare おつかれ 🍵', 'クイズ、 よく できた ね！ おつかれ 🍵'],
+  'fu.read': ['Sounds great!|Nice reading!|Jouzu! じょうず', 'いい かんじ！|じょうず！|よく よめた ね！'],
+  'fh.late': ['Still up? 🌙', 'まだ おきてる の？ 🌙'],
+  'fh.morning': ['Good morning! Ohayou おはよう ☀️', 'おはよう！ ☀️'],
+  'fh.day': ['Welcome back! Okaeri おかえり', 'おかえり！'],
+  'fh.evening': ['Good evening! Konbanwa こんばんは 🌙', 'こんばんは！ 🌙'],
+  'fh.left': ['Your {s} practice is waiting — just a few minutes!', '{s} の れんしゅう が まってる よ。 すこし だけ でも！'],
+  'fh.done': ['All done for today! Otsukare おつかれ 🍵', 'きょう の れんしゅう、 ぜんぶ できた！ おつかれ 🍵'],
+  'fh.streak': ['<em>{n} days</em> in a row! 🌸', '<em>{n}にち</em> つづいてる ね！ 🌸'],
+  'fh.sleep': ['Take it easy — rest is good too 💤', 'むり しないで、 ねて も いい よ 💤']
+});
