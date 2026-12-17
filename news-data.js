@@ -4,6 +4,10 @@
    マルちゃん が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v100', d: [2026, 12, 17], icon: '漢', link: 'settings.html',
+      title: 'More kanji in kanji mode', titleJa: '漢字 モード の 漢字 が ふえました',
+      text: 'In kanji mode (🌐 漢), many words that stayed in hiragana are now shown in kanji with readings — about 470 more words. The home screen also looks calmer.',
+      textJa: 'かんじ モード（🌐 漢）で ひらがな の まま だった ことば が、 かんじ（よみ つき）で でる よう に なりました（やく 470 ご）。 ホーム の みため も すっきり しました。' },
     { id: 'v99', d: [2026, 12, 17], icon: '🎌', link: 'manners.html',
       title: 'New page: "Japan: why is it like this?"', titleJa: 'あたらしい ページ：「にほん の なぜ」',
       text: 'Why are people in Japan so polite? Why is it so safe? What\'s hard about it? And why do people slurp noodles? Four tabs — Manners, Safety, Two sides and Surprises — explain the reasons, with comparisons to other countries and key words you can listen to. You\'ll find it in the menu under "Japan & culture".',

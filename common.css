@@ -206,7 +206,8 @@ details.gr[open] > summary { border-bottom: 1px dashed var(--border); }
 .slot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .slot { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; background: #fff; text-align: center; }
 .slot.done { background: #f0fdf4; border-color: #86efac; }
-.slot.now { box-shadow: 0 0 0 2px var(--primary); }
+.slot.now { background: #fff1f5; border-color: #f9c5d5; }   /* v100：赤い わく は やめて、うすい ピンク で めだたせる */
+.slot.now .st { color: var(--primary); font-weight: 700; }
 .slot .nm { font-weight: 800; }
 .slot .st { font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0.5rem; }
 .slot .btn { padding: 0.55rem; font-size: 0.9rem; }
@@ -690,7 +691,7 @@ button[hidden] { display: none !important; }
 .nav-grp { font-size: 0.75rem; font-weight: 800; color: #999; letter-spacing: 0.04em; margin: 0.9rem 0.2rem 0.3rem; }
 .nav-grp:first-child { margin-top: 0.2rem; }
 /* v93：ホーム の レベル えらび（大きめ） */
-.lv-pick { display: flex; align-items: center; gap: 10px; background: #fff7fa; border: 1.5px solid var(--primary); border-radius: 12px; padding: 0.55rem 0.7rem; }
+.lv-pick { display: flex; align-items: center; gap: 10px; background: #fafafa; border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; }
 .lv-pick-h { font-weight: 800; font-size: 1rem; white-space: nowrap; }
 .lv-pick select.pick { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; padding: 0.55rem 0.6rem; }
 .lv-mix { display: block; font-size: 0.8rem; color: #666; margin: 0.4rem 0.2rem 0; }
