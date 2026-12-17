@@ -182,7 +182,7 @@
     if (!checked) return h + '<button type="button" class="btn" data-check="1" style="width:100%;">' + esc(t('ll.check')) + '</button>';
     const inOpts = opts.filter(k => ts.includes(k)), hit = inOpts.filter(k => picks.has(k)).length, wrong = [...picks].filter(k => !ts.includes(k)).length;
     h += '<p style="font-weight:bold; text-align:center; margin:0.4rem 0;">' + esc(t('ll.score', { a: hit, b: inOpts.length })) +
-      (wrong ? '<br><span style="color:#b91c1c; font-size:0.85rem;">' + esc(t('ll.wrong', { n: wrong })) + '</span>' : '') + '</p>' +
+      (wrong ? '<br><span style="color:var(--t-fg-b91c1c, #b91c1c); font-size:0.85rem;">' + esc(t('ll.wrong', { n: wrong })) + '</span>' : '') + '</p>' +
       '<p class="ll-legend"><span class="ll-chip ok" style="padding:0 6px;">' + esc(t('ll.cOk')) + '</span> <span class="ll-chip miss" style="padding:0 6px;">' + esc(t('ll.cMiss')) + '</span> <span class="ll-chip bad" style="padding:0 6px;">' + esc(t('ll.cBad')) + '</span></p>';
     const missed = inOpts.filter(k => !picks.has(k));
     if (missed.length) h += '<div class="ll-sec">' + esc(t('ll.missedHere')) + '</div>' + missed.map(k => wordRow(k)).join('');

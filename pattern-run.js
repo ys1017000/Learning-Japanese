@@ -184,7 +184,7 @@
           (CJ.recSupported ? '<button class="tiny-btn' + (R.recOn ? ' rec-on' : '') + '" data-a="rec">' + (R.recOn ? '⏹ ' + esc(t('vc.stop')) : '🔴 ' + esc(t('vc.rec'))) + '</button>' +
             '<button class="tiny-btn" data-a="mine"' + (R.recUrl ? '' : ' disabled') + '>👂 ' + esc(t('vc.mine')) + '</button>' : '') +
         '</div>' +
-        '<div class="btn-row"><button class="btn btn-ok" data-a="ok">⭕ ' + esc(L('I said it', 'いえた')) + '</button><button class="btn" data-a="ng" style="background:#be123c;">❌ ' + esc(L('Couldn\'t', 'でなかった')) + '</button></div>';
+        '<div class="btn-row"><button class="btn btn-ok" data-a="ok">⭕ ' + esc(L('I said it', 'いえた')) + '</button><button class="btn" data-a="ng" style="background:var(--t-bg-be123c, #be123c);">❌ ' + esc(L('Couldn\'t', 'でなかった')) + '</button></div>';
     }
     box.innerHTML = h;
     drawBar();
@@ -198,8 +198,8 @@
     if (R.mode === 'tempo' && !R.saved) {
       h += '<h2 style="text-align:center;">' + esc(L('How did it go?', 'どう だった？')) + '</h2>' +
         '<div class="btn-row"><button class="btn btn-ok" data-self="ok">⭕ ' + esc(L('Smooth', 'すらすら')) + '</button>' +
-        '<button class="btn" data-self="mid" style="background:#d97706;">△ ' + esc(L('Hesitated', 'つまった')) + '</button>' +
-        '<button class="btn" data-self="ng" style="background:#be123c;">❌ ' + esc(L('Couldn\'t', 'でなかった')) + '</button></div>';
+        '<button class="btn" data-self="mid" style="background:var(--t-bg-d97706, #d97706);">△ ' + esc(L('Hesitated', 'つまった')) + '</button>' +
+        '<button class="btn" data-self="ng" style="background:var(--t-bg-be123c, #be123c);">❌ ' + esc(L('Couldn\'t', 'でなかった')) + '</button></div>';
     } else if (R.mode === 'card') {
       h += '<h2 style="text-align:center;">' + esc(L('You said {n} / {m}', 'いえた：{n} / {m}').replace('{n}', said).replace('{m}', total)) + '</h2>';
     }

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v111';
+  const APP_VERSION = 'v112';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -29,7 +29,7 @@
 
   /* ---------- 設定 ---------- */
   const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'pink', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
-  const THEMES = ['pink', 'matcha', 'sky'];
+  const THEMES = ['pink', 'matcha', 'sky', 'night'];
   function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
   // ローマ字の表示/非表示は body のクラスで切り替える（.romaji を隠す）
@@ -39,6 +39,7 @@
     document.body.classList.toggle('no-romaji', !p.romaji);
     // 色のテーマ（🌸 ピンク / 🍵 まっちゃ / 🫧 パステルブルー）
     THEMES.forEach(th => document.body.classList.toggle('theme-' + th, (THEMES.includes(p.theme) ? p.theme : 'pink') === th));
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', ({ pink: '#e0517a', matcha: '#5b8c51', sky: '#4f8fc9', night: '#2a1170' })[THEMES.includes(p.theme) ? p.theme : 'pink']);
   }
   function drillSecs() { const n = Number(getPrefs().drillSecs); return [3, 5, 8].includes(n) ? n : 5; }
 

@@ -399,7 +399,7 @@
     const n = mistakeIds().length;
     $('qBox').innerHTML = '<div class="score-big">' + score + ' / ' + qs.length + '</div><p style="text-align:center; margin:0.4rem 0 1rem;">' + esc(msg) + '</p>' +
       '<button class="btn" data-act="again">' + esc(t('q.again')) + '</button>' +
-      (n ? '<button class="btn" data-act="mode" data-m="mistakes" style="margin-top:0.6rem; background:#be123c;">' + esc(t('q.reviewMistakes', { n })) + '</button>' : '') +
+      (n ? '<button class="btn" data-act="mode" data-m="mistakes" style="margin-top:0.6rem; background:var(--t-bg-be123c, #be123c);">' + esc(t('q.reviewMistakes', { n })) + '</button>' : '') +
       '<a class="btn btn-secondary" href="index.html" style="margin-top:0.6rem;">' + esc(t('q.close')) + '</a>';
   }
 

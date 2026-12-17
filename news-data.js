@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v112', d: [2026, 12, 17], icon: '🌙', link: 'settings.html',
+      title: 'New color: 🌙 Night', titleJa: 'あたらしい いろ：🌙 よる',
+      text: 'In Settings → Color you can now pick "🌙 Night": a deep purple screen like the night sky, with round buttons. Easy on the eyes in the evening. You can go back to Pink anytime.',
+      textJa: 'せってい の いろ で「🌙 よる」を えらべる よう に なりました。 よる の そら の よう な むらさき の がめん で、 ボタン も まるく なります。 いつ でも ピンク に もどせます。' },
     { id: 'v110', d: [2026, 12, 17], icon: '🗺️', link: 'practice.html',
       title: 'Today\'s path + a new card screen', titleJa: 'きょう の みちのり と あたらしい カード の がめん',
       text: 'Home and Today\'s practice now show your day as a little path: ☀️ Lunch → 🌙 Night → 🏁 Goal. The next one is big and pink — tap it to start. While you practice, the screen only shows ✕ and a progress bar, and after ⭕ or ❌ Fuu pops up from the bottom (with confetti when you say it!). Tap "Next card" when you\'re ready.',
