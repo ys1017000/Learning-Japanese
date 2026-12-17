@@ -231,7 +231,8 @@
     return o.mopts;
   }
   function renderUnderstand() {
-    const box = $('drill'), o = st.queue[st.i], x = o.x, f = st.pol ? x.p : x.c, opts = meanOpts(o), listen = st.focus === 'listen';
+    const box = $('drill'), o = st.queue[st.i], x = o.x, opts = meanOpts(o), listen = st.focus === 'listen';
+    st.pol = CJ.regState(x, st.pol); const f = CJ.regForm(x, st.pol);
     const picked = st.mpick != null ? opts[st.mpick] : null;
     CJ.drillFocus(true);
     let h = CJ.drillTop(st.i, st.queue.length, 'data-a="quit"') + '<div class="muted dr-sub">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + CJ.levelBadge(st.queue[st.i].x.lv) + '</div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
@@ -240,12 +241,21 @@
         '<button class="tiny-btn" data-say="' + esc(f[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(f[0]) + '</div>' +
         '<div class="muted" style="text-align:center;">' + esc(t('u.listen')) + '</div>';
     } else {
-      // 読む・聞く：ひらがな ／ 漢字＋ふりがな ／ 漢字だけ（設定 は どのページ とも 共通）。答え の あと、漢字だけ の とき は ふりがな を 出す
+      // 読む・聞く：ひらがな ／ 漢字＋ふりがな ／ 漢字だけ（設定 は どのページ とも 共通。答え の あと も その まま）
+      // v114：答え の あと は「話す」と 同じ カード ― ことば を タップ で 意味、カード を タップ で ふつう ⇔ スラング ⇔ ていねい
       const lv = CJ.jaLevel();
-      const jaShow = lv === 'kana' ? esc(f[0]) : (lv === 'kanji' && !picked) ? esc(CJ.plain(f[2])) : CJ.ruby(f[2]);
-      h += CJ.levelSegHtml() +
-        '<div class="u-ja ja">' + jaShow + '</div>' +
-        (picked ? '<div class="romaji" style="text-align:center;">' + esc(f[1]) + '</div><div style="text-align:center;">' + CJ.sayBtns(f[0]) + '</div>' : '<div class="muted" style="text-align:center;">' + esc(t('u.read')) + '</div>');
+      h += CJ.levelSegHtml();
+      if (!picked) {
+        const jaShow = lv === 'kana' ? esc(f[0]) : lv === 'kanji' ? esc(CJ.plain(f[2] || f[0])) : CJ.ruby(f[2] || f[0]);
+        h += '<div class="u-ja ja">' + jaShow + '</div><div class="muted" style="text-align:center;">' + esc(t('u.read')) + '</div>';
+      } else {
+        const same = x.c[0] === x.p[0];
+        h += '<div class="flip u-flip ' + CJ.regCls(st.pol) + '" data-a="pol">' +
+          '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
+          '<div class="u-ja ja">' + CJ.jaTapHtml(f) + '</div><div class="romaji" style="text-align:center;">' + esc(f[1]) + '</div>' +
+          (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
+          '<div style="text-align:center;">' + CJ.sayBtns(f[0]) + '</div>';
+      }
     }
     if (!picked) {
       h += '<div class="q-text" style="text-align:center; margin-top:0.6rem;">' + esc(t('u.mean')) + '</div><div class="options">' +

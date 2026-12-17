@@ -855,7 +855,7 @@ body.dk {
   --t-bd-cdefd7: #2b8245;
   --t-bd-d1d5db: var(--dk-line);
   --t-bd-dc2626: #dc2626;
-  --t-bd-e2e8f0: #385275;
+  --t-bd-e2e8f0: var(--dk-line);
   --t-bd-e5e7eb: var(--dk-line);
   --t-bd-e8d9b5: #82692b;
   --t-bd-f1d5dd: #822b44;
@@ -906,46 +906,46 @@ body.dk {
   --t-bg-eef6ff: #193657;
   --t-bg-ef4444: #ef4444;
   --t-bg-eff6ff: #193457;
-  --t-bg-f0f9ff: #193e57;
-  --t-bg-f0fdf4: #1e522e;
+  --t-bg-f0f9ff: var(--dk-surface);
+  --t-bg-f0fdf4: var(--dk-surface);
   --t-bg-f1d5dd: #492731;
-  --t-bg-f1e6e3: #43322d;
-  --t-bg-f1e9e7: #41332f;
+  --t-bg-f1e6e3: var(--dk-surface2);
+  --t-bg-f1e9e7: var(--dk-surface2);
   --t-bg-f1eae8: var(--dk-surface2);
   --t-bg-f1f5f9: var(--dk-surface);
   --t-bg-f3e8ff: #371957;
-  --t-bg-f3f0ff: #261957;
+  --t-bg-f3f0ff: var(--dk-surface);
   --t-bg-f3f4f6: var(--dk-surface);
   --t-bg-f58529: #f58529;
-  --t-bg-f5f3ff: #241957;
+  --t-bg-f5f3ff: var(--dk-surface);
   --t-bg-f6eeec: var(--dk-surface);
   --t-bg-f6faf7: var(--dk-surface);
   --t-bg-f8fafc: var(--dk-surface);
   --t-bg-f9fafb: var(--dk-surface);
   --t-bg-faf5f3: var(--dk-surface);
-  --t-bg-faf5ff: #381957;
+  --t-bg-faf5ff: var(--dk-surface);
   --t-bg-fafafa: var(--dk-surface);
   --t-bg-fce7f3: #521e3c;
   --t-bg-fcfcfd: var(--dk-surface);
   --t-bg-fde047: #fde047;
   --t-bg-fde2ea: #551b2c;
-  --t-bg-fdf2f5: #511f2d;
-  --t-bg-fdf2f6: #511f31;
+  --t-bg-fdf2f5: var(--dk-surface);
+  --t-bg-fdf2f6: var(--dk-surface);
   --t-bg-fee2e2: #571919;
   --t-bg-fef3c7: #574b19;
   --t-bg-fef9c3: #575219;
   --t-bg-ffc94a: #ffc94a;
   --t-bg-ffedd5: #573d19;
-  --t-bg-fff1f5: #57192b;
+  --t-bg-fff1f5: var(--dk-surface);
   --t-bg-fff4d6: #574619;
   --t-bg-fff7e6: #574319;
   --t-bg-fff7ed: #573c19;
-  --t-bg-fff7f9: #571929;
+  --t-bg-fff7f9: var(--dk-surface);
   --t-bg-fff8e7: #574519;
-  --t-bg-fffaf5: #573819;
+  --t-bg-fffaf5: var(--dk-surface);
   --t-bg-fffbe6: #574d19;
   --t-bg-fffbeb: #574b19;
-  --t-bg-fffdf7: #574819;
+  --t-bg-fffdf7: var(--dk-surface);
   --t-bg-ffffff: var(--dk-surface);
   --t-fg-0369a1: #d9e9f2;
   --t-fg-065f46: #d9f2eb;
@@ -1085,3 +1085,9 @@ a.streak-badge:focus-visible { outline: 3px solid var(--primary); outline-offset
 .sa-ach-n { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
 .sa-stars { color: #fbbf24; letter-spacing: 1px; }
 body.dk .home-news { border-color: var(--border); }
+
+/* 練習 の 上 の すすみぐあい（v114）：暗い テーマ では うすい 白 の みち に テーマ の 色 */
+body.dk .dr-prog { background: rgba(255,255,255,0.12); }
+body.dk .dr-prog i { background: var(--bar-grad); }
+.u-flip { border-radius: 14px; padding: 0.5rem; border: 1px solid var(--border); cursor: pointer; margin-top: 0.4rem; }
+body.dk .toast { border-radius: 14px; }

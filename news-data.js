@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v114', d: [2026, 12, 17], icon: '👂', link: 'practice.html',
+      title: 'Listen & Read: tap the answer', titleJa: 'きく・よむ：こたえ を タップ',
+      text: 'In 👂 Listen and 📖 Read practice, after you answer you can now tap a word to see what it means, and tap the card to switch casual ⇔ polite (and slang). "Kanji only" now stays kanji only after you answer.',
+      textJa: '👂 きく と 📖 よむ の れんしゅう で、 こたえた あと に ことば を タップ する と いみ が でて、 カード を タップ する と ふつう ⇔ ていねい（と スラング）に かわります。「かんじ だけ」は こたえた あと も かんじ だけ の まま です。' },
     { id: 'v113', d: [2026, 12, 17], icon: '🏆', link: 'stats.html',
       title: 'New look + Stats & badges', titleJa: 'あたらしい {見|み}た{目|め} と きろく・じっせき',
       text: 'The app now has a calm, dark look. 🌙 Night is the first color, and Pink, Matcha and Pastel blue are dark too (Settings → Color). Tap 🔥 at the top right to see your stats and badges — each ★ is a new level. In Settings you can also choose how many cards are in Today\'s practice and how many questions a quiz has.',
