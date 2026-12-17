@@ -248,6 +248,7 @@
     // N4
     'card:osaki': 'n4', 'card:tasukarimasu': 'n4', 'card:shoushou': 'n4', 'rp:daijoubu:1': 'n4', 'rp:nanishiteru:1': 'n4', 'rd:dinner:2': 'n4', 'rd:intro:2': 'n4', 'ex:e11': 'n4', 'ex:e19': 'n4', 'ex:e21': 'n4', 'ex:e22': 'n4', 'ex:e23': 'n4', 'ex:e31': 'n4', 'ex:e55': 'n4', 'ex:e58': 'n4', 'ex:e61': 'n4', 'ex:e63': 'n4', 'ex:e68': 'n4', 'ex:e69': 'n4', 'ex:e71': 'n4', 'ex:e73': 'n4', 'ex:e74': 'n4', 'ex:e78': 'n4', 'ex:e84': 'n4', 'ex:e88': 'n4', 'ex:e92': 'n4', 'ex:e93': 'n4', 'ex:e98': 'n4', 'ex:e101': 'n4', 'ex:e112': 'n4', 'ex:e114': 'n4', 'ex:e119': 'n4', 'ex:e124': 'n4', 'ex:e43': 'n4', 'ex:e59': 'n4',
     // N3
+    'rd:late:1': 'n3', 'rd:late:2': 'n3', 'rd:future:3': 'n3',   // v97：らしい（伝聞）・慌てる・向いている
     'rd:cafe:4': 'n3', 'ex:e24': 'n3', 'ex:e45': 'n3', 'ex:e80': 'n3', 'ex:e91': 'n3', 'ex:e94': 'n3', 'ex:e96': 'n3', 'ex:e97': 'n3', 'ex:e100': 'n3', 'ex:e102': 'n3', 'ex:e103': 'n3', 'ex:e105': 'n3', 'ex:e107': 'n3', 'ex:e109': 'n3', 'ex:e113': 'n3', 'ex:e116': 'n3', 'ex:e117': 'n3', 'ex:e118': 'n3', 'ex:e120': 'n3', 'ex:e121': 'n3', 'ex:e123': 'n3'
   };
 

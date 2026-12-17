@@ -40,6 +40,10 @@
     'よやくする': ['verb', 'to book, to reserve', 'yoyaku suru', '{予約|よやく}する'], 'おもう': ['verb', 'to think', 'omou', '{思|おも}う'],
     'のむ': ['verb', 'to drink', 'nomu', '{飲|の}む'], 'きにする': ['verb', 'to worry about, to mind', 'ki ni suru', '{気|き}にする'],
     'つかれる': ['verb', 'to get tired', 'tsukareru', '{疲|つか}れる'],
+    // v97：N4・N3 の 長文 用
+    'かんたん': ['na', 'easy, simple', 'kantan', '{簡単|かんたん}'], 'からい': ['i', 'spicy, hot', 'karai', '{辛|から}い'], 'とおい': ['i', 'far', 'tooi', '{遠|とお}い'],
+    'はじめて': ['adv', 'for the first time', 'hajimete', '{初|はじ}めて'], 'ぜんぜん': ['adv', '(not) at all', 'zenzen', '{全然|ぜんぜん}'], 'おもいきって': ['adv', 'boldly, making up your mind', 'omoikitte', '{思|おも}い{切|き}って'],
+    'おしえる': ['verb', 'to teach, to tell', 'oshieru', '{教|おし}える'], 'ひっこす': ['verb', 'to move (house)', 'hikkosu', '{引|ひ}っ{越|こ}す'], 'くる': ['verb', 'to come', 'kuru', '{来|く}る'], 'おごる': ['verb', 'to treat (pay for someone)', 'ogoru', 'おごる'],
     // 🔥 スラング（友だち どうし）
     'やばい': ['i', 'amazing / crazy (good or bad) — slang', 'yabai', 'やばい'], 'うまい': ['i', 'tasty (casual)', 'umai', 'うまい'],
     'だるい': ['i', 'tiring, ugh, a drag — slang', 'darui', 'だるい'], 'エモい': ['i', 'emotional, nostalgic, touching — slang', 'emoi', 'エモい'],
@@ -125,6 +129,32 @@
         ['ハイキング は {来週|らいしゅう}、{晴|は}れたら [[また]] [[{行|い}こう=いく]]。', 'Let\'s try the hike again next week if it\'s sunny.'],
         ['あ、でも マルちゃん が どうしても [[{行|い}きたい=いく]] なら、[[{気|き}にしないで=きにする]] {言|い}って ね。', 'Oh, but if you really want to go, just tell me — don\'t worry about it.'],
         ['{僕|ぼく} は どっち でも [[{嬉|うれ}しい=うれしい]] から。', 'Either way makes me happy.']
+      ] },
+    // 📚 v97：N4・N3 の 長文
+    { id: 'J07', lv: 2, title: ['Cooking for the first time', 'はじめて の りょうり'],
+      q: [[['What did your friend cook?', 'ともだち は なに を つくった？'], [['Curry', 'カレー'], ['Pasta', 'パスタ'], ['Ramen', 'ラーメン']], 0],
+          [['How did it taste?', 'あじ は どうだった？'], [['A bit too spicy, but good', 'ちょっと からすぎた けど おいしかった'], ['Too sweet', 'あますぎた'], ['Not good', 'おいしくなかった']], 0]],
+      s: [
+        ['{昨日|きのう}、[[{初|はじ}めて=はじめて]] カレー を [[{作|つく}って=つくる]] みた よ。', 'Yesterday I tried making curry for the first time.'],
+        ['スーパー で {野菜|やさい} を {買|か}う の を [[{忘|わす}れて=わすれる]]、もう {一回|いっかい} {行|い}った。', 'I forgot to buy vegetables at the supermarket, so I went back again.'],
+        ['{作|つく}り{方|かた} は [[{簡単|かんたん}=かんたん]] だ と {思|おも}って た けど、[[{結構|けっこう}=けっこう]] [[{大変|たいへん}=たいへん]] だった。', 'I thought it would be easy, but it was quite hard.'],
+        ['[[ちょっと]] [[{辛|から}すぎた=からい]] けど、[[おいしかった=おいしい]]！', 'It was a little too spicy, but it was good!'],
+        ['{今度|こんど} マルちゃん に も [[{食|た}べて=たべる]] ほしい な。', 'I\'d like you to try it next time, too.'],
+        ['{料理|りょうり} が [[{上手|じょうず}=じょうず]] に なったら、パスタ も {作|つく}れる よう に なりたい。', 'Once I get better at cooking, I want to be able to make pasta too.'],
+        ['マルちゃん の {好|す}きな {料理|りょうり} も [[{教|おし}えて=おしえる]] くれる？', 'Will you tell me your favorite dish, too?']
+      ] },
+    { id: 'J08', lv: 3, title: ['Moving to a new place', 'ひっこし'],
+      q: [[['Why is your friend moving?', 'どうして ひっこす？'], [['The current place is far from the station', 'いま の へや は えき から とおい'], ['The rent is too high', 'やちん が たかすぎる'], ['The neighbors are noisy', 'となり が うるさい']], 0],
+          [['What will your friend do to thank you for helping?', 'てつだったら、 おれい に なに を する？'], [['Treat you to dinner', 'ゆうはん を おごる'], ['Bake bread', 'パン を やく'], ['Buy you clothes', 'ふく を かう']], 0]],
+      s: [
+        ['{実|じつ} は、{来月|らいげつ} [[{引|ひ}っ{越|こ}す=ひっこす]] こと に なった んだ。', 'Actually, it\'s been decided that I\'m moving next month.'],
+        ['{今|いま} の {部屋|へや} は {駅|えき} から [[{遠|とお}くて=とおい]]、{毎朝|まいあさ} [[{大変|たいへん}=たいへん]] だった から。', 'My current place is far from the station, so every morning was hard.'],
+        ['{新|あたら}しい {部屋|へや} は {前|まえ} より [[{広|ひろ}い=ひろい]] し、{窓|まど} から {公園|こうえん} が {見|み}える らしい。', 'The new place is bigger than before, and apparently you can see a park from the window.'],
+        ['ただ、{荷物|にもつ} が {多|おお}すぎて、{片付|かたづ}け が [[{全然|ぜんぜん}=ぜんぜん]] {終|お}わらない。', 'But I have too much stuff, and the packing just won\'t end.'],
+        ['{要|い}らない {服|ふく} は [[{思|おも}い{切|き}って=おもいきって]] {捨|す}てる こと に した。', 'I made up my mind to throw away clothes I don\'t need.'],
+        ['{引|ひ}っ{越|こ}し が {終|お}わったら、[[{絶対|ぜったい}=ぜったい]] {遊|あそ}び に [[{来|き}て=くる]] ね。', 'When the move is done, you have to come over.'],
+        ['{近|ちか}く に おいしそう な パン{屋|や} も ある から、[[{一緒|いっしょ}に=いっしょに]] {行|い}こう。', 'There\'s a bakery nearby that looks good, so let\'s go together.'],
+        ['{手伝|てつだ}って くれたら、お{礼|れい} に {夕飯|ゆうはん} [[おごる=おごる]] よ！', 'If you help me, I\'ll treat you to dinner as a thank-you!']
       ] },
     // 🔥 スラング たっぷり の 長文（友だち どうし の ノリ。作った 会話）
     { id: 'S01', lv: 1, slang: true, title: ['🔥 Ramen this weekend?', '🔥 しゅうまつ ラーメン いこ'],
