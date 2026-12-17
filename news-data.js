@@ -4,6 +4,10 @@
    マルちゃん が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v103', d: [2026, 12, 17], icon: '🍵', link: 'index.html',
+      title: 'Today\'s 1-minute culture', titleJa: 'きょう の 1ぷん カルチャー',
+      text: 'The home screen now shows one short culture topic a day — just read the one-line idea, and tap "Read more" if you\'re curious. Every topic in "Japan: why is it like this?" also starts with a 💡 one-line summary.',
+      textJa: 'ホーム に まいにち 1つ、 にほん の ぶんか の みじかい しょうかい が でる よう に なりました。 1ぎょう よむ だけ で OK。 きに なったら「くわしく みる」へ。「にほん の なぜ」の こうもく にも、 いちばん うえ に 💡 1ぎょう の まとめ が つきました。' },
     { id: 'v102', d: [2026, 12, 17], icon: '🗝️', link: 'manners.html#words',
       title: 'New tab: "Words" only Japanese has', titleJa: 'あたらしい タブ「ことば」',
       text: '"Japan: why is it like this?" has a new tab with 14 Japanese words that are hard to translate — komorebi, tsundoku, otsukaresama, wabi-sabi, kintsugi, ibasho, koi no yokan and more. Each one has its meaning, why it\'s so Japanese, and an example you can listen to.',

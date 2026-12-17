@@ -313,5 +313,52 @@
       ex: ['さりげなく おごる なんて、 いき だね', 'sarigenaku ogoru nante, iki da ne', 'さりげなくおごるなんて、{粋|いき}だね', 'Treating everyone without making a fuss — so cool.'] }
   ];
 
+  // 💡 ひとこと（1行 で わかる まとめ）。カード の いちばん 上 と、ホーム の「きょう の 1ぷん カルチャー」で つかう（v103）
+  const HITO = {
+    kizukai: ['Notice what others need before they have to say it.', 'あいて が いう まえ に、 ひつよう な こと に きづく。'],
+    harmony: ['Keeping everyone comfortable matters more than winning.', 'かつ こと より、 みんな が {気持|きも}ちよく いられる こと。'],
+    teinei: ['Your sincerity shows in the small details.', 'ちいさな ところ に、 その ひと の せいじつさ が でる。'],
+    seasons: ['Treasure the beauty that\'s only here right now.', 'いま だけ の うつくしさ を たいせつ に する。'],
+    otagai: ['Nobody lives alone — so we forgive and thank each other.', 'ひとり で いきて いる わけ じゃ ない から、 ゆるしあって、 かんしゃ しあう。'],
+    bow: ['A way to show respect without touching.', 'からだ に さわらず に、 けいい を しめす「かた」。'],
+    shoes: ['The genkan is a switch between outside and a safe inside.', 'げんかん は、 そと と あんしん できる うち を きりかえる スイッチ。'],
+    air: ['Sensing feelings without words, to avoid conflict.', 'ことば に せず に きもち を {察|さっ}して、 けんか を さける。'],
+    line: ['Waiting your turn is the fairest — and fastest — for everyone.', 'じゅんばん を まつ の が、 みんな に とって いちばん こうへい で、 はやい。'],
+    rice: ['You couldn\'t grow rice or get through disasters alone.', 'こめづくり も さいがい も、 ひとり では のりこえられなかった。'],
+    crowded: ['Living close together needs a cushion: manners.', 'ちかく で くらす には、 マナー という クッション が ひつよう。'],
+    wa: ['Gods in everything, and harmony with the people around you.', 'すべて の もの に かみさま が いて、 まわり と の「{和|わ}」を だいじ に する。'],
+    kata: ['260 years of peace turned respect into clear "forms."', '260ねん の へいわ が、 けいい を わかりやすい「かた」に した。'],
+    haji: ['Don\'t do what you\'d be ashamed of — even when no one sees.', 'だれ も みて いなくても、 はずかしい こと は しない。'],
+    koban: ['Police who know the neighborhood, not just chase crimes.', 'じけん を {追|お}う だけ で なく、 まち を よく しって いる けいさつ。'],
+    eyes: ['Everyone quietly watches over everyone.', 'みんな が、 みんな を そっと みまもって いる。'],
+    weapons: ['Ordinary people haven\'t carried weapons for centuries.', 'ふつう の ひと は、 なんびゃくねん も ぶき を もって いない。'],
+    school: ['Kids clean their own classrooms — and learn to care for shared places.', 'こども が じぶん で きょうしつ を そうじ して、 みんな の ばしょ を だいじ に する こと を まなぶ。'],
+    trust: ['A society built on the idea that most people keep the rules.', '「ほとんど の ひと は ルール を まもる」という ぜんてい で できた まち。'],
+    peer: ['The flip side of harmony: pressure to be the same as everyone.', '「{和|わ}」の うら がわ は、「みんな と おなじ」で いる プレッシャー。'],
+    honne: ['Kind on the surface — but what do they really think?', 'やさしい けれど、 ほんとう は どう おもって いる の？'],
+    rigid: ['Great service — but rules can be hard to change.', 'サービス は すばらしい けれど、 ルール を かえる の が にがて。'],
+    burden: ['Not wanting to be a burden can make it hard to ask for help.', 'めいわく を かけたくなくて、「たすけて」と いえなく なる こと も。'],
+    fragile: ['A system built on trust is weak against people who abuse it.', 'しんらい が ぜんてい の しくみ は、 それ を わるく つかう ひと に よわい。'],
+    slurp: ['Slurping cools the noodles and brings out the flavor.', 'すする と めん が さめて、 かおり も ひきたつ。'],
+    quiet: ['On a packed train, silence protects everyone\'s space.', 'まんいん でんしゃ では、 しずか に する こと が みんな の スペース を まもる。'],
+    tip: ['Great service is already part of the price.', 'いい サービス は、 さいしょ から ねだん に はいって いる。'],
+    oshibori: ['A small welcome before you even order.', 'ちゅうもん の まえ の、 ちいさな「ようこそ」。'],
+    komorebi: ['Sunlight slipping through the leaves — in one word.', '{葉|は} の あいだ から もれる ひかり を、 1つ の ことば で。'],
+    tsundoku: ['Buying books and letting them pile up — said with a smile.', 'かった ほん を つんだ まま に する こと。 わらって つかう ことば。'],
+    shinrinyoku: ['Bathing in the air of the forest.', 'もり の くうき を あびる こと。'],
+    otsukare: ['Thanks for the effort, not just the result.', 'けっか だけ で なく、 がんばり を ねぎらう あいさつ。'],
+    wabisabi: ['Beauty in what is old, simple and imperfect.', 'ふるくて、 シンプル で、 かんぺき じゃ ない もの の うつくしさ。'],
+    aware: ['Things feel precious because they don\'t last.', 'つづかない から こそ、 たいせつ に かんじる。'],
+    mottainai: ['Respect for things — so you don\'t waste them.', 'もの を たいせつ に する から、 むだ に しない。'],
+    natsukashii: ['The warm, happy feeling of a good memory.', 'いい おもいで を おもいだす、 あたたかい きもち。'],
+    shouganai: ['Accept what you can\'t change, and move on.', 'かえられない こと を うけいれて、 まえ に すすむ。'],
+    yoroshiku: ['Trusting someone, in advance, with a good relationship to come.', 'これから の いい かんけい を、 さき に あいて に あずける ことば。'],
+    kintsugi: ['The cracks become part of the beauty.', 'われた {跡|あと} も、 うつくしさ の いちぶ に なる。'],
+    yokan: ['A quiet feeling that you\'ll fall in love someday.', '「いつかは すき に なる {気|き} が する」という しずか な ちょっかん。'],
+    ibasho: ['A place where you can just be yourself.', 'ありのまま の じぶん で いられる ばしょ。'],
+    iki: ['Cool without showing off.', 'みせびらかさない、 さりげない かっこよさ。']
+  };
+  [VALUES, MANNERS, ROOTS, SAFETY, SIDES, SURPRISES, WORDS].forEach(list => list.forEach(o => { const h = HITO[o.id]; if (h) { o.hito = h[0]; o.hitoJa = h[1]; } }));
+
   window.CJ_MANNERS = { ROOTS, MANNERS, SAFETY, SAFETY_REAL, SIDES, SURPRISES, VALUES, WORDS };
 })();

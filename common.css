@@ -684,6 +684,9 @@ button[hidden] { display: none !important; }
 .lv-badge { display: inline-block; font-size: 0.68rem; font-weight: 800; border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; background: #e0f2fe; color: #075985; }
 .lv-badge.lv-n4 { background: #dcfce7; color: #166534; }
 .lv-badge.lv-n3 { background: #fef3c7; color: #92400e; }
+.home-cult-tab { font-size: 0.75rem; font-weight: 800; color: var(--text-muted); }
+.home-cult-name { font-weight: 800; font-size: 1.05rem; margin: 0.15rem 0 0.3rem; }
+.home-cult-hito { margin: 0 0 0.7rem; }
 .home-news { position: relative; border: 2px solid #f9a8c0; background: #fff7f9; }
 .home-news-x { position: absolute; top: 0.5rem; right: 0.6rem; border: 0; background: none; font-size: 1rem; color: var(--text-muted); cursor: pointer; padding: 0.2rem 0.4rem; }
 .home-news-row { font-weight: 700; margin: 0.25rem 1.6rem 0.25rem 0; }

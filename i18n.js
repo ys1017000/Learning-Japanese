@@ -1699,3 +1699,8 @@ Object.assign(window.CJ_JK, {
   とくい:'得意(とくい)',
   やくしにくい:'訳(やく)しにくい'
 });
+/* v103：🍵 きょう の 1ぷん カルチャー */
+Object.assign(window.CJ_I18N, {
+  'home.cult': ['🍵 Today\'s 1-minute culture', '🍵 きょう の 1ぷん カルチャー'],
+  'home.cultMore': ['Read more →', 'くわしく みる →']
+});

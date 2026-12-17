@@ -26,6 +26,7 @@
   .mn-good { background: #fffbeb; border: 1px solid #fde68a; }
   .mn-bad { background: #f1f5f9; border: 1px solid #cbd5e1; }
   .mn-good p, .mn-bad p { margin: 0.2rem 0 0; font-size: 0.9rem; }
+  .mn-hito { background: #fff7e6; border-left: 4px solid #f5b54a; border-radius: 8px; padding: 0.45rem 0.6rem; margin: 0.2rem 0 0.6rem; font-weight: 700; font-size: 0.95rem; }
   .mn-ul { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.9rem; }
   .mn-jp { font-size: 0.75rem; margin: 0.3rem 0 0.1rem; }
   #body .ja { line-height: 1.95; }
@@ -90,8 +91,10 @@
       '<div class="mn-vs-row"><b>🌍 ' + esc(otH) + '</b><p>' + ot + '</p></div>' +
       '<p class="muted" style="margin:0; font-size:0.78rem;">' + TJ(id, noteKey || 'mn.vsNote') + '</p></div>';
   }
+  // 💡 ひとこと を カード の いちばん 上 に（v103）
+  const hitoHtml = id => { const o = ALL[id] && ALL[id].o; return o && o.hito ? '<div class="mn-hito">💡 ' + F(id, o, 'hito') + '</div>' : ''; };
   const det = (id, icon, head, body) => '<details class="gr hol" id="x-' + id + '" data-id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span class="hol-ic">' + icon + '</span>' +
-    '<span class="hol-name">' + head + '</span></summary><div class="hol-body">' + body + '</div></details>';
+    '<span class="hol-name">' + head + '</span></summary><div class="hol-body">' + hitoHtml(id) + body + '</div></details>';
   const sec = k => '<div class="mn-sec">' + esc(t(k)) + '</div>';
   const closeCard = (tk, k) => '<div class="card mn-close" style="margin-top:1rem;"><b>' + esc(t(tk)) + '</b><p style="margin:0.4rem 0 0;">' + TJ('close-' + k, k) + '</p>' + jpBtn('close-' + k) + '</div>';
 
@@ -165,7 +168,11 @@
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);
+  // ?open=id（ホーム の「きょう の 1ぷん カルチャー」から）：その こうもく の タブ で ひらいて 移動（v103）
+  const want = new URLSearchParams(location.search).get('open');
+  if (want && ALL[want]) { tab = ALL[want].tab; open[want] = true; }
   render();
+  if (want && ALL[want]) { const d = $('x-' + want); if (d) setTimeout(() => { d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); }, 50); }
 })();
 </script>
 </body>

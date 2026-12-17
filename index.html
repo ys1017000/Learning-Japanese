@@ -30,6 +30,8 @@
     <div id="homeSlots"></div>
   </div>
 
+  <div class="card home-cult" id="homeCult"></div>
+
   <div class="card home-nav" id="homeNav">
     <h2 data-i18n="nav.pick"></h2>
     <div id="homeCats"></div>
@@ -56,6 +58,7 @@
 
 <script src="i18n.js"></script>
 <script src="news-data.js"></script>
+<script src="manners-data.js"></script>
 <script src="level-data.js"></script>
 <script src="level-cards-n5.js"></script>
 <script src="level-cards-n4.js"></script>
@@ -128,7 +131,24 @@
       '<a class="btn" href="news.html" style="margin-top:0.6rem;">' + esc(t('home.newMore')) + '</a></div>';
     $('newsX').addEventListener('click', () => { CJ.markNewsSeen(); renderNews(); });
   }
-  function renderAll() { renderNews(); renderStreak(); renderToday(); renderStats(); }
+  // 🍵 きょう の 1ぷん カルチャー：「にほん の なぜ」から 1日 1つ。よむ だけ（タップ で くわしく）。v103
+  function renderCult() {
+    const M = window.CJ_MANNERS, box = $('homeCult'); if (!M || !box) return;
+    const TAB = { values: 'mn.tabV', manners: 'mn.tabM', safety: 'mn.tabS', sides: 'mn.tabL', wow: 'mn.tabW', words: 'mn.tabK' };
+    const list = [];
+    [['values', M.VALUES], ['manners', M.MANNERS], ['manners', M.ROOTS], ['safety', M.SAFETY], ['sides', M.SIDES], ['wow', M.SURPRISES], ['words', M.WORDS]].forEach(x => x[1].forEach(o => { if (o.hito) list.push({ o, tab: x[0] }); }));
+    if (!list.length) { box.style.display = 'none'; return; }
+    const day = Math.floor(Date.parse(CJ.dateKey() + 'T12:00:00Z') / 86400000);
+    let step = 7; while (list.length % step === 0 || step % list.length === 0) step++;   // いろいろ な タブ から じゅんばん に
+    const x = list[((day * step) % list.length + list.length) % list.length], o = x.o, ja = CJ.lang() === 'ja';
+    const name = o.title ? esc(CJ.tx(o, 'title')) : '<span class="ja">' + CJ.jaHtml(o.ja || o.w) + '</span>' + (ja ? '' : ' <span class="muted" style="font-weight:400;">· ' + esc(o.en) + '</span>');
+    box.innerHTML = '<h2>' + esc(t('home.cult')) + '</h2>' +
+      '<div class="home-cult-tab">' + esc(t(TAB[x.tab])) + '</div>' +
+      '<div class="home-cult-name">' + o.icon + ' ' + name + '</div>' +
+      '<p class="home-cult-hito">' + (ja ? CJ.tapText(o.hitoJa) : esc(o.hito)) + '</p>' +
+      '<a class="btn btn-secondary" href="manners.html?open=' + encodeURIComponent(o.id) + '">' + esc(t('home.cultMore')) + '</a>';
+  }
+  function renderAll() { renderNews(); renderStreak(); renderToday(); renderCult(); renderStats(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();
