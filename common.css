@@ -1188,3 +1188,12 @@ body.dk .toast { border-radius: 14px; }
 .co-endstars { font-size: 2.4rem; color: #fbbf24; letter-spacing: 6px; margin: 0.3rem 0; }
 .home-course .progress { margin: 0.5rem 0 0.8rem; }
 @media (prefers-reduced-motion: reduce) { .co-mword.bad, .shake { animation: none; } }
+/* v118：レッスン は 絵文字、ロック は 小さい 🔒、⚡ まとめ テスト は 下 の まん中 */
+.co-circle { position: relative; }
+.co-node.locked .co-circle { opacity: 1; font-size: 1.9rem; filter: grayscale(0.85); color: var(--text-muted); }
+.co-node.locked .co-nn { opacity: 0.5; }
+.co-lock { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 1rem; background: var(--dk-panel, #222); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.15); }
+.co-testrow { display: flex; justify-content: center; padding-bottom: 0.8rem; }
+.co-node.test .co-circle { width: 70px; height: 70px; border-radius: 50%; font-size: 1.8rem; background: linear-gradient(160deg, #3b82f6, #1d4ed8); border-color: #fbbf24; color: #fde047; }
+.co-node.test.locked .co-circle { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); }
+.co-node.test.done .co-circle { background: linear-gradient(160deg, #22c55e, #15803d); border-color: #fbbf24; }

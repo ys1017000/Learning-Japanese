@@ -21,6 +21,7 @@
 
 <script src="i18n.js"></script>
 <script src="course-data.js"></script>
+<script src="course-data2.js"></script>
 <script src="level-data.js"></script>
 <script src="data.js"></script>
 <script src="words-data.js"></script>
@@ -106,7 +107,8 @@
       if (isOpen) {
         h += '<p class="muted co-ud">' + esc(CJ.lang() === 'en' ? u.d : CJ.jaText(u.dJa)) + '</p>';
         if (!open) h += '<div class="co-skip"><p>' + esc(t('co.lockedMsg')) + '</p><button class="btn" data-skip="' + u.id + '">🚀 ' + esc(t('co.skipBtn')) + '</button></div>';
-        h += '<div class="co-grid">' + u.lessons.map((l, j) => nodeHtml(u, l, open && lessonOpen(u, j), j + 1)).join('') + nodeHtml(u, 'test', open && testOpen(u), '📝') + '</div>';
+        h += '<div class="co-grid">' + u.lessons.map((l, j) => nodeHtml(u, l, open && lessonOpen(u, j), l.ic || j + 1)).join('') + '</div>' +
+          '<div class="co-testrow">' + nodeHtml(u, 'test', open && testOpen(u), '⚡') + '</div>';   // ⚡ ユニット の 最後 の まとめ テスト
       }
       h += '</section>';
     });
@@ -115,7 +117,7 @@
   function nodeHtml(u, l, open, label) {
     const s = stars(u, l), done = lessonDone(u, l), name = l === 'test' ? t('co.test') : nameOf(l);
     return '<button type="button" class="co-node' + (done ? ' done' : open ? ' open' : ' locked') + (l === 'test' ? ' test' : '') + '"' + (open || done ? ' data-start="' + u.id + '|' + (l === 'test' ? 'test' : l.id) + '"' : ' disabled') + '>' +
-      '<span class="co-circle">' + (done || open ? esc(String(label)) : '🔒') + '</span><span class="co-nn">' + esc(name) + '</span>' +
+      '<span class="co-circle">' + esc(String(label)) + (done || open ? '' : '<i class="co-lock">🔒</i>') + '</span><span class="co-nn">' + esc(name) + '</span>' +
       '<span class="co-stars" aria-label="' + s + ' stars">' + (done ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '&nbsp;') + '</span></button>';
   }
 

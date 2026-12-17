@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v118', d: [2026, 12, 18], icon: '📚', link: 'course.html',
+      title: '15 new course units', titleJa: 'コース に 15 の ユニット',
+      text: 'The course now has 20 units and about 500 words: colors, animals, food, drinks & café, days & seasons, body, clothes, home, town, verbs, describing words, school & work, hobbies, weather & nature, shopping & travel. Each unit ends with a ⚡ unit test — pass it (80%) to open the next unit.',
+      textJa: 'コース が 20 ユニット、 やく 500 の ことば に なりました：いろ・どうぶつ・たべもの・のみもの・ようび と きせつ・からだ・ふく・いえ・まち・どうし・けいようし・がっこう と しごと・しゅみ・てんき・かいもの と りょこう。 ユニット の さいご は ⚡ まとめ テスト。 8わり で つぎ の ユニット が ひらきます。' },
     { id: 'v117', d: [2026, 12, 18], icon: '📚', link: 'course.html',
       title: 'New: 📚 Course — learn step by step', titleJa: 'あたらしい：📚 コース — じゅんばん に まなぶ',
       text: 'Learn Japanese from zero in units: hiragana, katakana, greetings, numbers, people & family. Each lesson has about 10 questions — match sounds and words, listen and choose, and build words from letters. Finish a unit to open the next one, or take the 🚀 skip test. Everything else in the app is still here.',
