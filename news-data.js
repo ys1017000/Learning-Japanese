@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v116', d: [2026, 12, 18], icon: '🌱', link: 'start.html',
+      title: 'First steps + level-up', titleJa: 'はじめの いっぽ と レベル アップ',
+      text: 'New to Japanese? 🌱 First steps has 4 small steps before N5: hiragana, numbers & greetings, first words and short sentences — each with a mini quiz. When you have done most of your level (80%), the app asks if you want to move up. You decide.',
+      textJa: 'にほんご が はじめて の ひと は 🌱 はじめの いっぽ へ。 N5 の まえ に、 ひらがな・かず と あいさつ・はじめて の ことば・みじかい ぶん の 4つ の ステップ が あります。 どれ も ミニ クイズ つき。 いま の レベル が 8わり おわったら、 つぎ の レベル に すすむ か を ききます。 きめる の は じぶん です。' },
     { id: 'v115', d: [2026, 12, 17], icon: '🔁', link: 'quiz.html',
       title: 'Tap the answer — in every practice', titleJa: 'どの れんしゅう でも こたえ を タップ',
       text: 'In quizzes, Switch it and Patterns, after you answer you can tap a word to see what it means, and tap the answer card to switch casual ⇔ polite (and slang, if there is one).',

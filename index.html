@@ -18,6 +18,7 @@
 <main class="container">
   <div id="homeNews"></div>
   <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
+  <div id="homeStart"></div>
   <div class="card">
     <h2 data-i18n="home.today"></h2>
     <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
@@ -103,7 +104,17 @@
     if (face === 'normal' && (h >= 23 || h < 5)) { face = 'sleepy'; msg += '<br>' + esc(t('fh.sleep')); }
     box.innerHTML = CJ.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
   }
-  function renderAll() { renderNews(); renderHello(); renderToday(); renderCult(); }
+  // 🌱 はじめの一歩（v116）：おわる まで ホーム の 上 に。おわったら「N5 に する？」、N5 など の 8わり で「つぎ の レベル へ？」
+  function renderStart() {
+    const box = $('homeStart'); if (!box) return;
+    if (!CJ.startActive()) { box.innerHTML = CJ.levelUpHtml(); return; }
+    const d = CJ.startDone(), next = [1, 2, 3, 4].find(n => !d.includes(n));
+    box.innerHTML = '<div class="card home-start"><h2>🌱 ' + esc(t('st0.title')) + ' <span class="muted" style="font-weight:700;">' + d.length + ' / 4</span></h2>' +
+      '<p class="muted">' + esc(t('st0.homeDesc')) + '</p><div class="progress"><div style="width:' + (d.length * 25) + '%"></div></div>' +
+      '<a class="btn" href="start.html#s' + next + '">' + esc(t('st0.cont', { n: next, s: t('st0.' + ['kana', 'basic', 'words', 'sent'][next - 1]) })) + '</a>' +
+      '<button type="button" class="tiny-btn" data-start-skip style="display:block; margin:0.6rem auto 0;">' + esc(t('st0.skip')) + '</button></div>';
+  }
+  function renderAll() { renderNews(); renderHello(); renderStart(); renderToday(); renderCult(); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

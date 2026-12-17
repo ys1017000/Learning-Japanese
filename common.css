@@ -1098,3 +1098,26 @@ body.dk .toast { border-radius: 14px; }
 .a-card .k { font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem; }
 .a-card .e { font-size: 0.85rem; color: var(--text-muted); }
 .option-btn.done { cursor: default; }
+
+/* ===== 🌱 はじめの一歩（start.html, v116）と レベル の おすすめ ===== */
+.st-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 0.6rem; }
+.st-step { border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); border-radius: 14px; padding: 0.5rem 0.2rem; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; cursor: pointer; }
+.st-step .st-ic { font-size: 1.3rem; }
+.st-step b { font-size: 0.8rem; color: var(--text-muted); }
+.st-step span:last-child { font-size: 0.7rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.st-step.on { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset; }
+.st-step.done { background: rgba(46,158,91,0.18); }
+.st-h { font-size: 1rem; margin: 1rem 0 0.4rem; }
+.kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 0.6rem; }
+.kana-c { border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); border-radius: 12px; padding: 0.35rem 0; display: flex; flex-direction: column; align-items: center; font: inherit; cursor: pointer; }
+.kana-c b { font-size: 1.5rem; line-height: 1.2; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.kana-c small { font-size: 0.7rem; color: var(--text-muted); }
+.kana-c.empty { border: none; background: none; }
+.kana-q { text-align: center; font-size: 4rem; font-weight: 800; line-height: 1.2; margin: 0.4rem 0; }
+.st-more { margin-top: 0.8rem; }
+.st-more summary { cursor: pointer; font-weight: 700; }
+.lvup-card { text-align: center; border-color: rgba(251,191,36,0.6); background: linear-gradient(160deg, rgba(251,191,36,0.18), rgba(255,255,255,0.04)); }
+.lvup-t { font-weight: 800; margin-bottom: 0.6rem; }
+.home-start h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.home-start .progress { margin: 0.5rem 0 0.8rem; }
+.sa-lvpc { float: right; color: #fbbf24; }

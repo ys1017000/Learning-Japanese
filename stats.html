@@ -22,6 +22,7 @@
   </div>
 
   <section id="paneStats">
+    <div id="saLevel"></div>
     <div class="sa-tiles" id="saTiles"></div>
     <div class="card streak-card">
       <h2 data-i18n="sa.week"></h2>
@@ -85,7 +86,17 @@
     };
   }
 
+  // 📚 いま の レベル の すすみぐあい（v116）。8わり で「つぎ の レベル へ」
+  function renderLevel() {
+    const lv = CJ.studyLevel();
+    if (lv === 'all') { $('saLevel').innerHTML = CJ.levelUpHtml(true) || '<div class="card"><h2>📚 ' + esc(t('sa.lvT')) + '</h2><p class="muted">' + esc(t('sa.lvNone')) + '</p>' + CJ.levelPickHtml() + '</div>'; return; }
+    const p = CJ.levelProgress(lv), pc = Math.round(p.pct * 100);
+    const bar = (icon, key, a) => '<div class="sa-bar"><div class="sa-bar-h"><span>' + icon + ' ' + esc(t(key)) + '</span><b>' + a[0] + ' / ' + a[1] + '</b></div><div class="progress"><div style="width:' + (a[1] ? Math.round(a[0] / a[1] * 100) : 0) + '%"></div></div></div>';
+    $('saLevel').innerHTML = '<div class="card"><h2>📚 ' + esc(t('sa.lvT')) + ' — ' + esc(CJ.levelName(lv)) + ' <span class="sa-lvpc">' + pc + '%</span></h2>' +
+      '<p class="muted" style="margin-bottom:0.6rem;">' + esc(t('sa.lvDesc')) + '</p>' + bar('🗣️', 'sa.lvCards', p.cards) + bar('📝', 'st.words', p.words) + CJ.levelPickHtml() + '</div>' + CJ.levelUpHtml(true);
+  }
   function renderStats() {
+    renderLevel();
     const c = counts(), d = c.d, today = CJ.dateKey();
     const tile = (n, key, cls) => '<div class="sa-tile ' + cls + '"><b>' + num(n) + '</b><span>' + esc(t(key)) + '</span></div>';
     $('saTiles').innerHTML = tile(c.cur, 'sa.t.streak', 'c1') + tile(c.best, 'sa.t.best', 'c2') + tile(c.days, 'sa.t.days', 'c3');
@@ -143,6 +154,7 @@
   document.querySelector('.sa-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
   function renderAll() { renderStats(); renderAch(); }
   document.addEventListener('cj:lang', renderAll);
+  document.addEventListener('cj:level', renderAll);
   renderAll();
   setTab(location.hash === '#ach' ? 'ach' : 'stats');
 })();

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v115';
+  const APP_VERSION = 'v116';
   const DATA_VERSION = 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
@@ -187,7 +187,7 @@
     drawer.id = 'drawer'; drawer.className = 'drawer';
     drawer.innerHTML = '<div class="drawer-bg" data-close="1"></div><aside class="drawer-panel" role="navigation">' +
       '<div class="drawer-head"><span class="logo">🌸 マルちゃんのペースでいいよ</span><button type="button" class="drawer-x" data-close="1" aria-label="Close">✕</button></div>' +
-      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') +
+      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') + navLink(['start.html', '🌱', 'st0.title'], 'drawer-link') +
       '<div class="drawer-gap"></div>' + navCatsHtml('') +
       '<div class="drawer-gap"></div>' + NAV_BOTTOM.map(m => navLink(m, 'drawer-link')).join('') +
       '</aside>';
@@ -1457,6 +1457,38 @@
     if (s) setPref('stLevel', s.value); else if (m) setPref('lvMix', m.checked); else return;
     document.dispatchEvent(new CustomEvent('cj:level'));
   });
+  /* ---------- 📈 レベル の すすみぐあい と 🌱 はじめの一歩（v116） ----------
+     すすみぐあい ＝ その レベル の カード（言えた こと が ある ＝ prac の ok）＋ その レベル の 単語（おぼえた）。データ は ふやさない */
+  function levelProgress(lv) {
+    const tc = (window.CJ_LEVEL_CARDS || []).filter(s => s.lv === lv).reduce((n, s) => n + s.cards.length, 0);
+    const d = getData(), seen = new Set();
+    Object.keys(d.prac).forEach(k => { if (k.indexOf('lv:' + lv + ':') === 0 && d.prac[k].ok > 0) seen.add(k.split(':').slice(0, 3).join(':')); });
+    const W = window.CJ_WORDS ? window.CJ_WORDS.WORDS.filter(w => w.lv === lv) : [], ws = new Set(d.words), dw = W.filter(w => ws.has(w.id)).length;
+    const total = tc + W.length, done = Math.min(seen.size, tc) + dw;
+    return { done, total, pct: total ? done / total : 0, cards: [Math.min(seen.size, tc), tc], words: [dw, W.length] };
+  }
+  const NEXT_LV = { n5: 'n4', n4: 'n3' }, LVUP_AT = 0.8;
+  const startDone = () => (Array.isArray(getPrefs().startDone) ? getPrefs().startDone : []).filter(n => [1, 2, 3, 4].includes(n));
+  const startActive = () => !getPrefs().startSkip && startDone().length < 4;
+  // 「つぎ の レベル へ すすむ？」の おすすめ（じぶん で きめる。自動 では 上げない）。🌱 が おわって レベル なし なら N5 を すすめる
+  function levelUpHtml(force) {   // force：きろく ページ では「あとで」に した あと も 出す
+    const cur = studyLevel(), no = force ? [] : Array.isArray(getPrefs().lvUpNo) ? getPrefs().lvUpNo : [];
+    let to = null, msg = '';
+    if (cur === 'all') { if (startDone().length >= 4 && !no.includes('start')) { to = 'n5'; msg = t('lvup.start'); } }
+    else if (NEXT_LV[cur] && !no.includes(cur) && levelProgress(cur).pct >= LVUP_AT) { to = NEXT_LV[cur]; msg = t('lvup.msg', { a: levelName(cur), p: Math.round(levelProgress(cur).pct * 100) }); }
+    if (!to) return '';
+    return '<div class="card lvup-card"><div class="lvup-t">🎉 ' + esc(msg) + '</div>' +
+      '<button class="btn" data-lvup="' + to + '">' + esc(t('lvup.go', { b: levelName(to) })) + '</button>' +
+      (force ? '' : '<button class="tiny-btn" data-lvup-no="' + (cur === 'all' ? 'start' : cur) + '" style="display:block; margin:0.5rem auto 0;">' + esc(t('lvup.later')) + '</button>') + '</div>';
+  }
+  document.addEventListener('click', e => {
+    const up = e.target.closest && e.target.closest('[data-lvup]'), no = e.target.closest && e.target.closest('[data-lvup-no]'), sk = e.target.closest && e.target.closest('[data-start-skip]');
+    if (up) { setPref('stLevel', up.dataset.lvup); toast(t('lvup.done', { b: levelName(up.dataset.lvup) })); }
+    else if (no) { const l = Array.isArray(getPrefs().lvUpNo) ? getPrefs().lvUpNo : []; setPref('lvUpNo', l.concat(no.dataset.lvupNo)); }
+    else if (sk) setPref('startSkip', true);
+    else return;
+    document.dispatchEvent(new CustomEvent('cj:level'));
+  });
   const levelKey = () => studyLevel() + (studyLevel() !== 'all' && getPrefs().lvMix === true ? '+' : '');   // 今日 の カード を 作りなおす か の めじるし
   // ならびかえ（かくさない）：えらんだ レベル → 下 の レベル（近い じゅん）→ 上 の レベル。おなじ レベル の 中 は もと の じゅん（v97）
   function levelFirst(list, lvOf) {
@@ -1610,7 +1642,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    sayBtns, answerCard, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 
