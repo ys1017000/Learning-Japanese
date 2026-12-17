@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v110', d: [2026, 12, 17], icon: '🗺️', link: 'practice.html',
+      title: 'Today\'s path + a new card screen', titleJa: 'きょう の みちのり と あたらしい カード の がめん',
+      text: 'Home and Today\'s practice now show your day as a little path: ☀️ Lunch → 🌙 Night → 🏁 Goal. The next one is big and pink — tap it to start. While you practice, the screen only shows ✕ and a progress bar, and after ⭕ or ❌ Fuu pops up from the bottom (with confetti when you say it!). Tap "Next card" when you\'re ready.',
+      textJa: 'ホーム と きょう の れんしゅう に、 1にち の ながれ が みち の よう に でる よう に なりました：☀️ ひる → 🌙 よる → 🏁 ゴール。 つぎ に やる もの が おおきい ピンク の まる です。 れんしゅう ちゅう は ✕ と すすみぐあい だけ に なって、 ⭕ か ❌ を おす と、 {下|した} から ふぅ が でて きます（いえた とき は かみふぶき も！）。「つぎ の カード へ」で すすみます。' },
     { id: 'v109', d: [2026, 12, 17], icon: '🌼', link: 'index.html',
       title: 'Meet Fuu, your little flower friend', titleJa: 'ふぅ が きました',
       text: 'Fuu says hello on the home screen and cheers when you say a card, get a quiz right, or finish a set. If you miss one, Fuu just says "Daijoubu!" — no pressure. (If your phone is set to reduce motion, Fuu stays still.)',
