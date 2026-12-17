@@ -51,6 +51,7 @@
 <script src="wt-dict.js"></script>
 <script src="course-data.js"></script>
 <script src="course-data2.js"></script>
+<script src="course-data3.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -112,7 +113,7 @@
     const box = $('homeStart'); if (!box) return;
     const C = window.CJ_COURSE, r = CJ.courseRec();
     if (C) {
-      const all = C.UNITS.reduce((n, u) => n + u.lessons.length + 1, 0), done = Object.keys(r).filter(k => C.UNITS.some(u => k.indexOf(u.id + '.') === 0)).length;
+      const all = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt).length + 1, 0), done = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt && r[u.id + '.' + l.id]).length + (r[u.id + '.t'] ? 1 : 0), 0);
       const starN = Object.keys(r).reduce((n, k) => n + r[k].s, 0);
       box.innerHTML = '<div class="card home-course"><h2>📚 ' + esc(t('co.title')) + ' <span style="float:right; color:#fbbf24;">' + starN + ' ★</span></h2>' +
         '<p class="muted">' + esc(t('co.homeDesc')) + '</p><div class="progress"><div style="width:' + Math.round(done / all * 100) + '%"></div></div>' +

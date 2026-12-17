@@ -1197,3 +1197,24 @@ body.dk .toast { border-radius: 14px; }
 .co-node.test .co-circle { width: 70px; height: 70px; border-radius: 50%; font-size: 1.8rem; background: linear-gradient(160deg, #3b82f6, #1d4ed8); border-color: #fbbf24; color: #fde047; }
 .co-node.test.locked .co-circle { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); }
 .co-node.test.done .co-circle { background: linear-gradient(160deg, #22c55e, #15803d); border-color: #fbbf24; }
+/* v119：✏️ 文法 と ✍️ 漢字 の 問題、N5 バッジ、おまけ */
+.co-lv { font-style: normal; background: #2e9e5b; color: #fff; border-radius: 6px; padding: 0 5px; font-size: 0.7rem; font-weight: 900; margin-right: 2px; }
+.co-opttag { font-size: 0.68rem; font-weight: 800; color: #fbbf24; border: 1px solid rgba(251,191,36,0.5); border-radius: 999px; padding: 0 6px; }
+.co-n5 { text-align: center; font-weight: 800; border-color: rgba(251,191,36,0.6); background: linear-gradient(160deg, rgba(251,191,36,0.2), rgba(255,255,255,0.04)); }
+.co-sent { min-height: 72px; }
+.co-chunk { min-width: 0; height: auto; min-height: 50px; font-size: 1.25rem; padding: 0.3rem 0.7rem; }
+.co-chunk ruby rt { font-size: 0.55em; }
+.co-gsent { text-align: center; font-size: 1.6rem; font-weight: 800; line-height: 2.2; margin: 0.4rem 0; }
+.co-gap { display: inline-block; min-width: 2.2em; border-bottom: 3px solid #fbbf24; color: #fbbf24; text-align: center; }
+.co-gap.on { color: #6ee7a8; border-color: #6ee7a8; }
+.co-popts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.co-kj { font-size: 5rem; }
+.co-kjw { font-size: 2.8rem; }
+.co-kjopt { font-size: 2.2rem; }
+.co-kjgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.co-kjinfo { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.co-kjinfo > b { font-size: 2rem; line-height: 1; }
+.co-kjw2 { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.co-after { margin-top: 0.6rem; }
+.co-intro p { line-height: 1.6; }
+.co-intro-h { font-weight: 900; font-size: 1.05rem; margin-bottom: 0.3rem; }

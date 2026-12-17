@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v119', d: [2026, 12, 18], icon: '✏️', link: 'course.html',
+      title: 'Course: grammar & kanji units', titleJa: 'コース：ぶんぽう と かんじ の ユニット',
+      text: 'The course now has 36 N5 units. New ✏️ grammar units (X は Y です, あります, ます / ません / ました, describing words, たい, て-form, casual talk, counting, questions) start with a short point, then you build sentences from word tiles and fill in particles. New ✍️ kanji units teach about 100 basic kanji. A few harder lessons are marked "N4 · bonus" — you can skip them.',
+      textJa: 'コース が N5 の 36 ユニット に なりました。 ✏️ ぶんぽう の ユニット（X は Y です・あります・ます／ません／ました・けいようし・たい・て の かたち・ふつう の はなしかた・かぞえかた・しつもん）は、 さいしょ に ポイント を よんで から、 ことば の タイル を ならべて ぶん を つくったり、 じょし を いれたり します。 ✍️ かんじ の ユニット で は きほん の かんじ やく 100 を まなびます。 すこし むずかしい レッスン は「N4 · おまけ」で、 とばして も だいじょうぶ です。' },
     { id: 'v118', d: [2026, 12, 18], icon: '📚', link: 'course.html',
       title: '15 new course units', titleJa: 'コース に 15 の ユニット',
       text: 'The course now has 20 units and about 500 words: colors, animals, food, drinks & café, days & seasons, body, clothes, home, town, verbs, describing words, school & work, hobbies, weather & nature, shopping & travel. Each unit ends with a ⚡ unit test — pass it (80%) to open the next unit.',
