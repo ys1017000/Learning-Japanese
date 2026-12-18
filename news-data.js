@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v130', d: [2026, 12, 18], icon: '📖', link: 'speak.html',
+      title: 'Speaking: grammar points, hints and slang', titleJa: 'はなす：ぶんぽう の ポイント・ヒント・スラング',
+      text: 'When you tap "Not yet," you now see the grammar point of the lesson. Stuck? Tap 💡 Hint to see the first word. Tap the answer card to go polite → casual → 🔥 slang (for sentences where friends really use slang). The unrelated "Pattern" tab was removed.',
+      textJa: '「まだ」を おす と、レッスン の ぶんぽう の ポイント が でます。 わからない とき は 💡 ヒント で さいしょ の ことば が 見えます。 こたえ の カード を タップ すると ていねい → ふつう → 🔥 スラング に かわります（ともだち が ほんとう に つかう ぶん だけ）。 かんけい の ない「かた」の タブ は なくしました。' },
     { id: 'v129', d: [2026, 12, 18], icon: '🎬', link: 'speak.html',
       title: 'Speaking: scenes for polite sentences', titleJa: 'はなす：ていねい の ばめん',
       text: 'When a sentence is "polite only," you now see the scene (a job interview, talking to shop staff, asking your boss…) and why it is polite there. In "🔍 More," you always see both the polite and casual versions. Sentences now show kanji with furigana.',

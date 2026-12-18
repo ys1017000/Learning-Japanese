@@ -23,6 +23,7 @@
 <script src="level-data.js"></script>
 <script src="speak-data.js"></script>
 <script src="speak-data2.js"></script>
+<script src="speak-data3.js"></script>
 <script src="data.js"></script>
 <script src="grammar-data.js"></script>
 <script src="kanji-data.js"></script>
@@ -61,6 +62,19 @@
   CJ.sentRuby(true);   // v129：「ひらがな」の 設定 でも、問題 と 答え の 文 は 漢字＋ふりがな
   const sceneTxt = x => x.sc ? (CJ.lang() === 'ja' ? CJ.tapText(x.sc[1]) : esc(x.sc[0])) : '';
   const sceneBox = x => x.sc ? '<div class="sp-scene">🎬 ' + sceneTxt(x) + '</div>' : '';
+  // 📖 レッスン の ポイント（v130）：文 → その レッスン の POINT
+  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { x.pt = (S.POINT || {})[u.id + '.' + l.id] || null; })));
+  const pointTxt = x => x.pt ? (CJ.lang() === 'ja' ? CJ.tapText(x.pt[1]) : esc(x.pt[0])) : '';
+  const pointBox = x => x.pt ? '<div class="sp-point"><b>📖 ' + esc(t('sp.point')) + '</b><div>' + pointTxt(x) + '</div></div>' : '';
+  // 🔥 スラング（v130）：SLANG（この ページ の 文）か、アプリ の スラング 辞書（CJ_SLANG、ふつう の 文 が キー）
+  function slangOf(x) {
+    if (!x.c) return null;
+    const a = (S.SLANG || {})[x.p]; if (a) { const g = F(a[0]); return { s: g, note: a[1] }; }
+    const b = (window.CJ_SLANG || {})[fc(x)[0]]; return b ? { s: [b[0], b[1], b[2]], note: b[3] || '' } : null;
+  }
+  const cardItem = x => { const sl = slangOf(x); return Object.assign({ en: x.en, c: fc(x), p: fp(x), only: x.c ? undefined : 'p' }, sl ? { s: sl.s, sNote: sl.note } : {}); };
+  // 💡 ヒント：さいしょ の かたまり だけ 見せて、のこり は ＿
+  const hintHtml = x => { const tk = x.p.split(/\s+/); return '<div class="sp-hintbox ja">' + CJ.ruby(tk[0]) + ' ' + tk.slice(1).map(() => '<i>＿</i>').join(' ') + '</div>'; };
   let L = null, openUnit = null, micTok = 0;
 
   // ---- 地図 ----
@@ -143,9 +157,15 @@
     const regs = x.c ? regRow(t('sp.polite'), fp(x), f[0] === fp(x)[0]) + regRow(t('sp.casual'), fc(x), f[0] === fc(x)[0]) : sceneBox(x);
     base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.po-note').forEach(e => e.remove()); z.body = d.innerHTML; });   // ふだん の「🙇 ていねい」は 上 と かさなる ので けす
     const bAlt = base.find(z => z.id === 'alt');
-    const altAll = regs + altExtra;
+    const sl = slangOf(x);
+    const slRow = sl ? '<div class="sp-reg sl"><b>' + esc(String(t('reg.slang')).replace(/<[^>]+>/g, '')) + '</b><div class="ja">' + CJ.jaTapHtml(sl.s) + ' ' + CJ.sayBtns(sl.s[0]) + '</div>' + (sl.note ? '<div class="muted">' + esc(sl.note) + '</div>' : '') + '</div>' : '';
+    if (sl) base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.sl-note').forEach(e => e.remove()); z.body = d.innerHTML; });
+    const altAll = regs + slRow + altExtra;
     if (altAll) { if (bAlt) bAlt.body = altAll + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altAll }); }
-    return secs.concat(base);
+    // 📖 文法：この レッスン の ポイント を いちばん 上 に。🔁 型（どの 文 にも おなじ もの が 出て いた）は 出さない
+    const out = secs.concat(base.filter(z => z.id !== 'kata'));
+    if (x.pt) { const g = out.find(z => z.id === 'gr'), body = '<div class="sp-point">' + pointTxt(x) + '</div>'; if (g) g.body = body + g.body; else out.splice(Math.min(out.length, secs.length + 1), 0, { id: 'gr', head: t('mo.gr'), body }); }
+    return out;
   }
   const moreBtn = (x, f) => '<button type="button" class="btn btn-secondary sp-more" data-more>🔍 ' + esc(t('ex.btn')) + (noteOf(x) && noteOf(x).tip ? ' · 💡' : '') + '</button>';
   function stepHtml() {
@@ -162,12 +182,12 @@
     if (st.k === 'say') h += ins('🗣️', 'sp.q.say') + '<div class="card sp-card"><div class="sp-enbig">' + esc(x.en) + '</div>' + (x.c ? '<div class="muted sp-hint">' + esc(t('sp.either')) + '</div>' : '<div class="sp-hint sp-pol">🙇 ' + esc(t('sp.politeHere')) + '</div>' + sceneBox(x)) + '</div>';
     else h += ins('🔄', 'sp.q.switch') + '<div class="card sp-card"><span class="sp-tag p">' + esc(t('sp.polite')) + '</span>' + bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>';
     h += heardHtml();
-    if (!L.show) return h + micBtn() + '<button type="button" class="btn sp-next" data-show>👀 ' + esc(t('sp.show')) + '</button>';
+    if (!L.show) return h + (st.k === 'say' ? (L.hint ? hintHtml(x) : '<button type="button" class="tiny-btn sp-hintbtn" data-hint>💡 ' + esc(t('sp.hint')) + '</button>') : '') + micBtn() + '<button type="button" class="btn sp-next" data-show>👀 ' + esc(t('sp.show')) + '</button>';
     // 答え：ていねい ⇔ ふつう は カード を タップ で 切りかえ
-    h += '<div class="co-after">' + CJ.answerCard({ en: x.en, c: cf, p: pf, only: x.c ? undefined : 'p' }, st.k === 'say') + '</div>' + moreBtn(x, st.k === 'say' ? pf : cf);
+    h += '<div class="co-after">' + CJ.answerCard(cardItem(x), st.k === 'say') + '</div>' + moreBtn(x, st.k === 'say' ? pf : cf);
     h += L.judged == null
       ? '<div class="judge-row sp-judge"><button class="btn judge-ok" data-judge="1">' + esc(t('sp.ok')) + '</button><button class="btn judge-ng" data-judge="0">' + esc(t('sp.ng')) + '</button></div>'
-      : '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
+      : (L.judged === false ? pointBox(x) : '') + '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
     return h;
   }
   // 点：まねする 問題 は 言えた こと に して、ぜんぶ の 問題 の うち いくつ か（画面 の 1/15 と 数 を そろえる）
@@ -192,7 +212,7 @@
     render(); window.scrollTo({ top: 0 });
   }
   function next() {
-    L.i++; L.show = false; L.judged = null; L.heard = null;
+    L.i++; L.show = false; L.judged = null; L.heard = null; L.hint = false;
     if (L.i >= L.steps.length) finish(); else { render(); window.scrollTo({ top: 0 }); autoPlay(); }
   }
   function render() {
@@ -227,6 +247,7 @@
     if (T('[data-more]')) { const st = cur(); CJ.explain(moreSecs(st.x, st.k === 'switch' ? fc(st.x) : fp(st.x))); return; }
     if (T('[data-mic]')) { mic(); return; }
     if (T('[data-show]')) { L.show = true; render(); return; }
+    if (T('[data-hint]')) { L.hint = true; render(); return; }
     if ((el = T('[data-judge]'))) { const ok = el.dataset.judge === '1'; L.judged = ok; L.n++; if (ok) { L.ok++; CJ.cheer('ok'); } else CJ.cheer('oops'); render(); return; }
     if (T('[data-next]')) { micTok++; CJ.abortListen(); next(); return; }
   });
