@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v131', d: [2026, 12, 18], icon: '💥', link: 'speak.html',
+      title: 'Slang labels + bonus unit "Real reactions"', titleJa: 'スラング の めじるし ＋ おまけ「ほんね の リアクション」',
+      text: 'Slang now shows who uses it: 👨 mostly men, 👩 more women, 🧑 young people, 🧸 can sound childish, ⚠️ strong/crude. New bonus unit: what people really say when they mess up, get surprised or get annoyed (やらかした, まじで？, あざす, くそっ…). It is open anytime.',
+      textJa: 'スラング に「👨 おもに 男性・👩 女性 が おおい・🧑 わかもの ことば・🧸 おさなく 見える・⚠️ つよい・げひん」の めじるし が つきました。 おまけ ユニット「ほんね の リアクション」：しくじった とき・びっくり した とき・イラッと した とき の ことば（やらかした・まじで？・あざす・くそっ など）。 いつでも できます。' },
     { id: 'v130', d: [2026, 12, 18], icon: '📖', link: 'speak.html',
       title: 'Speaking: grammar points, hints and slang', titleJa: 'はなす：ぶんぽう の ポイント・ヒント・スラング',
       text: 'When you tap "Not yet," you now see the grammar point of the lesson. Stuck? Tap 💡 Hint to see the first word. Tap the answer card to go polite → casual → 🔥 slang (for sentences where friends really use slang). The unrelated "Pattern" tab was removed.',

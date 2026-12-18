@@ -1,6 +1,7 @@
 /* 🗣️ スピーキング の 📖 ポイント と 🔥 スラング（v130）。speak-data2.js の あと に よむ
    POINT：レッスン ごと の 文法 の ポイント（'ユニット.レッスン' → [英語, ひらがな（{漢字|よみ} 可）]）。「まだ」の とき と 🔍くわしく に 出る
-   SLANG：ともだち どうし の もっと くだけた 言い方（キー は ていねい の 文 → [書き方, 英語 の メモ]）。答え の カード を タップ で ふつう → スラング */
+   SLANG：ともだち どうし の もっと くだけた 言い方（キー は ていねい の 文 → [書き方, 英語 の メモ, 目じるし]）
+   目じるし（v131、スペース 区切り）：m＝主に 男性／f＝女性 が おおい／y＝若者ことば／kid＝幼く 見える／rude＝強い・下品（言う あいて に 注意）。答え の カード を タップ で ふつう → スラング */
 (function () {
   const SP = window.CJ_SPEAK; if (!SP) return;
   SP.POINT = {
@@ -66,33 +67,85 @@
     's20.l3': ['〜たらいいですね = it would be nice if ~. 〜といいですね = I hope ~.', '「〜たら いい です ね」「〜と いい です ね」＝ ねがい。']
   };
   SP.SLANG = {
-    'おはよう ございます': ['おはよー', 'Long ー makes it friendly and relaxed.'],
-    'お{元気|げんき} です か': ['{元気|げんき} してた？', '"Have you been good?" — very common with friends.'],
-    'はい、{元気|げんき} です': ['うん、めっちゃ {元気|げんき}！', 'めっちゃ = "super / really".'],
-    '{久|ひさ}しぶり です ね': ['ひさびさ！', 'ひさびさ = short for 久しぶり.'],
-    'ありがとう ございます': ['ありがと！', 'Dropping う sounds light and friendly.'],
-    'すみません、{遅|おく}れました': ['ごめーん、{遅|おく}れた！', 'Stretching ごめーん sounds casual and cute.'],
-    '{本当|ほんとう}に すみません でした': ['まじ ごめん', 'まじ = "seriously". Very casual.'],
-    'では、また {明日|あした}': ['じゃ、また {明日|あした}〜', 'じゃ = short じゃあ.'],
-    'お{疲|つか}れさま です': ['おつかれー', 'Very common between friends and coworkers your age.'],
-    'おやすみなさい': ['おやすみー', 'Stretched ー = soft and friendly.'],
-    'よろしく おねがいします': ['よろしくー', 'Short and light.'],
-    'この ケーキ、おいしそう です ね': ['この ケーキ、うまそう！', 'うまい / うまそう = casual "tasty" (more common for men, but many people use it).'],
-    'おいしい です': ['うまっ！', 'うまっ = super short "so good!".'],
-    'お{腹|なか} が すきました': ['はら へった〜', 'はら へった = "I\'m starving" (rough, casual).'],
-    'すごく おいしかった です': ['めっちゃ うまかった！', 'めっちゃ = really.'],
-    'この {服|ふく}、かわいい です ね': ['この {服|ふく}、かわいすぎ！', '〜すぎ = "too ~" as praise: "so cute!"'],
-    'ちょっと {高|たか}い です ね': ['ちょっと たっか！', 'たっか = stressed たかい: "so expensive!"'],
-    '{待|ま}たせて すみません': ['ごめん、{待|ま}った？', '"Sorry, did you wait?" — natural with friends.'],
-    'いい です ね': ['いいじゃん！', 'じゃん = "isn\'t it!" — very common in casual talk.'],
-    '{楽|たの}しみ に して います': ['{楽|たの}しみすぎる！', '〜すぎる = "can\'t wait!"'],
-    'すごく {寒|さむ}い です ね': ['さむっ！', 'Short さむっ = "so cold!"'],
-    'ちょっと {疲|つか}れました': ['つかれたー', 'Stretched ー sounds tired.'],
-    '{眠|ねむ}い です': ['ねむっ', 'Short ねむっ = "so sleepy".'],
-    'うれしい です': ['うれしすぎ！', '〜すぎ = "too ~": "so happy!"'],
-    '{楽|たの}しかった です': ['めっちゃ {楽|たの}しかった！', 'めっちゃ = really.'],
-    'ホラー が {一番|いちばん} {好|す}き です': ['ホラー が いちばん アガる', 'アガる = "gets me hyped" (young slang).'],
-    '{一緒|いっしょ}に {見|み}ません か': ['いっしょ に {見|み}よ！', '見よ = short for 見よう.'],
-    '{本当|ほんとう}に {助|たす}かりました': ['まじ {助|たす}かった！', 'まじ = seriously.']
+    'おはよう ございます': ['おはよー', 'Long ー makes it friendly and relaxed.', ''],
+    'お{元気|げんき} です か': ['{元気|げんき} してた？', '"Have you been good?" — very common with friends.', ''],
+    'はい、{元気|げんき} です': ['うん、めっちゃ {元気|げんき}！', 'めっちゃ = "super / really".', 'y'],
+    '{久|ひさ}しぶり です ね': ['ひさびさ！', 'ひさびさ = short for 久しぶり.', 'y'],
+    'ありがとう ございます': ['ありがと！', 'Dropping う sounds light and friendly.', ''],
+    'すみません、{遅|おく}れました': ['ごめーん、{遅|おく}れた！', 'Stretching ごめーん sounds casual and cute.', 'y f'],
+    '{本当|ほんとう}に すみません でした': ['まじ ごめん', 'まじ = "seriously". Very casual.', 'y'],
+    'では、また {明日|あした}': ['じゃ、また {明日|あした}〜', 'じゃ = short じゃあ.', ''],
+    'お{疲|つか}れさま です': ['おつかれー', 'Very common between friends and coworkers your age.', 'y'],
+    'おやすみなさい': ['おやすみー', 'Stretched ー = soft and friendly.', ''],
+    'よろしく おねがいします': ['よろしくー', 'Short and light.', 'y'],
+    'この ケーキ、おいしそう です ね': ['この ケーキ、うまそう！', 'うまい / うまそう = casual "tasty" (more common for men, but many people use it).', 'm'],
+    'おいしい です': ['うまっ！', 'うまっ = super short "so good!".', 'm y'],
+    'お{腹|なか} が すきました': ['はら へった〜', 'はら へった = "I\'m starving" (rough, casual).', 'm'],
+    'すごく おいしかった です': ['めっちゃ うまかった！', 'めっちゃ = really.', 'm y'],
+    'この {服|ふく}、かわいい です ね': ['この {服|ふく}、かわいすぎ！', '〜すぎ = "too ~" as praise: "so cute!"', 'y f'],
+    'ちょっと {高|たか}い です ね': ['ちょっと たっか！', 'たっか = stressed たかい: "so expensive!"', 'y'],
+    '{待|ま}たせて すみません': ['ごめん、{待|ま}った？', '"Sorry, did you wait?" — natural with friends.', ''],
+    'いい です ね': ['いいじゃん！', 'じゃん = "isn\'t it!" — very common in casual talk.', 'y'],
+    '{楽|たの}しみ に して います': ['{楽|たの}しみすぎる！', '〜すぎる = "can\'t wait!"', 'y'],
+    'すごく {寒|さむ}い です ね': ['さむっ！', 'Short さむっ = "so cold!"', 'y'],
+    'ちょっと {疲|つか}れました': ['つかれたー', 'Stretched ー sounds tired.', ''],
+    '{眠|ねむ}い です': ['ねむっ', 'Short ねむっ = "so sleepy".', 'y'],
+    'うれしい です': ['うれしすぎ！', '〜すぎ = "too ~": "so happy!"', 'y f'],
+    '{楽|たの}しかった です': ['めっちゃ {楽|たの}しかった！', 'めっちゃ = really.', 'y'],
+    'ホラー が {一番|いちばん} {好|す}き です': ['ホラー が いちばん アガる', 'アガる = "gets me hyped" (young slang).', 'y'],
+    '{一緒|いっしょ}に {見|み}ません か': ['いっしょ に {見|み}よ！', '見よ = short for 見よう.', 'y f'],
+    '{本当|ほんとう}に {助|たす}かりました': ['まじ {助|たす}かった！', 'まじ = seriously.', 'y']
   };
+
+  /* 💥 おまけ ユニット s21（v131）：しくじった とき・びっくり した とき・イラッと した とき の ことば。
+     どの レベル でも いつでも ひらく（bonus）。強い ことば は SLANG に ⚠️rude を つける。死ね・性 的 な ことば・人 を 傷つける 言葉 は 入れない */
+  const S2 = s => s.trim().split('\n').map(line => { const a = line.split(' / ').map(x => x.trim()); return { p: a[0], c: a[1] === '=' ? null : a[1], en: a.slice(2).join(' / ') }; });
+  SP.UNITS.push({ id: 's21', icon: '💥', lv: 'n4', bonus: true, t: 'Real reactions', tJa: 'ほんね の リアクション',
+    d: 'Bonus: what people really say when they mess up, get surprised or get annoyed — including strong words.', dJa: 'おまけ：しくじった とき・おどろいた とき・イラッと した とき に ほんとう に いう ことば（強い ことば も）。',
+    lessons: [
+      { id: 'l1', ic: '🤦', t: 'Oops!', tJa: 'しくじった', s: S2(`
+{失敗|しっぱい}しました / ミスった / I messed up.
+{財布|さいふ} を {忘|わす}れて しまいました / {財布|さいふ} {忘|わす}れちゃった / I forgot my wallet.
+{電車|でんしゃ} に {乗|の}り{遅|おく}れました / {電車|でんしゃ} {逃|のが}した / I missed the train.
+{寝坊|ねぼう}して しまいました / {寝坊|ねぼう}した / I overslept.
+{間違|まちが}えて しまいました / {間違|まちが}えた / I got it wrong.`) },
+      { id: 'l2', ic: '😲', t: 'Wow & what?!', tJa: 'びっくり', s: S2(`
+{本当|ほんとう} です か / ほんと？ / Really?
+すごい です ね / すごい！ / That's amazing!
+びっくりしました / びっくりした / I was surprised.
+{信|しん}じられません / {信|しん}じられない / I can't believe it.
+どうも ありがとう ございます / ありがとう ね / Thanks a lot.`) },
+      { id: 'l3', ic: '😤', t: 'Annoyed', tJa: 'イラッと', s: S2(`
+{腹|はら} が {立|た}ちます / {腹|はら} {立|た}つ / That makes me angry.
+{最悪|さいあく} です / {最悪|さいあく} / That's the worst.
+{面倒|めんどう} です / めんどくさい / What a pain.
+{静|しず}か に して ください / {静|しず}か に して / Please be quiet.
+ふざけないで ください / ふざけないで / Stop messing around.`) }
+    ] });
+  SP.POINT['s21.l1'] = ['〜てしまいました / casual 〜ちゃった = did something by mistake (with regret). ミスる = to make a mistake (from English "miss").', '「〜て しまいました」（ふつう「〜ちゃった」）＝ しっぱい した きもち。「ミスる」＝ 英語 の miss から。'];
+  SP.POINT['s21.l2'] = ['Reactions are short! ほんと？ / すごい！ / まじ？ Your voice (going up or down) carries the feeling.', 'リアクション は みじかく！ こえ の あげさげ で きもち が つたわります。'];
+  SP.POINT['s21.l3'] = ['Strong words are casual only. With people above you, use the polite version or just stay quiet.', '強い ことば は ともだち どうし だけ。 うえ の ひと には ていねい に いうか、いわない ほう が よい です。'];
+  Object.assign(SP.SLANG, {
+    '{失敗|しっぱい}しました': ['やらかした…', 'やらかす = "screw up". Very common.', 'y'],
+    '{財布|さいふ} を {忘|わす}れて しまいました': ['うわ、{財布|さいふ} {忘|わす}れた、{最悪|さいあく}…', 'うわ = "ugh!" at the start.', 'y'],
+    '{電車|でんしゃ} に {乗|の}り{遅|おく}れました': ['くそっ、{電車|でんしゃ} {逃|のが}した！', 'くそっ = "damn!" Said when you are frustrated. Sounds rough.', 'm rude'],
+    '{寝坊|ねぼう}して しまいました': ['やっば、{寝坊|ねぼう}した！', 'やっば = "oh no!" (stressed やばい).', 'y'],
+    '{間違|まちが}えて しまいました': ['あー、ミスった…', 'ミスる = make a mistake.', 'y'],
+    '{本当|ほんとう} です か': ['まじ で？', 'まじ = "seriously?" Very common among young people.', 'y'],
+    'すごい です ね': ['やばっ！', 'やばい can mean "amazing" too. Older people may find it rough.', 'y'],
+    'びっくりしました': ['びびった〜', 'びびる = get scared / surprised.', 'y m'],
+    '{信|しん}じられません': ['ありえない！', '"No way!" — often used by women and young people.', 'y f'],
+    'どうも ありがとう ございます': ['あざす！', 'Short for ありがとうございます. Mostly young men (sports clubs, part-time jobs). To older people it can sound childish or rude.', 'm y kid'],
+    '{腹|はら} が {立|た}ちます': ['むかつく！', 'むかつく = "pisses me off". Strong; don\'t say it about the person in front of you.', 'y rude'],
+    '{最悪|さいあく} です': ['まじ ないわ…', 'ないわ = "unbelievable / no way".', 'y'],
+    '{面倒|めんどう} です': ['だるっ', 'だるい = "such a drag". Can sound lazy or rude.', 'y rude'],
+    '{静|しず}か に して ください': ['うっせえ！', 'うっせえ = rough "shut up!" Mostly men. Can start a fight — careful.', 'm rude'],
+    'ふざけないで ください': ['ふざけんな！', 'ふざけんな = "don\'t screw with me!" Very rough, mostly men.', 'm rude']
+  });
+  Object.assign(SP.NOTES, {
+    '{電車|でんしゃ} に {乗|の}り{遅|おく}れました': { tip: ['When people mess up they often say しまった ("oops"), やばい ("oh no"), or — rougher — くそっ / ちくしょう ("damn!"). くそ and ちくしょう are mostly used by men and sound rough, but women use them too when alone or with close friends.',
+      'しっぱい した とき は「しまった」「やばい」、もっと 強く「くそっ」「ちくしょう」と いう ことも あります。「くそ」「ちくしょう」は おもに 男性 が つかい、らんぼう に きこえます が、ひとり の とき や なかよし の あいだ で 女性 が いう ことも あります。'] },
+    'どうも ありがとう ございます': { tip: ['あざす / あざっす comes from ありがとうございます. It is common in school sports clubs and among young coworkers. Saying it to a boss or an older stranger can sound childish or disrespectful.',
+      '「あざす／あざっす」は「ありがとう ございます」から きた ことば。 ぶかつ や わかい バイト なかま で よく つかいます。 じょうし や としうえ の しらない ひと に いう と、おさない・しつれい に きこえる ことが あります。'] }
+  });
 })();

@@ -1410,3 +1410,12 @@ body.dk .toast { border-radius: 14px; }
 .sp-hintbox { margin: 0.7rem 0 0; text-align: center; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.04em; }
 .sp-hintbox i { font-style: normal; color: var(--text-muted); }
 .sp-reg.sl { border-left-color: #fb923c; }
+
+/* v131：スラング の 目じるし */
+.sp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.sp-tagc { font-size: 0.74rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+.sp-tagc.t-m { background: color-mix(in srgb, #60a5fa 22%, transparent); }
+.sp-tagc.t-f { background: color-mix(in srgb, #f472b6 22%, transparent); }
+.sp-tagc.t-y { background: color-mix(in srgb, #a78bfa 22%, transparent); }
+.sp-tagc.t-kid { background: color-mix(in srgb, #fbbf24 22%, transparent); }
+.sp-tagc.t-rude { background: color-mix(in srgb, #f87171 26%, transparent); }

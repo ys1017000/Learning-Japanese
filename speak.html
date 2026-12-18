@@ -52,7 +52,7 @@
   const testDone = u => !!rec()['sp:' + u.id + '.t'];
   const unitDone = u => testDone(u) || u.lessons.every(l => done(u, l));
   const started = u => u.lessons.some(l => done(u, l));
-  const unitOpen = i => i === 0 || unitDone(S.UNITS[i - 1]) || started(S.UNITS[i]) || testDone(S.UNITS[i]);
+  const unitOpen = i => i === 0 || !!S.UNITS[i].bonus || unitDone(S.UNITS[i - 1]) || started(S.UNITS[i]) || testDone(S.UNITS[i]);   // 💥 おまけ ユニット は いつでも
   const lessonOpen = (u, j) => j === 0 || done(u, u.lessons[j - 1]) || done(u, u.lessons[j]);
   const spN = () => { const n = Number(CJ.getPrefs().spN); return [5, 10, 15].includes(n) ? n : 15; };
   // 文 の かたち：[ひらがな, ローマ字, 漢字 の 書き方]。読み上げ は 漢字 で（ひらがな だけ だと まちがえて 読む ことが ある）
@@ -66,13 +66,17 @@
   S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { x.pt = (S.POINT || {})[u.id + '.' + l.id] || null; })));
   const pointTxt = x => x.pt ? (CJ.lang() === 'ja' ? CJ.tapText(x.pt[1]) : esc(x.pt[0])) : '';
   const pointBox = x => x.pt ? '<div class="sp-point"><b>📖 ' + esc(t('sp.point')) + '</b><div>' + pointTxt(x) + '</div></div>' : '';
+  // 🔥 スラング の 目じるし（v131）：👨 主に 男性・👩 女性 が おおい・🧑 若者・🧸 幼く 見える・⚠️ 強い／下品
+  const TAG_IC = { m: '👨', f: '👩', y: '🧑', kid: '🧸', rude: '⚠️' };
+  const tagsTxt = tg => String(tg || '').split(/\s+/).filter(k => TAG_IC[k]).map(k => TAG_IC[k] + ' ' + t('sl.t.' + k)).join(' · ');
+  const tagChips = tg => String(tg || '').split(/\s+/).filter(k => TAG_IC[k]).map(k => '<span class="sp-tagc t-' + k + '">' + TAG_IC[k] + ' ' + esc(t('sl.t.' + k)) + '</span>').join('');
   // 🔥 スラング（v130）：SLANG（この ページ の 文）か、アプリ の スラング 辞書（CJ_SLANG、ふつう の 文 が キー）
   function slangOf(x) {
     if (!x.c) return null;
-    const a = (S.SLANG || {})[x.p]; if (a) { const g = F(a[0]); return { s: g, note: a[1] }; }
+    const a = (S.SLANG || {})[x.p]; if (a) { const g = F(a[0]); return { s: g, note: a[1], tags: a[2] || '' }; }
     const b = (window.CJ_SLANG || {})[fc(x)[0]]; return b ? { s: [b[0], b[1], b[2]], note: b[3] || '' } : null;
   }
-  const cardItem = x => { const sl = slangOf(x); return Object.assign({ en: x.en, c: fc(x), p: fp(x), only: x.c ? undefined : 'p' }, sl ? { s: sl.s, sNote: sl.note } : {}); };
+  const cardItem = x => { const sl = slangOf(x); return Object.assign({ en: x.en, c: fc(x), p: fp(x), only: x.c ? undefined : 'p' }, sl ? { s: sl.s, sNote: (sl.tags ? tagsTxt(sl.tags) + ' — ' : '') + sl.note } : {}); };
   // 💡 ヒント：さいしょ の かたまり だけ 見せて、のこり は ＿
   const hintHtml = x => { const tk = x.p.split(/\s+/); return '<div class="sp-hintbox ja">' + CJ.ruby(tk[0]) + ' ' + tk.slice(1).map(() => '<i>＿</i>').join(' ') + '</div>'; };
   let L = null, openUnit = null, micTok = 0;
@@ -80,7 +84,7 @@
   // ---- 地図 ----
   function nextLesson() {
     let nx = null;
-    S.UNITS.some((u, i) => { if (!unitOpen(i)) return true; const l = u.lessons.find(l => !done(u, l)); if (l) { nx = [u, l]; return true; } if (!unitDone(u)) { nx = [u, 'test']; return true; } return false; });
+    S.UNITS.some((u, i) => { if (u.bonus) return false; if (!unitOpen(i)) return true; const l = u.lessons.find(l => !done(u, l)); if (l) { nx = [u, l]; return true; } if (!unitDone(u)) { nx = [u, 'test']; return true; } return false; });
     return nx;
   }
   const nodeHtml = (u, l, ok, dn1, s, label, name) => '<button type="button" class="co-node' + (dn1 ? ' done' : ok ? ' open' : ' locked') + (l === 'test' ? ' test' : '') + '"' + (ok || dn1 ? ' data-start="' + u.id + '|' + (l === 'test' ? 'test' : l.id) + '"' : ' disabled') + '>' +
@@ -100,7 +104,7 @@
       const open = unitOpen(i), nd = u.lessons.filter(l => done(u, l)).length + (testDone(u) ? 1 : 0), isOpen = openUnit === u.id;
       h += '<section class="card co-unit' + (open ? '' : ' locked') + (unitDone(u) ? ' done' : '') + '">' +
         '<button type="button" class="co-uhead" data-unit="' + u.id + '" aria-expanded="' + isOpen + '"><span class="co-uic">' + (open ? u.icon : '🔒') + '</span>' +
-        '<span class="co-ut"><small><i class="co-lv">' + u.lv.toUpperCase() + '</i> ' + esc(t('co.unit', { n: i + 1 })) + '</small><b>' + esc(nameOf(u)) + '</b></span><span class="co-un">' + nd + '/' + (u.lessons.length + 1) + ' ' + (isOpen ? '▴' : '▾') + '</span></button>';
+        '<span class="co-ut"><small><i class="co-lv">' + u.lv.toUpperCase() + '</i> ' + esc(u.bonus ? t('sp.bonus') : t('co.unit', { n: i + 1 })) + '</small><b>' + esc(nameOf(u)) + '</b></span><span class="co-un">' + nd + '/' + (u.lessons.length + 1) + ' ' + (isOpen ? '▴' : '▾') + '</span></button>';
       if (isOpen) {
         h += '<p class="muted co-ud">' + esc(CJ.lang() === 'en' ? u.d : CJ.jaText(u.dJa)) + '</p>';
         if (!open) h += '<div class="co-skip"><p>' + esc(t('sp.lockedMsg')) + '</p><button class="btn" data-start="' + u.id + '|test">🚀 ' + esc(t('co.skipBtn')) + '</button></div>';
@@ -158,7 +162,7 @@
     base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.po-note').forEach(e => e.remove()); z.body = d.innerHTML; });   // ふだん の「🙇 ていねい」は 上 と かさなる ので けす
     const bAlt = base.find(z => z.id === 'alt');
     const sl = slangOf(x);
-    const slRow = sl ? '<div class="sp-reg sl"><b>' + esc(String(t('reg.slang')).replace(/<[^>]+>/g, '')) + '</b><div class="ja">' + CJ.jaTapHtml(sl.s) + ' ' + CJ.sayBtns(sl.s[0]) + '</div>' + (sl.note ? '<div class="muted">' + esc(sl.note) + '</div>' : '') + '</div>' : '';
+    const slRow = sl ? '<div class="sp-reg sl"><b>' + esc(String(t('reg.slang')).replace(/<[^>]+>/g, '')) + '</b><div class="ja">' + CJ.jaTapHtml(sl.s) + ' ' + CJ.sayBtns(sl.s[0]) + '</div>' + (sl.tags ? '<div class="sp-tags">' + tagChips(sl.tags) + '</div>' : '') + (sl.note ? '<div class="muted">' + esc(sl.note) + '</div>' : '') + '</div>' : '';
     if (sl) base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.sl-note').forEach(e => e.remove()); z.body = d.innerHTML; });
     const altAll = regs + slRow + altExtra;
     if (altAll) { if (bAlt) bAlt.body = altAll + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altAll }); }
