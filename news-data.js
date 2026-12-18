@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v126', d: [2026, 12, 18], icon: '🧩', link: 'quiz.html?mode=fill',
+      title: 'Small fixes: fill-in answers, quiz level', titleJa: 'ちいさな なおし：あなうめ・クイズ の レベル',
+      text: 'In fill-in quizzes, the right answer now appears in the blank. Changing the level inside a quiz no longer changes the level on the home screen. After a lesson, the map shows the unit you just finished.',
+      textJa: 'あなうめ クイズ で、 こたえ の あと に ＿ の ところ に せいかい が でます。 クイズ の 中 で レベル を かえても、 ホーム の レベル は かわりません。 レッスン の あと、 ちず は おわった ユニット を みせます。' },
     { id: 'v125', d: [2026, 12, 18], icon: '🏠', link: 'index.html',
       title: 'New home: Speak, Listen, Grammar, Practice', titleJa: 'あたらしい ホーム：はなす・きく・ぶんぽう・れんしゅう',
       text: 'The home screen now has tabs for Course, Speak, Listen, Grammar, Practice and Culture. Each tab has one big button and round tiles, all at your level. Your level is shown at the top. The default color is now 🍵 Matcha. Also: tapping the answer card to switch polite ⇔ casual no longer skips to the next card.',

@@ -432,7 +432,7 @@
     if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l, 'lesson'); return; }
     if ((el = T('[data-skip]'))) { start(el.dataset.skip, null, 'skip'); return; }
     if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; L = null; CJ.closeSheet(false); toUnit(u.id); } return; }
-    if (T('[data-map]')) { const u = L.u; L = null; toUnit(unitDone(u) ? nextUnitId() || u.id : u.id); return; }
+    if (T('[data-map]')) { const u = L.u; L = null; toUnit(u.id); return; }   // v126：おえた ユニット の 位置 に もどる
     if (T('[data-again]')) { start(L.uid, L.lid, L.mode); return; }
     if (T('[data-goq]') && L && L.intro) { L.intro = false; render(); autoPlay(); window.scrollTo({ top: 0 }); return; }
     if (!L || L.end || L.intro) return;

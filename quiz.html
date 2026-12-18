@@ -44,6 +44,7 @@
 <script src="bank.js"></script>
 <script>
 (function () {
+  CJ.lvScope('quizLv');   // v126：クイズ で えらぶ レベル は この ページ だけ（ホーム の レベル は かわらない）
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const ROUND = CJ.quizN();
   const MODES = ['who', 'lvmean', 'fill', 'nuance', 'endings', 'particles', 'sounds', 'kanji', 'onkun', 'words', 'mistakes'];
@@ -211,8 +212,8 @@
       id: 'fi:' + i,
       opts: CJ.shuffle([{ t: [f[3].trim(), ''], ok: true }].concat(f[5].map(x => ({ t: [x.trim(), ''] })))),
       answer: whole[0],
-      head: () => '<div class="q-text">' + esc(t('q.fill')) + ' ' + CJ.levelBadge(f[0]) + '</div><div class="muted" style="text-align:center;">' + esc(f[1]) + '</div>' +
-        '<div class="q-word ja">' + CJ.jaHtml(pre) + ' <span class="pt-blank">　</span> ' + CJ.jaHtml(post) + '</div>',
+      head: done => '<div class="q-text">' + esc(t('q.fill')) + ' ' + CJ.levelBadge(f[0]) + '</div><div class="muted" style="text-align:center;">' + esc(f[1]) + '</div>' +
+        '<div class="q-word ja">' + CJ.jaHtml(pre) + ' <span class="pt-blank' + (done ? ' on' : '') + '">' + (done ? esc(f[3].trim()) : '　') + '</span> ' + CJ.jaHtml(post) + '</div>',   // v126：答え の あと は ＿ の 上 に 正解
       why: () => '<div class="ja" style="font-weight:700;">' + CJ.jaTapHtml(whole) + '</div><div>💡 ' + esc(f[6]) + '</div>' +
         '<div style="margin-top:0.3rem;"><a href="grammar.html#lvGrammar">📖 ' + esc(t('gr.lvTitle')) + ' →</a></div>'
     };
@@ -254,8 +255,8 @@
       id: 'pa:' + i,
       opts: CJ.shuffle([{ t: [q[1], ''], ok: true }].concat(q[4].map(x => ({ t: [x, ''] })))),
       answer: q[0] + ' ' + q[1] + ' ' + q[2],
-      head: () => '<div class="q-text">' + esc(t('q.particle')) + '</div><div class="muted" style="text-align:center;">' + esc(q[3]) + '</div>' +
-        '<div class="q-word ja">' + esc(q[0]) + ' <span class="pt-blank">　</span> ' + esc(q[2]) + '</div>',
+      head: done => '<div class="q-text">' + esc(t('q.particle')) + '</div><div class="muted" style="text-align:center;">' + esc(q[3]) + '</div>' +
+        '<div class="q-word ja">' + esc(q[0]) + ' <span class="pt-blank' + (done ? ' on' : '') + '">' + (done ? esc(q[1]) : '　') + '</span> ' + esc(q[2]) + '</div>',
       why: () => '<div style="font-weight:700;">' + CJ.tapText(q[0] + ' ' + q[1] + ' ' + q[2]) + ' ' + CJ.sayBtns(q[0] + ' ' + q[1] + ' ' + q[2]) + '</div><div>💡 ' + esc(q[5]) + '</div>' +
         '<div style="margin-top:0.3rem;"><a href="basics.html?s=particles">🧷 ' + esc(t('sub.basics')) + ' →</a></div>'
     };
@@ -355,7 +356,7 @@
     $('counter').textContent = t('q.num', { i: qi + 1, n: qs.length });
     $('scoreNow').textContent = '⭕ ' + score;
     $('progFill').style.width = (qi / qs.length * 100) + '%';
-    box.innerHTML = q.head() + '<div class="options">' + q.opts.map((o, k) => {
+    box.innerHTML = q.head(answered >= 0) + '<div class="options">' + q.opts.map((o, k) => {
       let cls = 'option-btn';
       if (answered >= 0) { if (o.ok) cls += ' correct'; else if (k === answered) cls += ' wrong'; }
       // 答え の あと は ボタン を ふつう の 箱 に して、日本語 を ことば ごと に タップ できる ように（v115。漢字 の 読み クイズ は のぞく）

@@ -1364,3 +1364,5 @@ body.dk .toast { border-radius: 14px; }
 .home-news1 i { font-style: normal; margin-left: auto; color: var(--text-muted); }
 .home-news1 button { border: 0; background: none; color: var(--text-muted); font-size: 0.85rem; padding: 4px 8px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .hub-tic { transition: none; } }
+
+.pt-blank.on { color: var(--t-fg-2e9e5b, #4ade80); text-align: center; font-weight: 900; }   /* v126：答え の あと の ＿ の 中 の 正解 */

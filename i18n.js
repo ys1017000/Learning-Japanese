@@ -1895,3 +1895,4 @@ Object.assign(window.CJ_I18N, {
 // v124
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ なおし: '直(なお)し', なおしました: '直(なお)しました', かくれなく: '隠(かく)れなく', もどります: '戻(もど)ります', つぎへ: '次(つぎ)へ' });
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ まるい: '丸(まる)い', かえても: '変(か)えても', すすまなく: '進(すす)まなく' });
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ かわりません: '変(か)わりません', みせます: '見(み)せます' });

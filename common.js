@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v125';
+  const APP_VERSION = 'v126';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1457,7 +1457,11 @@
     { id: 'n3', jlpt: 'N3', cefr: 'B1', en: 'Intermediate', ja: 'ちゅうきゅう' }
   ];
   const LV_N = { n5: 1, n4: 2, n3: 3, n2: 4, n1: 5 };
-  const studyLevel = () => { const v = getPrefs().stLevel; return LV_N[v] && LV_N[v] <= 3 ? v : 'all'; };
+  // v126：ページ だけ の レベル（クイズ で レベル を かえても ホーム の レベル は かわらない）。lvScope('quizLv') で その ページ だけ べつ の 設定 を つかう
+  let LV_SCOPE = null;
+  const lvScope = key => { LV_SCOPE = key || null; };
+  const lvKey = () => LV_SCOPE && getPrefs()[LV_SCOPE] != null ? LV_SCOPE : 'stLevel';
+  const studyLevel = () => { const v = getPrefs()[lvKey()]; return LV_N[v] && LV_N[v] <= 3 ? v : 'all'; };
   const lvNum = lv => LV_N[lv] || 1;
   const levelName = lv => { const L = LEVELS.find(x => x.id === lv); return L ? L.jlpt + ' / ' + L.cefr : t('lv.all'); };
   // その レベル で 出して いい か（えらんだ レベル 以下）
@@ -1484,7 +1488,7 @@
   }
   document.addEventListener('change', e => {
     const s = e.target.closest && e.target.closest('[data-lv-pick]'), m = e.target.closest && e.target.closest('[data-lv-mix]');
-    if (s) setPref('stLevel', s.value); else if (m) setPref('lvMix', m.checked); else return;
+    if (s) setPref(LV_SCOPE || 'stLevel', s.value); else if (m) setPref('lvMix', m.checked); else return;
     document.dispatchEvent(new CustomEvent('cj:level'));
   });
   /* ---------- 📈 レベル の すすみぐあい と 🌱 はじめの一歩（v116） ----------
@@ -1703,7 +1707,7 @@
     fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
     newsSeen, markNewsSeen, newsUnseen, jaMarkup, tapText,
     jaLevel, rubyL, levelSegHtml,
-    LEVELS, studyLevel, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,
+    LEVELS, studyLevel, lvScope, lvNum, levelName, inLevel, levelMix, levelBadge, levelLine, levelLineIf, levelFirst, levelPickHtml, levelKey,
     focusOf, setFocus, focusChips, FOCUS_ICON,
     jaText, jaStyle, dailyN, quizN,
     getPtRec, recordPattern, isWeakPattern,

@@ -77,6 +77,7 @@
 - （旧）ホーム（v120〜、v122で形を変更）：右にフォルダーのようなタブのある1枚のカード。タブごとに「大きいふぅ・タイトル・説明・リング・大きいボタン」の同じ形（index.html の heroHtml）（📚コース／🔥きょう／🍵ぶんか／🎯れんしゅう＋⚙️）。えらんだタブは cj_prefs の homeTab。パネルは data-pane（data-p は地図のマスで使っているので使わない）。「つづき から」は course.html#go=ユニット|レッスン
 - 「🔍 くわしく」（v122〜）：練習で答えたあとは、シートの「🔍 くわしく」ボタン → べつ画面（CJ.explain(TIPS.moreSecs(x,f))）。上のタブ（ニュアンス／言いかえ／文法／🗣️発音／型）で切りかえ。カード一覧などの moreHtml は最初とじている
 - 🎯 できること（stats.html#can）：course-data3.js の CANDO（ユニットを終えると✓）。コース出題に 🔗英語⇔日本語のペア（pairs）
+- クイズ（quiz.html）の中で選ぶレベルは cj_prefs.quizLv（CJ.lvScope。ホームのレベル stLevel は変わらない、v126）
 - 問題の数は設定（`CJ.dailyN()` 今日の練習、`CJ.quizN()` クイズ・言いかえ・地図）
 
 ## 7. 確認のしかた（Playwright）
