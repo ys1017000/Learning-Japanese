@@ -21,6 +21,12 @@
     const c = LV.form(r[1]), p = LV.form(r[2]);
     items.push({ key: 'lv:' + set.lv + ':' + LV.hash(r[0] + '|' + c[0]), src: 'lv', en: r[0], c, p, tag: '', only: r[3], lv: set.lv });
   }));
+  // 🗣️ スピーキング の ユニット の 文（speak-data.js を よんだ ページ だけ。v127）。キー 'sp:s1.l1:0'
+  const SP = window.CJ_SPEAK;
+  if (SP && LV) SP.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach((x, i) => {
+    const p = LV.form(x.p), c = x.c ? LV.form(x.c) : p;
+    items.push({ key: SP.key(u, l) + ':' + i, src: 'sp', en: x.en, c, p, tag: '', only: x.c ? undefined : 'p', lv: u.lv, sp: SP.key(u, l) });
+  })));
   // 📦 同梱 パック（packs-data.js）と ➕ 追加 ファイル の カード（保存 データ の custom）（v84）
   const addCard = (key, src, x, pack) => {
     const c = x.c || x.p, p = x.p || x.c; if (!c) return;

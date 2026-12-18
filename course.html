@@ -256,7 +256,7 @@
   }
   function mapHtml() {
     const all = C.UNITS.reduce((n, u) => n + need(u).length + 1, 0), done = C.UNITS.reduce((n, u) => n + need(u).filter(l => lessonDone(u, l)).length + (lessonDone(u, 'test') ? 1 : 0), 0);
-    const starN = Object.keys(rec()).reduce((n, k) => n + rec()[k].s, 0);
+    const starN = Object.keys(rec()).filter(k => k.indexOf('sp:') !== 0).reduce((n, k) => n + rec()[k].s, 0);
     // つぎ に やる レッスン
     let next = null;
     C.UNITS.some((u, i) => { if (!unitOpen(i)) return true; const j = u.lessons.findIndex((l, j) => !l.opt && !lessonDone(u, l)); if (j >= 0) { next = [u, u.lessons[j]]; return true; } if (!lessonDone(u, 'test')) { next = [u, 'test']; return true; } return false; });

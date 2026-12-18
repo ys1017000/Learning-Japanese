@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v126';
+  const APP_VERSION = 'v127';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -143,7 +143,7 @@
   /* カテゴリ（v78）：☰ メニュー と ホーム で 同じ 分け方。カテゴリ を タップ → 練習 を タップ の 2回 で 着く。
      [リンク, アイコン（'' なら ラベル に 絵文字 が ある）, ラベル の i18n キー, かんり用] */
   const NAV_CATS = [
-    { id: 'speak', icon: '🗣️', key: 'cat.speak', items: [['practice.html', '🔥', 'home.m.today'], ['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']] },
+    { id: 'speak', icon: '🗣️', key: 'cat.speak', items: [['speak.html', '🗣️', 'sp.title'], ['practice.html', '🔥', 'home.m.today'], ['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']] },
     { id: 'words', icon: '📝', key: 'cat.words', items: [['mywords.html', '💬', 'menu.mywords'], ['words.html', '📝', 'home.m.words'], ['kanji.html', '✍️', 'home.m.kanji']] },
     { id: 'listen', icon: '🎧', key: 'cat.listen', items: [['listen.html', '🎧', 'menu.listen'], ['quiz.html?mode=sounds', '', 'mode.sounds']] },
     { id: 'quiz', icon: '❓', key: 'cat.quiz', items: [['quiz.html?mode=who', '', 'mode.who'], ['quiz.html?mode=lvmean', '', 'mode.lvmean'], ['quiz.html?mode=fill', '', 'mode.fill'], ['quiz.html?mode=nuance', '', 'mode.nuance'], ['quiz.html?mode=endings', '', 'mode.endings'], ['quiz.html?mode=particles', '', 'mode.particles'],
@@ -190,7 +190,7 @@
     drawer.id = 'drawer'; drawer.className = 'drawer';
     drawer.innerHTML = '<div class="drawer-bg" data-close="1"></div><aside class="drawer-panel" role="navigation">' +
       '<div class="drawer-head"><span class="logo">🌸 マルちゃんのペースでいいよ</span><button type="button" class="drawer-x" data-close="1" aria-label="Close">✕</button></div>' +
-      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') + navLink(['course.html', '📚', 'co.title'], 'drawer-link') +
+      navLink(['index.html', '🏠', 'nav.home'], 'drawer-link') + navLink(['practice.html', '🔥', 'home.m.today'], 'drawer-link') + navLink(['course.html', '📚', 'co.title'], 'drawer-link') + navLink(['speak.html', '🗣️', 'sp.title'], 'drawer-link') +
       '<div class="drawer-gap"></div>' + navCatsHtml('') +
       '<div class="drawer-gap"></div>' + NAV_BOTTOM.map(m => navLink(m, 'drawer-link')).join('') +
       '</aside>';
@@ -586,7 +586,7 @@
     d.custom = normCustom(s.custom);
     // 📚 コース（v6）：{ 'u3.l1': { s: ★0〜3, d: '日付' } }。ない（古い データ）とき は 空
     if (s.course && typeof s.course === 'object' && !Array.isArray(s.course)) Object.keys(s.course).slice(0, 2000).forEach(k => {
-      const e = s.course[k]; if (!e || typeof e !== 'object' || !/^[a-z0-9]{1,8}\.[a-z0-9]{1,8}$/.test(k)) return;
+      const e = s.course[k]; if (!e || typeof e !== 'object' || !/^(sp:)?[a-z0-9]{1,8}\.[a-z0-9]{1,8}$/.test(k)) return;
       d.course[k] = { s: Math.max(0, Math.min(3, Math.floor(Number(e.s) || 0))), d: isDate(e.d) ? e.d : '' };
     });
     return d;

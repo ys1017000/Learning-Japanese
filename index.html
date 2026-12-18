@@ -60,6 +60,7 @@
 <script src="course-data.js"></script>
 <script src="course-data2.js"></script>
 <script src="course-data3.js"></script>
+<script src="speak-data.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
@@ -91,15 +92,21 @@
     const el = $('lvChip'); if (!el) return; const L = curLv();
     el.innerHTML = '<b>' + L.name + '</b><span>' + L.pct + '%</span>'; el.setAttribute('aria-label', t('hub.lvAria', { l: L.name, p: L.pct }));
   }
-  // 🗣️ はなす：大きい ボタン ＝ きょう の れんしゅう（ひる／よる）
+  // 🗣️ はなす（v127）：大きい ボタン ＝ スピーキング の ユニット の つづき。下 に「きょう の ふくしゅう」（今日の練習）
   function renderSpeak() {
+    const S = window.CJ_SPEAK, r = CJ.courseRec(), L = curLv();
     const v = CJ.getData().daily[CJ.dateKey()] || {};
-    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s)), n = (lunch ? 1 : 0) + (night ? 1 : 0);
-    const nextSl = !lunch ? 'lunch' : !night ? 'night' : null, L = curLv();
-    $('homeSpeak').innerHTML = heroHtml({ face: n === 2 ? 'cheer' : 'normal', say: helloMsg(),
-      sub: L.name + ' · ' + (lunch ? '✅ ' : '') + esc(t('slot.lunch')) + ' · ' + (night ? '✅ ' : '') + esc(t('slot.night')),
-      title: '🗣️ ' + esc(t('hub.speakT')), desc: esc(t('hub.speakD')), ring: n * 50, ringLabel: n + '/2',
-      btn: '<a class="btn hub-btn" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">' + (nextSl ? '▶ ' + esc(lab('home.today')) + ' · ' + esc(lab('slot.' + nextSl)) : '🎉 ' + esc(t('fh.done'))) + '</a>',
+    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s));
+    const nextSl = !lunch ? 'lunch' : !night ? 'night' : null;
+    let all = 0, dn = 0, nx = null;
+    if (S) S.UNITS.forEach((u, i) => u.lessons.forEach(l => { all++; if (r[S.key(u, l)]) dn++; else if (!nx) nx = [u, l]; }));
+    const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = all ? Math.round(dn / all * 100) : 0;
+    $('homeSpeak').innerHTML = heroHtml({ face: 'happy', say: helloMsg(),
+      sub: '🎚️ ' + L.name + ' · ' + esc(t('co.done', { a: dn, b: all })),
+      title: '🗣️ ' + esc(t('hub.speakT')), desc: esc(nx ? nm(nx[0]) + ' · ' + nm(nx[1]) : t('sp.allDone')), ring: pct,
+      btn: '<a class="btn hub-btn" href="speak.html' + (nx ? '#go=' + nx[0].id + '|' + nx[1].id : '') + '">▶ ' + esc(dn ? t('co.contShort') : t('hub.spStart')) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="speak.html">🗺️ ' + esc(t('sp.units')) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">🔥 ' + esc(t('sp.review')) + (nextSl ? ' · ' + esc(String(t('slot.' + nextSl)).replace(/^[^\p{L}]+\s/u, '')) : ' ✅') + '</a>',
       extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']]) });
   }
   // 🎧 きく ／ 🧩 ぶんぽう ／ 🎯 れんしゅう：リング は いま の レベル の すすみぐあい
@@ -157,7 +164,7 @@
     const C = window.CJ_COURSE, r = CJ.courseRec();
     if (C) {
       const all = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt).length + 1, 0), done = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt && r[u.id + '.' + l.id]).length + (r[u.id + '.t'] ? 1 : 0), 0);
-      const starN = Object.keys(r).reduce((n, k) => n + r[k].s, 0);
+      const starN = Object.keys(r).filter(k => k.indexOf('sp:') !== 0).reduce((n, k) => n + r[k].s, 0);
       // つぎ に やる レッスン（コース の 地図 と おなじ 考え方：ならび順 に 見て、まだ の いちばん 最初）
       let next = null;
       C.UNITS.some(u => { const l = u.lessons.find(x => !x.opt && !r[u.id + '.' + x.id]); if (l) { next = [u, l]; return true; } if (!r[u.id + '.t']) { next = [u, null]; return true; } return false; });

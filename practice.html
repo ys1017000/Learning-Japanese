@@ -55,6 +55,7 @@
 <script src="pattern-data.js"></script>
 <script src="slang-data.js"></script>
 <script src="packs-data.js"></script>
+<script src="speak-data.js"></script>
 <script src="bank.js"></script>
 <script src="nuance-data.js"></script>
 <script src="hints-data.js"></script>
@@ -94,7 +95,10 @@
     const today = d.daily[date] || {};
     const lunchKeys = new Set(today.lunch ? today.lunch.k : []);
     const rest = new Set(d.rest);   // 💤 おやすみ の カード は 出さない
-    const order = CJ.levelMix(seededShuffle(POOL.filter(x => !rest.has(x.key)), rnd), x => x.lv);   // レベル：7わり ＋ 下 の レベル 3わり
+    const order0 = CJ.levelMix(seededShuffle(POOL.filter(x => !rest.has(x.key)), rnd), x => x.lv);   // レベル：7わり ＋ 下 の レベル 3わり
+    // v127：🗣️ スピーキング で おえた レッスン の 文 を さき に（まいにち の ふくしゅう）。まだ やって いない レッスン の 文 は 出さない
+    const cr = CJ.courseRec(), spOk = x => x.src !== 'sp' || !!cr[x.sp];
+    const order = order0.filter(x => x.src === 'sp' && spOk(x)).concat(order0.filter(x => x.src !== 'sp'));
     const fresh = order.filter(x => !prac[x.key]);
     const old = order.filter(x => prac[x.key] && prac[x.key].l === 'ok').sort((a, b) => (prac[a.key].d < prac[b.key].d ? -1 : 1));
     const weakToday = order.filter(x => prac[x.key] && prac[x.key].l === 'ng' && prac[x.key].d === date);

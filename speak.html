@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Speaking – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="spBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="speak-data.js"></script>
+<script src="data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* 🗣️ スピーキング（v127）：場面 の ユニット → レッスン（5文）。
+   1レッスン の ながれ：① きいて まねして 言う → ② 英語 を 見て 日本語 で 言う → ③ ていねい ⇔ ふつう を 言いかえる。
+   ② と ③ は「言えた／まだ」で じぶん で きめる（🎙️ が つかえる 端末 では 声 で チェック も できる）。★ は 言えた わりあい。
+   きろく は cj_data.course['sp:s1.l1']（コース と おなじ 入れもの）。ロック：前 の ユニット を おえる と つぎ が ひらく */
+(function () {
+  const S = window.CJ_SPEAK, F = window.CJ_LV.form, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const nameOf = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa);
+  const rec = () => CJ.courseRec();
+  const done = (u, l) => !!rec()[S.key(u, l)];
+  const unitDone = u => u.lessons.every(l => done(u, l));
+  const started = u => u.lessons.some(l => done(u, l));
+  const unitOpen = i => i === 0 || unitDone(S.UNITS[i - 1]) || started(S.UNITS[i]);
+  const lessonOpen = (u, j) => j === 0 || done(u, u.lessons[j - 1]) || done(u, u.lessons[j]);
+  // 文 の かたち：[ひらがな, ローマ字, 漢字 の 書き方]。読み上げ は 漢字 で（ひらがな だけ だと まちがえて 読む ことが ある）
+  const fp = x => x._p || (x._p = F(x.p)), fc = x => x.c ? (x._c || (x._c = F(x.c))) : fp(x);
+  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { CJ.speakKj(fp(x)[0], x.p); if (x.c) CJ.speakKj(fc(x)[0], x.c); })));
+  let L = null, openUnit = null;
+
+  // ---- 地図 ----
+  function nextLesson() {
+    let nx = null;
+    S.UNITS.some((u, i) => { if (!unitOpen(i)) return true; const l = u.lessons.find(l => !done(u, l)); if (l) { nx = [u, l]; return true; } return false; });
+    return nx;
+  }
+  function mapHtml() {
+    const all = S.UNITS.reduce((n, u) => n + u.lessons.length, 0), dn = S.UNITS.reduce((n, u) => n + u.lessons.filter(l => done(u, l)).length, 0);
+    const starN = S.UNITS.reduce((n, u) => n + u.lessons.reduce((m, l) => m + (done(u, l) ? rec()[S.key(u, l)].s : 0), 0), 0);
+    const nx = nextLesson();
+    let h = '<div class="card co-head"><div class="co-gauge"><b>' + starN + ' ★</b><span>' + esc(t('co.done', { a: dn, b: all })) + '</span></div>' +
+      '<div class="progress"><div style="width:' + Math.round(dn / all * 100) + '%"></div></div>' +
+      (nx ? '<button class="btn" data-start="' + nx[0].id + '|' + nx[1].id + '">▶ ' + esc(t('co.cont', { u: nameOf(nx[0]), l: nameOf(nx[1]) })) + '</button>' : '<p style="text-align:center; margin:0;">🎉 ' + esc(t('sp.allDone')) + '</p>') +
+      '<p class="muted co-note">' + esc(t('sp.note')) + '</p><a class="tiny-btn co-canlink" href="practice.html">🔥 ' + esc(t('sp.review')) + ' →</a></div>';
+    if (openUnit === null) openUnit = nx ? nx[0].id : S.UNITS[0].id;
+    S.UNITS.forEach((u, i) => {
+      const open = unitOpen(i), nd = u.lessons.filter(l => done(u, l)).length, isOpen = openUnit === u.id;
+      h += '<section class="card co-unit' + (open ? '' : ' locked') + (unitDone(u) ? ' done' : '') + '">' +
+        '<button type="button" class="co-uhead" data-unit="' + u.id + '" aria-expanded="' + isOpen + '"><span class="co-uic">' + (open ? u.icon : '🔒') + '</span>' +
+        '<span class="co-ut"><small><i class="co-lv">' + u.lv.toUpperCase() + '</i> ' + esc(t('co.unit', { n: i + 1 })) + '</small><b>' + esc(nameOf(u)) + '</b></span><span class="co-un">' + nd + '/' + u.lessons.length + ' ' + (isOpen ? '▴' : '▾') + '</span></button>';
+      if (isOpen) {
+        h += '<p class="muted co-ud">' + esc(CJ.lang() === 'en' ? u.d : CJ.jaText(u.dJa)) + '</p>';
+        if (!open) h += '<p class="muted" style="text-align:center;">🔒 ' + esc(t('sp.locked')) + '</p>';
+        h += '<div class="co-grid">' + u.lessons.map((l, j) => {
+          const ok = open && lessonOpen(u, j), dn1 = done(u, l), s = dn1 ? rec()[S.key(u, l)].s : 0;
+          return '<button type="button" class="co-node' + (dn1 ? ' done' : ok ? ' open' : ' locked') + '"' + (ok || dn1 ? ' data-start="' + u.id + '|' + l.id + '"' : ' disabled') + '>' +
+            '<span class="co-circle">' + esc(l.ic) + (dn1 || ok ? '' : '<i class="co-lock">🔒</i>') + '</span><span class="co-nn">' + esc(nameOf(l)) + '</span>' +
+            '<span class="co-stars">' + (dn1 ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '&nbsp;') + '</span></button>';
+        }).join('') + '</div>';
+      }
+      h += '</section>';
+    });
+    return h;
+  }
+  function toUnit(id) {
+    openUnit = id; render();
+    const b = document.querySelector('[data-unit="' + id + '"]'); if (!b) { window.scrollTo({ top: 0 }); return; }
+    const hd = document.querySelector('header');
+    window.scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 12) });
+  }
+
+  // ---- レッスン ----
+  function start(uid, lid) {
+    const u = S.UNITS.find(x => x.id === uid), l = u && u.lessons.find(x => x.id === lid); if (!l) return;
+    const steps = l.s.map(x => ({ k: 'shadow', x }))
+      .concat(CJ.shuffle(l.s).map(x => ({ k: 'say', x })))
+      .concat(CJ.shuffle(l.s.filter(x => x.c)).map(x => ({ k: 'switch', x })));
+    L = { u, l, steps, i: 0, ok: 0, n: 0, show: false, judged: null, heard: null, mic: false, end: false };
+    render(); window.scrollTo({ top: 0 }); autoPlay();
+  }
+  const cur = () => L.steps[L.i];
+  function autoPlay() { const st = L && !L.end && cur(); if (st && st.k === 'shadow') setTimeout(() => CJ.speak(fp(st.x)[0]), 350); }
+  const ins = (icon, key) => '<div class="co-ins"><span class="co-ins-ic">' + icon + '</span><span>' + esc(t(key)) + '</span></div>';
+  const bigJa = f => '<div class="sp-ja ja">' + CJ.jaTapHtml(f) + '</div><div class="romaji sp-ro">' + esc(f[1]) + '</div>';
+  const micBtn = () => CJ.recognitionSupported ? '<button type="button" class="btn btn-secondary sp-mic' + (L.mic ? ' on' : '') + '" data-mic>' + (L.mic ? '⏹ ' + esc(t('sp.listening')) : '🎙️ ' + esc(t('sp.mic'))) + '</button>' : '';
+  const heardHtml = () => L.heard ? '<div class="sp-heard ' + (L.heard.ok ? 'ok' : 'ng') + '">' + (L.heard.ok ? '⭕ ' : '🔸 ') + esc(t(L.heard.ok ? 'sp.good' : 'sp.close')) + ' <span>（' + esc(t('sp.heard', { h: L.heard.h })) + '）</span></div>' : '';
+  function stepHtml() {
+    const st = cur(), x = st.x, pf = fp(x), cf = fc(x);
+    let h = CJ.drillTop(L.i, L.steps.length, 'data-quit');
+    if (st.k === 'shadow') {
+      h += ins('🔁', 'sp.q.shadow') + '<div class="card sp-card"><div class="co-qrow">' + '<button type="button" class="co-play" data-say="' + esc(pf[0]) + '" aria-label="' + esc(t('say.play')) + '">▶</button>' +
+        '<button type="button" class="tiny-btn" data-say="' + esc(pf[0]) + '" data-slow="1" aria-label="' + esc(t('say.slow')) + '">🐢</button></div>' +
+        bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>' + heardHtml() +
+        micBtn() + '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
+      return h;
+    }
+    // ② 英語 → 日本語（ていねい で も ふつう で も OK）／ ③ ていねい → ふつう
+    if (st.k === 'say') h += ins('🗣️', 'sp.q.say') + '<div class="card sp-card"><div class="sp-enbig">' + esc(x.en) + '</div><div class="muted sp-hint">' + esc(t(x.c ? 'sp.either' : 'sp.politeOnly')) + '</div></div>';
+    else h += ins('🔄', 'sp.q.switch') + '<div class="card sp-card"><span class="sp-tag p">' + esc(t('sp.polite')) + '</span>' + bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>';
+    h += heardHtml();
+    if (!L.show) return h + micBtn() + '<button type="button" class="btn sp-next" data-show>👀 ' + esc(t('sp.show')) + '</button>';
+    // 答え：ていねい ⇔ ふつう は カード を タップ で 切りかえ
+    h += '<div class="co-after">' + CJ.answerCard({ en: x.en, c: cf, p: pf, only: x.c ? undefined : 'p' }, st.k === 'say') + '</div>';
+    h += L.judged == null
+      ? '<div class="judge-row sp-judge"><button class="btn judge-ok" data-judge="1">' + esc(t('sp.ok')) + '</button><button class="btn judge-ng" data-judge="0">' + esc(t('sp.ng')) + '</button></div>'
+      : '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
+    return h;
+  }
+  function endHtml() {
+    const pct = L.n ? L.ok / L.n : 1, s = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+    return '<div class="card co-end">' + CJ.fuu('cheer', 96) + '<div class="co-endstars">' + '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i></div>' +
+      '<div class="score-big">' + L.ok + ' / ' + L.n + '</div><p style="text-align:center;">' + esc(t('sp.endOk')) + '</p>' +
+      '<button class="btn" data-map>' + esc(t('sp.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button></div>';
+  }
+  function finish() {
+    L.end = true;
+    const pct = L.n ? L.ok / L.n : 1, s = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+    CJ.courseSave(S.key(L.u, L.l), s); CJ.cheer('done');
+    render(); window.scrollTo({ top: 0 });
+  }
+  function next() {
+    L.i++; L.show = false; L.judged = null; L.heard = null;
+    if (L.i >= L.steps.length) finish(); else { render(); window.scrollTo({ top: 0 }); autoPlay(); }
+  }
+  function render() {
+    const box = $('spBox');
+    CJ.drillFocus(!!(L && !L.end));
+    if (!L) { box.innerHTML = mapHtml(); return; }
+    box.innerHTML = L.end ? endHtml() : '<div class="co-q sp-q">' + stepHtml() + '</div>';
+  }
+  // 🎙️ 声 で チェック（音声 認識 が ある 端末 だけ）。ていねい・ふつう どちら で も 合格
+  function mic() {
+    if (L.mic) { CJ.abortListen(); L.mic = false; render(); return; }
+    const st = cur(), x = st.x, targets = st.k === 'switch' ? [x.c] : [x.p].concat(x.c ? [x.c] : []);
+    L.mic = true; render();
+    CJ.listen({
+      onFinal: alts => { const r = CJ.scoreJa(targets, alts); L.heard = { ok: r.score >= CJ.PASS_SCORE, h: alts[0] || '' }; if (st.k !== 'shadow') L.show = true; if (L.heard.ok) CJ.cheer('ok'); },
+      onError: msg => { CJ.toast(msg); },
+      onState: on => { L.mic = on; if (!on) render(); }
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const T = s => e.target.closest(s); let el;
+    if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
+    if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l); return; }
+    if (!L) return;
+    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; CJ.abortListen(); L = null; toUnit(u.id); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; toUnit(u.id); return; }
+    if (T('[data-again]')) { start(L.u.id, L.l.id); return; }
+    if (L.end) return;
+    if (T('[data-mic]')) { mic(); return; }
+    if (T('[data-show]')) { L.show = true; render(); return; }
+    if ((el = T('[data-judge]'))) { const ok = el.dataset.judge === '1'; L.judged = ok; L.n++; if (ok) { L.ok++; CJ.cheer('ok'); } else CJ.cheer('oops'); render(); return; }
+    if (T('[data-next]')) { CJ.abortListen(); next(); return; }
+  });
+  // ホーム から：speak.html#go=s1|l1 で すぐ はじめる
+  function fromHash() {
+    const m = /^#go=([^|]+)\|(.+)$/.exec(location.hash);
+    if (m) { history.replaceState(null, '', location.pathname); start(m[1], m[2]); return true; }
+    return false;
+  }
+  document.addEventListener('cj:lang', () => render());
+  document.addEventListener('cj:level', () => render());
+  if (!fromHash()) render();
+})();
+</script>
+</body>
+</html>

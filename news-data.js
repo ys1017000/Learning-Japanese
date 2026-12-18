@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v127', d: [2026, 12, 18], icon: '🗣️', link: 'speak.html',
+      title: 'New: Speaking units', titleJa: 'あたらしい：はなす ユニット',
+      text: 'Speaking now has 10 N5 units by scene — greetings, café, eating out, shopping, trains, making plans and more. Each lesson: listen and repeat, say it from English, then switch polite ⇔ casual. Finished lessons come back in "Today\'s review".',
+      textJa: 'はなす に、 ばめん ごと の N5 ユニット が 10こ できました（あいさつ・カフェ・ごはん・かいもの・でんしゃ・さそう など）。 レッスン は「きいて まねする → 英語 を 見て いう → ていねい ⇔ ふつう」。 おえた レッスン の ぶん は「きょう の ふくしゅう」に でて きます。' },
     { id: 'v126', d: [2026, 12, 18], icon: '🧩', link: 'quiz.html?mode=fill',
       title: 'Small fixes: fill-in answers, quiz level', titleJa: 'ちいさな なおし：あなうめ・クイズ の レベル',
       text: 'In fill-in quizzes, the right answer now appears in the blank. Changing the level inside a quiz no longer changes the level on the home screen. After a lesson, the map shows the unit you just finished.',

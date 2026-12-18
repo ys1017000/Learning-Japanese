@@ -1366,3 +1366,21 @@ body.dk .toast { border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) { .hub-tic { transition: none; } }
 
 .pt-blank.on { color: var(--t-fg-2e9e5b, #4ade80); text-align: center; font-weight: 900; }   /* v126：答え の あと の ＿ の 中 の 正解 */
+
+/* 🗣️ スピーキング（speak.html, v127） */
+.sp-card { text-align: center; padding: 1rem 0.9rem 1.1rem; }
+.sp-card .co-qrow { justify-content: center; margin-bottom: 0.4rem; }
+.sp-ja { font-size: 1.55rem; font-weight: 800; line-height: 1.6; margin: 0.3rem 0 0.1rem; }
+.sp-ro { font-style: italic; color: var(--text-muted); }
+.sp-en { margin-top: 0.4rem; color: var(--text-muted); }
+.sp-enbig { font-size: 1.35rem; font-weight: 800; line-height: 1.4; margin: 0.3rem 0; }
+.sp-hint { font-size: 0.85rem; }
+.sp-tag { display: inline-block; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.04em; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, #60a5fa 25%, transparent); color: #bfdbfe; }
+.sp-mic { margin-top: 0.8rem; }
+.sp-mic.on { border-color: #f87171; color: #fecaca; }
+.sp-next { margin-top: 0.7rem; }
+.sp-heard { margin: 0.7rem 0 0; padding: 0.55rem 0.8rem; border-radius: 14px; font-weight: 800; font-size: 0.92rem; }
+.sp-heard span { font-weight: 500; color: var(--text-muted); font-size: 0.82rem; }
+.sp-heard.ok { background: color-mix(in srgb, #22c55e 18%, transparent); }
+.sp-heard.ng { background: color-mix(in srgb, #f59e0b 16%, transparent); }
+.sp-judge { margin-top: 0.8rem; }
