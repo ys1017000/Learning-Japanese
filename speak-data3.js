@@ -1,6 +1,6 @@
 /* 🗣️ スピーキング の 📖 ポイント と 🔥 スラング（v130）。speak-data2.js の あと に よむ
    POINT：レッスン ごと の 文法 の ポイント（'ユニット.レッスン' → [英語, ひらがな（{漢字|よみ} 可）]）。「まだ」の とき と 🔍くわしく に 出る
-   SLANG：ともだち どうし の もっと くだけた 言い方（キー は ていねい の 文 → [書き方, 英語 の メモ, 目じるし]）
+   SLANG：ともだち {同士|どうし} の もっと くだけた 言い方（キー は ていねい の 文 → [書き方, 英語 の メモ, 目じるし]）
    目じるし（v131、スペース 区切り）：m＝主に 男性／f＝女性 が おおい／y＝若者ことば／kid＝幼く 見える／rude＝強い・下品（言う あいて に 注意）。答え の カード を タップ で ふつう → スラング */
 (function () {
   const SP = window.CJ_SPEAK; if (!SP) return;
@@ -124,7 +124,7 @@
     ] });
   SP.POINT['s21.l1'] = ['〜てしまいました / casual 〜ちゃった = did something by mistake (with regret). ミスる = to make a mistake (from English "miss").', '「〜て しまいました」（ふつう「〜ちゃった」）＝ しっぱい した きもち。「ミスる」＝ 英語 の miss から。'];
   SP.POINT['s21.l2'] = ['Reactions are short! ほんと？ / すごい！ / まじ？ Your voice (going up or down) carries the feeling.', 'リアクション は みじかく！ こえ の あげさげ で きもち が つたわります。'];
-  SP.POINT['s21.l3'] = ['Strong words are casual only. With people above you, use the polite version or just stay quiet.', '強い ことば は ともだち どうし だけ。 うえ の ひと には ていねい に いうか、いわない ほう が よい です。'];
+  SP.POINT['s21.l3'] = ['Strong words are casual only. With people above you, use the polite version or just stay quiet.', '強い ことば は ともだち {同士|どうし} だけ。 うえ の ひと には ていねい に いうか、いわない ほう が よい です。'];
   Object.assign(SP.SLANG, {
     '{失敗|しっぱい}しました': ['やらかした…', 'やらかす = "screw up". Very common.', 'y'],
     '{財布|さいふ} を {忘|わす}れて しまいました': ['うわ、{財布|さいふ} {忘|わす}れた、{最悪|さいあく}…', 'うわ = "ugh!" at the start.', 'y'],

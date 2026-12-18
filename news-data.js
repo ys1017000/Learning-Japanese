@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132', d: [2026, 12, 18], icon: '⚠️', link: 'strong.html',
+      title: 'New in Culture: Words to know (never use)', titleJa: 'ぶんか に「しって おく ことば（つかわない）」',
+      text: 'Insults and sexual-harassment words you may hear — with how strong they are and what they really mean, plus phrases to protect yourself (やめてください, 痴漢です!). Only to understand, never to use. Find it in 🍵 Culture → Know Japan.',
+      textJa: 'いわれる かもしれない わるぐち や せいてき な いやがらせ の ことば を、つよさ と いみ と いっしょ に のせました。 じぶん を まもる ことば（やめて ください・{痴漢|ちかん} です！）も あります。 わかる ため だけ で、つかわない ための ページ です。 🍵 ぶんか → にほん を しる に あります。' },
     { id: 'v131', d: [2026, 12, 18], icon: '💥', link: 'speak.html',
       title: 'Slang labels + bonus unit "Real reactions"', titleJa: 'スラング の めじるし ＋ おまけ「ほんね の リアクション」',
       text: 'Slang now shows who uses it: 👨 mostly men, 👩 more women, 🧑 young people, 🧸 can sound childish, ⚠️ strong/crude. New bonus unit: what people really say when they mess up, get surprised or get annoyed (やらかした, まじで？, あざす, くそっ…). It is open anytime.',

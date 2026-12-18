@@ -318,6 +318,13 @@ window.CJ_I18N = {
   'sl.t.y': ['young people', 'わかもの ことば'],
   'sl.t.kid': ['can sound childish', 'おさなく 見える'],
   'sl.t.rude': ['strong / crude — careful who you say it to', 'つよい・げひん（あいて に ちゅうい）'],
+  'st.title': ['Words to know (never use)', 'しって おく ことば（つかわない）'],
+  'st.lead': ['Insults and sexual harassment words. You will hear them in dramas, online, or — sadly — sometimes directed at you. This page helps you understand what is being said, so you can notice when something is not OK.', 'わるぐち や せいてき な いやがらせ の ことば。 ドラマ や ネット、ざんねん ながら じぶん に いわれる ことも あります。 なにを いわれて いるか わかって、「おかしい」と きづける ように する ページ です。'],
+  'st.never': ['These are for understanding only — never say them to anyone.', 'わかる ため だけ の ことば。 ぜったい に ひと に いわない で ください。'],
+  'st.okBtn': ['I understand — show the words', 'わかりました（ことば を 見る）'],
+  'st.hide': ['Hide the words again', 'ことば を かくす'],
+  'st.lv1': ['mild', 'かるい'], 'st.lv2': ['strong', 'つよい'], 'st.lv3': ['very hurtful', 'とても ひどい'],
+  'home.m.strong': ['Words to know (never use)', 'しって おく ことば'],
   'sp.units': ['All units', 'ユニット いちらん'],
   'hub.listen': ['Listen', 'きく'],
   'hub.gram': ['Grammar', 'ぶんぽう'],
@@ -1947,3 +1954,5 @@ Object.assign(window.CJ_I18N, {
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ ちょうしょ: '長所(ちょうしょ)', あきらめない: '諦(あきら)めない', たのみます: '頼(たの)みます', たとえば: '例(たと)えば' });
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ あやまる: '謝(あやま)る', ていあん: '提案(ていあん)', えらびかた: '選(えら)び方(かた)', のぞむ: '望(のぞ)む', うけとる: '受(う)け取(と)る', ゆるして: '許(ゆる)して', けんじょうご: '謙譲語(けんじょうご)', ことわり: '断(ことわ)り', ぶんぽう: '文法(ぶんぽう)' });
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ ぶかつ: '部活(ぶかつ)', なかま: '仲間(なかま)', おさない: '幼(おさな)い', おさなく: '幼(おさな)く', おもに: '主(おも)に', わかもの: '若者(わかもの)', げひん: '下品(げひん)', あげさげ: '上(あ)げ下(さ)げ' });
+// v132 しって おく ことば
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ わるぐち: '悪口(わるぐち)', きずつきます: '傷(きず)つきます', かんさい: '関西(かんさい)', じゃま: '邪魔(じゃま)', めのまえ: '目(め)の前(まえ)', みため: '見(み)た目(め)', たいけい: '体型(たいけい)', ねうち: '値打(ねう)ち', せいてき: '性的(せいてき)', いやがらせ: '嫌(いや)がらせ', れんあい: '恋愛(れんあい)', さけんで: '叫(さけ)んで', もくてき: '目的(もくてき)', しゅうでん: '終電(しゅうでん)', きゅうきゅう: '救急(きゅうきゅう)', きづきます: '気(き)づきます', きづける: '気(き)づける', きたい: '期待(きたい)', わらって: '笑(わら)って', おこって: '怒(おこ)って' });

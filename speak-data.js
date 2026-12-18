@@ -220,7 +220,7 @@
     'おはよう ございます': {
       a: [['おはよう', 'Morning! (casual)'], ['おはよっす', 'Mornin\' (very casual, mostly young men)']],
       tip: ['In some jobs with night shifts — restaurants, hospitals, TV and show business — people say おはようございます when they arrive, even at night. The idea is: "my workday is starting now."',
-        'よる の しごと が ある ところ（いんしょくてん・びょういん・テレビ の しごと など）では、よる でも しごと に きた とき に「おはよう ございます」と いう ことが あります。「いま から わたし の 一日 が はじまる」と いう かんがえ だ と 言われます。'] },
+        'よる の しごと が ある ところ（いんしょくてん・びょういん・テレビ の しごと など）では、よる でも しごと に きた とき に「おはよう ございます」と いう ことが あります。「いま から わたし の 一日 が はじまる」という かんがえ だ と 言われます。'] },
     'お{元気|げんき} です か': {
       a: [['{最近|さいきん} どう？', 'How\'s it going lately?'], ['{調子|ちょうし} は どう？', 'How are things?']],
       tip: ['お元気ですか sounds a bit formal for people you see often — it is more for someone you have not seen for a while, or in letters. With friends, 最近どう？ is more natural.',
@@ -232,14 +232,14 @@
     'ありがとう ございます': {
       a: [['どうも', 'Thanks (short, light)'], ['すみません', 'Thank you / sorry for the trouble'], ['{助|たす}かりました', 'That really helped.']],
       tip: ['すみません can also mean "thank you" — when someone did something for you, Japanese people often say "sorry for the trouble" instead of "thank you."',
-        '「すみません」は「ありがとう」の いみ でも つかいます。 なにか して もらった とき、「めいわく を かけて ごめんね」と いう きもち で「すみません」と いう ことが おおい です。'] },
+        '「すみません」は「ありがとう」の いみ でも つかいます。 なにか して もらった とき、「めいわく を かけて ごめんね」という きもち で「すみません」と いう ことが おおい です。'] },
     'すみません、{遅|おく}れました': {
       a: [['{遅|おそ}く なって すみません', 'Sorry for being late (polite)'], ['ごめん、{遅|おく}れちゃった', 'Sorry, I ended up late (casual)']],
       tip: ['In Japan, even 5 minutes late is a big deal for many people. It is polite to send a message before the time if you will be late.',
         'にほん では 5ふん の ちこく でも きに する ひと が おおい です。 おくれ そう な とき は、じかん の まえ に れんらく する の が マナー です。'] },
     '{大丈夫|だいじょうぶ} です': {
       tip: ['大丈夫です can also mean "No, thank you." If a shop staff asks "Do you need a bag?" and you say 大丈夫です, it means you do not need it.',
-        '「{大丈夫|だいじょうぶ} です」は「いりません」の いみ にも なります。 おみせ で「ふくろ は いります か」と きかれて「{大丈夫|だいじょうぶ} です」と いう と、「いらない」と いう いみ です。'] },
+        '「{大丈夫|だいじょうぶ} です」は「いりません」の いみ にも なります。 おみせ で「ふくろ は いります か」と きかれて「{大丈夫|だいじょうぶ} です」と いう と、「いらない」という いみ です。'] },
     '{本当|ほんとう}に すみません でした': {
       a: [['{申|もう}し{訳|わけ}ありません', 'I\'m terribly sorry (very polite, business)'], ['ほんと ごめん', 'I\'m really sorry (casual)']] },
     'では、また {明日|あした}': {
@@ -270,7 +270,7 @@
         'にほん では しごと でも「みょうじ ＋ さん」で よぶ ことが おおい です。 したの なまえ で よぶ の は なかよし の ともだち が おおい です。'] },
     '{東京|とうきょう} に {住|す}んで います': {
       tip: ['"I live in ~" uses 住んでいます (te-form + います), not 住みます. 住みます sounds like "I will live there (from now)."',
-        '「すんで います」を つかいます。「すみます」と いう と「これから すむ」と いう いみ に なります。'] },
+        '「すんで います」を つかいます。「すみます」と いう と「これから すむ」という いみ に なります。'] },
     '{抹茶|まっちゃ} が {大好|だいす}き です': {
       a: [['{抹茶|まっちゃ} に ハマって います', 'I\'m hooked on matcha.'], ['{抹茶|まっちゃ} {系|けい} が {好|す}き', 'I like matcha-flavored things.']] },
     '{抹茶|まっちゃ} ラテ を ひとつ ください': {
@@ -280,7 +280,7 @@
         'カフェ では「{店内|てんない} で お{召|め}し{上|あ}がり です か」と きかれる ことが おおい です。「{店内|てんない} で」か「テイクアウト で」と こたえれば OK。'] },
     '{半分|はんぶん}こ しません か': {
       tip: ['半分こ is a cute, friendly word for "split it in half." Sharing food is common among friends in Japan.',
-        '「{半分|はんぶん}こ」は「はんぶん に わける」の かわいい いいかた です。 ともだち どうし で たべもの を わける ことは よく あります。'] },
+        '「{半分|はんぶん}こ」は「はんぶん に わける」の かわいい いいかた です。 ともだち {同士|どうし} で たべもの を わける ことは よく あります。'] },
     'いただきます': {
       tip: ['いただきます is said before eating, even when you paid for the food yourself. It is often explained as thanks to the people who made the food and to the life of the food itself.',
         'じぶん で おかね を はらった とき でも、たべる まえ に「いただきます」と いいます。 つくった ひと や、たべもの の いのち への ありがとう の きもち だ と 言われます。'] },
@@ -294,7 +294,7 @@
     '{今日|きょう} は {私|わたし} が {払|はら}います': {
       a: [['{今日|きょう} は おごります', 'It\'s my treat today.'], ['{割|わ}り{勘|かん} に しよう', 'Let\'s split the bill.']],
       tip: ['割り勘 (splitting the bill evenly) is very common among friends in Japan.',
-        'ともだち どうし では「{割|わ}り{勘|かん}」（おなじ だけ はらう）が よく あります。'] },
+        'ともだち {同士|どうし} では「{割|わ}り{勘|かん}」（おなじ だけ はらう）が よく あります。'] },
     'これ は いくら です か': {
       a: [['これ、いくら です か', 'How much is this? (common short way)']] },
     'ふくろ は いりません': {
@@ -337,7 +337,7 @@
         '「お{大事|だいじ}に」は ぐあい が わるい ひと に いいます。 びょういん や くすりや で かえる とき にも よく いわれます。'] },
     '{無理|むり}しないで ください': {
       tip: ['無理しないで is a kind phrase you will hear a lot. It means "don\'t overdo it / take it easy."',
-        '「{無理|むり}しないで」は「がんばりすぎ ないで」と いう やさしい ことば で、よく つかいます。'] },
+        '「{無理|むり}しないで」は「がんばりすぎ ないで」という やさしい ことば で、よく つかいます。'] },
     '{一番|いちばん} {好|す}き な {食|た}べ{物|もの} は {何|なん} です か': {
       a: [['{好|す}き な {食|た}べ{物|もの} は？', 'Favorite food? (short)']] },
     '{今度|こんど} {教|おし}えて ください': {

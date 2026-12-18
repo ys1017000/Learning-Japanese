@@ -166,9 +166,9 @@
     if (sl) base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.sl-note').forEach(e => e.remove()); z.body = d.innerHTML; });
     const altAll = regs + slRow + altExtra;
     if (altAll) { if (bAlt) bAlt.body = altAll + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altAll }); }
-    // 📖 文法：この レッスン の ポイント を いちばん 上 に。🔁 型（どの 文 にも おなじ もの が 出て いた）は 出さない
+    // 📖 文法：この レッスン の ポイント を いちばん 上 に（v132：箱 に 入れず、ほか の 文法 と おなじ 見せ方）。🔁 型（どの 文 にも おなじ もの が 出て いた）は 出さない
     const out = secs.concat(base.filter(z => z.id !== 'kata'));
-    if (x.pt) { const g = out.find(z => z.id === 'gr'), body = '<div class="sp-point">' + pointTxt(x) + '</div>'; if (g) g.body = body + g.body; else out.splice(Math.min(out.length, secs.length + 1), 0, { id: 'gr', head: t('mo.gr'), body }); }
+    if (x.pt) { const g = out.find(z => z.id === 'gr'), body = '<div class="mo-gr-item"><b>📖 ' + esc(t('sp.point')) + '</b><div>' + pointTxt(x) + '</div></div>'; if (g) g.body = body + g.body; else out.splice(Math.min(out.length, secs.length + 1), 0, { id: 'gr', head: t('mo.gr'), body }); }
     return out;
   }
   const moreBtn = (x, f) => '<button type="button" class="btn btn-secondary sp-more" data-more>🔍 ' + esc(t('ex.btn')) + (noteOf(x) && noteOf(x).tip ? ' · 💡' : '') + '</button>';

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v131';
+  const APP_VERSION = 'v132';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -149,7 +149,7 @@
     { id: 'quiz', icon: '❓', key: 'cat.quiz', items: [['quiz.html?mode=who', '', 'mode.who'], ['quiz.html?mode=lvmean', '', 'mode.lvmean'], ['quiz.html?mode=fill', '', 'mode.fill'], ['quiz.html?mode=nuance', '', 'mode.nuance'], ['quiz.html?mode=endings', '', 'mode.endings'], ['quiz.html?mode=particles', '', 'mode.particles'],
       ['quiz.html?mode=sounds', '', 'mode.sounds'], ['quiz.html?mode=kanji', '', 'mode.kanji'], ['quiz.html?mode=onkun', '', 'mode.onkun'], ['quiz.html?mode=words', '', 'mode.words'], ['quiz.html?mode=mistakes', '', 'nav.mistakes']] },
     { id: 'learn', icon: '📚', key: 'cat.learn', items: [['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics'], ['grammar.html', '🧩', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings']] },
-    { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['manners.html', '🙇', 'menu.manners'], ['map.html', '🗾', 'home.m.map']] }
+    { id: 'culture', icon: '🎌', key: 'cat.culture', items: [['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['manners.html', '🙇', 'menu.manners'], ['map.html', '🗾', 'home.m.map'], ['strong.html', '⚠️', 'home.m.strong']] }
   ];
   const NAV_BOTTOM = [['stats.html', '🏆', 'menu.stats'], ['news.html', '🆕', 'menu.news'], ['settings.html', '⚙️', 'menu.settings'], ['help.html', '📘', 'home.help'], ['ask.html', '✉️', 'home.m.ask'], ['record.html', '🎙️', 'rec.link', 1]];
   const hereHref = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
