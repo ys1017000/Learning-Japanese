@@ -449,7 +449,7 @@
 
   $('drill').addEventListener('click', e => {
     const mp = e.target.closest('[data-mpick]');
-    if (mp && st && st.mpick == null) { st.mpick = Number(mp.dataset.mpick); const o = st.queue[st.i]; if (o.firstOk == null) o.firstOk = !!(o.mopts[st.mpick] || {}).ok; if (!(o.mopts[st.mpick] || {}).ok) CJ.cheer('oops'); renderDrill(); return; }   // 🌼 えらぶ 問題 で まちがえた とき（正解 は ⭕ で お祝い）
+    if (mp && st && st.mpick == null) { st.mpick = Number(mp.dataset.mpick); const o = st.queue[st.i]; if (o.firstOk == null) o.firstOk = !!(o.mopts[st.mpick] || {}).ok; if (!(o.mopts[st.mpick] || {}).ok) CJ.cheer('oops'); renderDrill(); if ((o.mopts[st.mpick] || {}).ok) { const ok1 = o.firstOk; delete o.firstOk; answer(ok1); } return; }   // v123：正解 なら すぐ シート（つぎ へ ／ 🔍 くわしく）   // 🌼 えらぶ 問題 で まちがえた とき（正解 は ⭕ で お祝い）
     if (e.target.closest('[data-say], a, label')) return;
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;

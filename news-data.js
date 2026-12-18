@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v123', d: [2026, 12, 18], icon: '✍️', link: 'course.html',
+      title: 'Kanji readings fixed + "All units" button', titleJa: 'かんじ の よみ の なおし と「ユニット いちらん」',
+      text: 'In "How do you read it?" questions, the choices are now shown in kana only (no more hints). After answering you see the on and kun readings, like 十 = じゅう / とお. The Course tab on the home screen now has an "All units" button. In "🔍 More", all tabs fit on one row, and you can swipe to switch.',
+      textJa: '「なんと よむ？」の もんだい の えらぶ もの は かな だけ に なりました（こたえ が みえない よう に）。 こたえた あと に「おんよみ・くんよみ」も でます（十 ＝ じゅう／とお）。 ホーム の コース に「ユニット いちらん」の ボタン が つきました。「🔍 くわしく」の タブ は 1れつ に おさまり、 スワイプ でも きりかえ られます。' },
     { id: 'v122', d: [2026, 12, 18], icon: '🔍', link: 'practice.html',
       title: 'New "More" screen + new home card', titleJa: 'あたらしい「くわしく」と ホーム',
       text: 'After you answer, tap "🔍 More" next to "Next card" to open a separate screen. Switch between nuance, other ways to say it, grammar, pronunciation and patterns with the tabs at the top. The home card is new too: tap the tabs on the right to switch the whole card.',

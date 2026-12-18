@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v122';
+  const APP_VERSION = 'v123';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1643,12 +1643,18 @@
     let cur = 0;
     const draw = () => {
       w.innerHTML = '<div class="ex-in"><div class="ex-head"><button type="button" class="ex-back" aria-label="' + esc(t('ex.close')) + '">←</button><b>🔍 ' + esc(title || t('ex.title')) + '</b></div>' +
-        '<div class="ex-chips" role="tablist">' + secs.map((s, i) => '<button type="button" role="tab" class="ex-chip' + (i === cur ? ' on' : '') + '" data-ex="' + i + '" aria-selected="' + (i === cur) + '">' + esc(s.head) + '</button>').join('') + '</div>' +
+        // v123：タブ は 絵文字 ＋ 小さい 名前 を 同じ 幅 で ならべる（よこ に スクロール しなくて いい）。左右 に スワイプ でも きりかわる
+        '<div class="ex-chips" role="tablist" style="--n:' + secs.length + '">' + secs.map((s, i) => { const m = /^(\S+)\s+(.*)$/.exec(s.head) || [0, '🔍', s.head];
+          return '<button type="button" role="tab" class="ex-chip' + (i === cur ? ' on' : '') + '" data-ex="' + i + '" aria-selected="' + (i === cur) + '" aria-label="' + esc(m[2]) + '"><span class="ex-ic">' + m[1] + '</span><small>' + esc(m[2]) + '</small></button>'; }).join('') + '</div>' +
         '<div class="ex-card mo-' + secs[cur].id + '">' + secs[cur].body + '</div>' +
         '<button type="button" class="btn ex-done">' + esc(t('ex.close')) + '</button></div>';
       w.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { cur = +b.dataset.ex; draw(); }; });
       w.querySelector('.ex-back').onclick = close; w.querySelector('.ex-done').onclick = close;
       if (window.CJ && CJ.wordTap) CJ.wordTap(w);
+      const card = w.querySelector('.ex-card'); let x0 = null;
+      card.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+      card.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 60) { const n = Math.max(0, Math.min(secs.length - 1, cur + (dx < 0 ? 1 : -1))); if (n !== cur) { cur = n; draw(); } } });
     };
     const close = () => { w.classList.remove('show'); setTimeout(() => w.remove(), 180); };
     w.onkeydown = e => { if (e.key === 'Escape') close(); };

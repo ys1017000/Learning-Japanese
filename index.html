@@ -140,7 +140,8 @@
       const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = Math.round(done / all * 100);
       box.innerHTML = heroHtml({ face: done ? 'cheer' : 'happy', say: helloMsg(), sub: '⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })), title: '📚 ' + esc(t('co.title')),
         desc: esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')), ring: pct }) +
-        '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>';
+        '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="course.html">🗺️ ' + esc(t('co.units')) + '</a>';
       $('homeLvUp').innerHTML = CJ.levelUpHtml();
       return;
     }

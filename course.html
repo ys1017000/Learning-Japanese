@@ -131,7 +131,9 @@
       const k = nextJ(), pool = uniq(KJall.filter(o => o.k !== k.k), o => mean1(o));
       if (kind === 'kjmean') return { kind, k, ans: mean1(k), opts: CJ.shuffle([mean1(k)].concat(CJ.shuffle(pool).slice(0, 3).map(mean1))), say: (k.words && k.words[0] ? strip(k.words[0][0]) : '') };
       if (kind === 'kjpick') return { kind, k, ans: k.k, opts: CJ.shuffle([k.k].concat(CJ.shuffle(pool.filter(o => mean1(o) !== mean1(k))).slice(0, 3).map(o => o.k))) };
-      const w = (k.words || [])[Math.floor(Math.random() * Math.min(2, (k.words || []).length))];
+      // 1字 だけ の ことば（十＝じゅう／とお など 読み が いくつも ある）は 読み の 問題 に しない
+      const ws = (k.words || []).filter(v => !/^\{.\|[^}]+\}$/.test(v[0]));
+      const w = ws[Math.floor(Math.random() * Math.min(2, ws.length))];
       if (!w) return kjQ('kjmean');
       const rd = strip(w[0]), others = uniq(KJall.reduce((a, o) => a.concat((o.words || []).slice(0, 2)), []).map(v => strip(v[0])).filter(r => r !== rd), r => r);
       return { kind: 'kjread', k, w, ans: rd, opts: CJ.shuffle([rd].concat(CJ.shuffle(others).slice(0, 3))), say: rd };
@@ -264,10 +266,11 @@
     else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
     else if (q.kind === 'kjmean') h += ins('✍️', 'co.q.kjmean') + '<div class="co-big co-kj ja">' + esc(q.k.k) + '</div>';
     else if (q.kind === 'kjpick') h += ins('✍️', 'co.q.kjpick') + '<div class="co-big co-en">' + esc(mean1(q.k)) + '</div>';
-    else if (q.kind === 'kjread') h += ins('✍️', 'co.q.kjread') + '<div class="co-big co-kjw ja">' + esc(CJ.plain(q.w[0])) + '</div><div class="co-hint" style="text-align:center;">' + esc(q.w[2]) + '</div>';
+    else if (q.kind === 'kjread') h += ins('✍️', 'co.q.kjread') + '<div class="co-big co-kjw ja" data-no-kj>' + esc(CJ.plain(q.w[0])) + '</div><div class="co-hint" style="text-align:center;">' + esc(q.w[2]) + '</div>';
     const opts = q.kind === 'ja2en' ? q.opts.map(o => o[3]) : q.opts;
-    h += '<div class="options co-opts' + (q.kind === 'kjpick' ? ' co-kjgrid' : '') + '">' + opts.map(optHtml).join('') + '</div>';
+    h += '<div class="options co-opts' + (q.kind === 'kjpick' ? ' co-kjgrid' : '') + '"' + (q.k || q.kind === 'klisten' || q.kind === 'kpick' ? ' data-no-kj' : '') + '>' + opts.map(optHtml).join('') + '</div>';
     if (answered && q.k) h += '<div class="card co-kjinfo"><b class="ja">' + esc(q.k.k) + '</b><span>' + esc(q.k.m) + '</span>' +
+      (q.k.on || q.k.kun ? '<div class="co-yomi" data-no-kj>' + (q.k.on ? '<span>' + esc(t('co.on')) + '：<b>' + esc(q.k.on) + '</b></span>' : '') + (q.k.kun ? '<span>' + esc(t('co.kun')) + '：<b>' + esc(q.k.kun) + '</b></span>' : '') + '</div>' : '') +
       (q.k.words || []).slice(0, 2).map(w => '<div class="co-kjw2"><span class="ja">' + CJ.jaTapHtml([strip(w[0]), w[1], w[0]]) + '</span> <small>' + esc(w[2]) + '</small> ' + CJ.sayBtns(strip(w[0])) + '</div>').join('') + '</div>';
     return h;
   }

@@ -233,12 +233,12 @@
 
   // kanji-data.js に ない 字 の 予備（漢字 ユニット 用）
   const KJ_EXTRA = {
-    '万': { m: 'ten thousand', words: [['{一万円|いちまんえん}', 'ichiman en', '10,000 yen'], ['{一万|いちまん}', 'ichiman', 'ten thousand']] },
-    '父': { m: 'father', words: [['{父|ちち}', 'chichi', '(my) father'], ['お{父|とう}さん', 'otousan', 'father']] },
-    '母': { m: 'mother', words: [['{母|はは}', 'haha', '(my) mother'], ['お{母|かあ}さん', 'okaasan', 'mother']] },
-    '長': { m: 'long', words: [['{長|なが}い', 'nagai', 'long'], ['{社長|しゃちょう}', 'shachou', 'company president']] },
-    '国': { m: 'country', words: [['{国|くに}', 'kuni', 'country'], ['{外国|がいこく}', 'gaikoku', 'foreign country']] },
-    '古': { m: 'old', words: [['{古|ふる}い', 'furui', 'old (things)'], ['{中古|ちゅうこ}', 'chuuko', 'secondhand']] }
+    '万': { on: 'まん・ばん', kun: '', m: 'ten thousand', words: [['{一万円|いちまんえん}', 'ichiman en', '10,000 yen'], ['{一万|いちまん}', 'ichiman', 'ten thousand']] },
+    '父': { on: 'ふ', kun: 'ちち', m: 'father', words: [['{父|ちち}', 'chichi', '(my) father'], ['お{父|とう}さん', 'otousan', 'father']] },
+    '母': { on: 'ぼ', kun: 'はは', m: 'mother', words: [['{母|はは}', 'haha', '(my) mother'], ['お{母|かあ}さん', 'okaasan', 'mother']] },
+    '長': { on: 'ちょう', kun: 'なが(い)', m: 'long', words: [['{長|なが}い', 'nagai', 'long'], ['{社長|しゃちょう}', 'shachou', 'company president']] },
+    '国': { on: 'こく', kun: 'くに', m: 'country', words: [['{国|くに}', 'kuni', 'country'], ['{外国|がいこく}', 'gaikoku', 'foreign country']] },
+    '古': { on: 'こ', kun: 'ふる(い)', m: 'old', words: [['{古|ふる}い', 'furui', 'old (things)'], ['{中古|ちゅうこ}', 'chuuko', 'secondhand']] }
   };
   const C = window.CJ_COURSE;
   C.KJ_EXTRA = KJ_EXTRA;
