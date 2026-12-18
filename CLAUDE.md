@@ -82,6 +82,17 @@
 - クイズ（quiz.html）の中で選ぶレベルは cj_prefs.quizLv（CJ.lvScope。ホームのレベル stLevel は変わらない、v126）
 - 問題の数は設定（`CJ.dailyN()` 今日の練習、`CJ.quizN()` クイズ・言いかえ・地図）
 
+## 9. プレビュー版（チャットGPT で ためす → Claude が本番に取りこむ）
+- プレビュー版：**ys1017000/Learning-Japanese-Preview**（本番のコピー＋【Preview】の目じるし）。チャットGPT はそこで作業する。ルールはプレビュー側の `AGENTS.md`、変更の記録は `PREVIEW-CHANGES.md`
+- プレビュー専用で**本番に持ちこまないもの**：`AGENTS.md`・`PREVIEW-CHANGES.md`・`.github/`・index.html の【Preview】タイトル／apple-mobile-web-app-title／PREVIEW バッジ・manifest の name／short_name・バージョン番号（プレビューは `v本番-pN`）
+- **取りこみの手順**
+  1. 本番で `git pull`。プレビューを clone して、`PREVIEW-CHANGES.md` の「本番へ：まだ」を読む
+  2. `diff -rq --exclude=.git --exclude=.github` で本番とくらべ、上の「持ちこまないもの」以外の差だけを見る
+  3. 中身を CLAUDE.md の決め事（漢字モード・CJ_JK・id を変えない など）で確かめ、よいものを本番に入れる（大きいものは ようちゃん に確認）
+  4. 本番の手順どおり バージョンを上げて push（news-data.js も）
+  5. プレビューの `PREVIEW-CHANGES.md` を「vNNN で取りこみ済み」に直して push。そのあと ようちゃん に「プレビューの Actions → Refresh preview from production → Run workflow」を押してもらう（本番の最新をコピーしなおし、目じるしを つけなおす。AGENTS.md と PREVIEW-CHANGES.md は残る）
+- 本番のリポジトリは チャットGPT に さわらせない
+
 ## 7. 確認のしかた（Playwright）
 - テスト用サーバー：リポジトリで `python3 -m http.server 8765`
 - **初回は service worker の切り替えでページが1回読み直される**ので、最初に3秒ほど待ってから操作する
