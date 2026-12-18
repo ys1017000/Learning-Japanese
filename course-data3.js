@@ -271,3 +271,58 @@
   const OPT = { 'u16.l4': 1, 'u17.l1': 1, 'u17.l3': 1, 'u19.l3': 1, 'u20.l3': 1 };
   C.UNITS.forEach(u => u.lessons.forEach(l => { if (OPT[u.id + '.' + l.id]) { l.opt = true; l.lv = 'n4'; } }));
 })();
+/* 🖼️ ことば の 絵（v124）：絵 に できる ことば（ばしょ・のりもの・たべもの・どうぶつ など）に 絵文字 を つける。
+   キー は 英語（course-data*.js の 4つめ）。英語 が かわったら ここ も なおす。絵 が ない ことば は 出さない */
+(function () {
+  const P = {
+    'stamp': '📮', 'school': '🏫', 'tea': '🍵', 'coffee': '☕', 'cake': '🍰', 'TV': '📺', 'camera': '📷', 'hotel': '🏨', 'taxi': '🚕', 'bus': '🚌', 'toilet': '🚻', 'juice': '🧃', 'ice cream': '🍨', 'game': '🎮', 'bread': '🍞',
+    'good morning (casual)': '🌅', 'good morning (polite)': '🌅', 'good evening': '🌆', 'good night (casual)': '🌙', 'said before eating': '🍽️',
+    'yen': '💴', '100 yen': '🪙', '1,000 yen': '💴', '10,000 yen': '💴',
+    'friend': '🧑‍🤝‍🧑', 'man': '👨', 'woman': '👩', 'child': '🧒', 'adult': '🧑', 'baby': '👶', 'boy': '👦', 'girl': '👧',
+    'family': '👨‍👩‍👧', 'father': '👨', 'mother': '👩', 'grandfather': '👴', 'grandmother': '👵',
+    'teacher': '🧑‍🏫', 'student': '🧑‍🎓', 'office worker': '🧑‍💼', 'doctor': '🧑‍⚕️', 'shop staff': '🧑‍💼',
+    'red': '🔴', 'blue': '🔵', 'white': '⚪', 'black': '⚫', 'yellow': '🟡', 'green': '🟢', 'color': '🎨', 'pink': '🩷', 'purple': '🟣', 'brown': '🟤', 'orange': '🟠', 'gray': '🩶', 'gold': '🥇', 'silver': '🥈',
+    'circle': '⭕', 'square': '🟥', 'triangle': '🔺', 'star': '⭐', 'heart': '❤️',
+    'dog': '🐶', 'cat': '🐱', 'rabbit': '🐰', 'bird': '🐦', 'horse': '🐴', 'cow': '🐮', 'pig': '🐷', 'sheep': '🐑',
+    'elephant': '🐘', 'lion': '🦁', 'tiger': '🐯', 'bear': '🐻', 'monkey': '🐵', 'panda': '🐼', 'giraffe': '🦒', 'fox': '🦊',
+    'fish': '🐟', 'dolphin': '🐬', 'whale': '🐳', 'turtle': '🐢', 'octopus': '🐙', 'frog': '🐸', 'bug / insect': '🐛', 'butterfly': '🦋',
+    'animal': '🐾', 'pet': '🐕', 'zoo': '🦁',
+    'rice / meal': '🍚', 'meat': '🥩', 'egg': '🥚', 'breakfast': '🍳', 'lunch': '🍱', 'dinner': '🍽️',
+    'fruit': '🍎', 'apple': '🍎', 'mandarin orange': '🍊', 'strawberry': '🍓', 'banana': '🍌', 'grapes': '🍇', 'peach': '🍑', 'watermelon': '🍉',
+    'vegetables': '🥬', 'carrot': '🥕', 'onion': '🧅', 'potato': '🥔', 'tomato': '🍅', 'cabbage': '🥬', 'mushroom': '🍄', 'daikon radish': '🥕',
+    'sushi': '🍣', 'ramen': '🍜', 'rice ball': '🍙', 'tempura': '🍤', 'miso soup': '🥣', 'Japanese BBQ': '🥩', 'tofu': '🧈', 'boxed lunch': '🍱',
+    'chocolate': '🍫', 'sweets / snacks': '🍬', 'spicy': '🌶️',
+    'drink': '🥤', 'water': '💧', 'black tea': '🫖', 'milk': '🥛', 'beer': '🍺', 'alcohol / sake': '🍶', 'matcha': '🍵',
+    'menu': '📋', 'hot (drink)': '♨️', 'iced (drink)': '🧊', 'the bill': '🧾', 'takeout': '🥡',
+    'plate': '🍽️', 'glass / cup': '🥛', 'chopsticks': '🥢', 'spoon': '🥄', 'fork': '🍴', 'knife': '🔪',
+    'birthday': '🎂', 'spring': '🌸', 'summer': '☀️', 'autumn': '🍂', 'winter': '⛄', 'cherry blossom': '🌸', 'autumn leaves': '🍁', 'New Year': '🎍',
+    'face': '🙂', 'eye': '👁️', 'ear': '👂', 'nose': '👃', 'mouth': '👄', 'tooth': '🦷', 'hair': '💇',
+    'hand': '✋', 'foot / leg': '🦵', 'finger': '☝️', 'arm': '💪',
+    'fever': '🤒', 'a cold': '🤧', 'medicine': '💊', 'hospital': '🏥', 'tired': '😩',
+    'clothes': '👕', 'shirt': '👔', 'T-shirt': '👕', 'trousers': '👖', 'skirt': '👗', 'dress': '👗', 'coat': '🧥', 'sweater': '🧶',
+    'shoes': '👟', 'socks': '🧦', 'hat': '👒', 'glasses': '👓', 'bag': '👜', 'watch / clock': '⌚', 'wallet': '👛', 'umbrella': '☂️',
+    'house / home': '🏠', 'room': '🚪', 'kitchen': '🍳', 'bath': '🛁', 'window': '🪟', 'door': '🚪',
+    'table': '🪑', 'chair': '🪑', 'sofa': '🛋️', 'bed': '🛏️', 'pillow': '🛏️', 'light / electricity': '💡', 'air conditioner': '❄️',
+    'fridge': '🧊', 'pot': '🍲', 'frying pan': '🍳', 'kitchen knife': '🔪', 'glass': '🥛', 'cooking / dish': '🍳',
+    'shower': '🚿', 'towel': '🧻', 'toothbrush': '🪥', 'soap': '🧼', 'mirror': '🪞', 'shampoo': '🧴',
+    'station': '🚉', 'shop': '🏬', 'convenience store': '🏪', 'supermarket': '🛒', 'bank': '🏦', 'post office': '🏣', 'park': '🏞️', 'library': '📚',
+    'train': '🚃', 'subway': '🚇', 'car': '🚗', 'bicycle': '🚲', 'airplane': '✈️', 'ship': '🚢',
+    'right': '➡️', 'left': '⬅️', 'straight': '⬆️',
+    'to eat': '🍽️', 'to drink': '🥤', 'to read': '📖', 'to write': '✍️', 'to walk': '🚶', 'to run': '🏃', 'to sleep': '😴', 'to buy': '🛍️', 'to work': '💼',
+    'hot (weather)': '🥵', 'cold (weather)': '🥶', 'heavy': '🏋️',
+    'happy (glad)': '😊', 'sad': '😢', 'fun': '😆', 'lonely': '🥺', 'scary': '😱', 'embarrassed': '😳', 'sleepy': '😪',
+    'nurse': '🧑‍⚕️', 'police officer': '👮', 'engineer': '🧑‍💻', 'cook / chef': '🧑‍🍳', 'lawyer': '🧑‍⚖️',
+    'university': '🎓', 'classroom': '🏫', 'homework': '📝', 'exam': '📝', 'book': '📕', 'pencil': '✏️',
+    'company': '🏢', 'meeting': '👥', 'computer': '💻', 'email': '📧', 'phone': '📱',
+    'movie': '🎬', 'music': '🎵', 'photo': '📸', 'travel': '🧳', 'camping': '🏕️', 'reading': '📖',
+    'sports': '🏅', 'soccer': '⚽', 'baseball': '⚾', 'tennis': '🎾', 'swimming': '🏊', 'yoga': '🧘', 'to swim': '🏊',
+    'song': '🎤', 'to sing': '🎤', 'guitar': '🎸', 'piano': '🎹', 'concert': '🎫', 'karaoke': '🎤', 'to dance': '💃',
+    'weather': '🌤️', 'sunny': '☀️', 'rain': '🌧️', 'cloudy': '☁️', 'snow': '❄️', 'wind': '🌬️', 'typhoon': '🌀',
+    'nature': '🌿', 'mountain': '⛰️', 'river': '🏞️', 'sea': '🌊', 'forest': '🌲', 'tree': '🌳', 'flower': '🌸', 'sky': '🌌',
+    'sun': '☀️', 'moon': '🌙', 'rainbow': '🌈', 'cloud': '☁️', 'space': '🪐', 'morning sun': '🌅', 'sunset': '🌇',
+    'shopping': '🛍️', 'sale': '🏷️', 'cash register': '🧾', 'bag (plastic / paper)': '🛍️', 'card': '💳', 'cash': '💵',
+    'trip': '🧳', 'reservation': '📅', 'ticket': '🎫', 'airport': '🛫', 'passport': '🛂', 'luggage': '🧳', 'souvenir': '🎁',
+    'entrance': '🚪', 'exit': '🚪', 'no smoking': '🚭', 'restroom': '🚻'
+  };
+  window.CJ_COURSE.PIC = P;
+})();

@@ -132,7 +132,7 @@
 ジュース / juusu / = / juice
 ビール / biiru / = / beer
 おさけ / osake / お{酒|さけ} / alcohol / sake
-まっちゃ / maccha / {抹茶|まっちゃ} / matcha`),
+まっちゃ / matcha / {抹茶|まっちゃ} / matcha`),
       L('l2', '🧾', 'At a café', 'カフェ で', `
 メニュー / menyuu / = / menu
 ください / kudasai / = / please (give me)

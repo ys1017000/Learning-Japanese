@@ -794,7 +794,7 @@ body.drill-focus .container { padding-top: 0.75rem; }
 .judge-row .judge-ng, .judge-row .judge-ng:hover { background:var(--t-bg-e5484d, #e5484d); box-shadow: 0 5px 0 #B3262B; }
 .judge-row .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
 .fuu-sheet { position: fixed; inset: 0; z-index: 9990; pointer-events: none; }
-.fuu-sheet .fs-back { position: absolute; inset: 0; background:rgba(60, 30, 40, 0.12); opacity: 0; transition: opacity 0.2s; pointer-events: auto; }
+.fuu-sheet .fs-back { position: absolute; inset: 0; background:rgba(60, 30, 40, 0.12); opacity: 0; transition: opacity 0.2s; pointer-events: none; display: none; }   /* v124：シート の 上 の 答え も タップ できる ように 暗く しない・さえぎらない */
 .fuu-sheet:not(.show) .fs-back { pointer-events: none; }   /* 閉じて いる あいだ は 下 を タップ できる */
 .fuu-sheet.show .fs-back { opacity: 1; }
 .fuu-sheet .fs-panel { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; background:var(--t-bg-ddf5e5, #ddf5e5); border-top:4px solid var(--t-bd-a9e2bd, #a9e2bd); border-radius:22px 22px 0 0; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.24s cubic-bezier(.2,.9,.3,1.1); }
@@ -1334,3 +1334,9 @@ body.dk .toast { border-radius: 14px; }
 .hub-btn2 { display: block; text-align: center; margin-top: 0.6rem; padding: 0.75rem; }
 .co-yomi { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-muted); }
 .co-yomi b { color: var(--text); }
+
+/* 🖼️ コース の ことば の 絵（v124） */
+.co-pic { display: inline-block; font-size: 1.25em; line-height: 1; margin-right: 8px; vertical-align: -0.12em; }
+.co-pic.big { display: block; font-size: 2rem; margin: 0 auto 4px; }
+.co-bigpic { text-align: center; font-size: 3.6rem; line-height: 1.1; margin: 6px 0 -4px; }
+.co-pair .co-pic, .co-mword .co-pic { font-size: 1.1em; margin-right: 6px; }

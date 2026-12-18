@@ -92,8 +92,80 @@
     x.p0 = kc.join(' ');
     return x;
   }
-  // 答え の カード：です・ます の 文 は ていねい、それ以外 は ふつう（どちら か 一つ だけ）
-  const acOf = (f, en) => { const pol = /(です|ます|ません|ました|ましょう|ください|でした)/.test(f[0]); return CJ.answerCard({ en, c: f, p: f, only: pol ? 'p' : 'c' }, pol); };
+  /* ていねい ⇔ ふつう（v124）：コース の 文 の もう 一方 の 言い方 を つくる。
+     です・ます の 文 → ふつう（だよ／〜る／〜ない／〜た／〜よう／？）。ふつう の 文 は CASUAL2P の 手書き。
+     うまく 作れない 形 は そのまま（＝ 切りかえ なし） */
+  const CASUAL2P = {
+    '{早|はや}く {寝|ね}たい': '{早|はや}く {寝|ね}たい です', '{肉|にく} {食|た}べない': '{肉|にく} は {食|た}べません', '{今日|きょう} は {行|い}かない': '{今日|きょう} は {行|い}きません',
+    '{全然|ぜんぜん} わからない': '{全然|ぜんぜん} わかりません', 'お{酒|さけ} {飲|の}まない': 'お{酒|さけ} は {飲|の}みません', '{時間|じかん} が ない': '{時間|じかん} が ありません',
+    'もう {食|た}べた': 'もう {食|た}べました', '{昨日|きのう} {映画|えいが} {見|み}た': '{昨日|きのう} {映画|えいが} を {見|み}ました', '{駅|えき} に {着|つ}いた': '{駅|えき} に {着|つ}きました',
+    '{疲|つか}れた': '{疲|つか}れました', '{宿題|しゅくだい} {終|お}わった': '{宿題|しゅくだい} が {終|お}わりました', '{何|なに} {食|た}べる': '{何|なに} を {食|た}べます か',
+    '{明日|あした} {来|く}る': '{明日|あした} {来|き}ます', 'どこ {行|い}く': 'どこ に {行|い}きます か', '{一緒|いっしょ}に {行|い}こう': '{一緒|いっしょ}に {行|い}きましょう',
+    '{今|いま} {何|なに} してる': '{今|いま} {何|なに} を して います か'
+  };
+  const NA_I = ['きれい', 'ゆうめい', 'きらい', 'とくい', 'しつれい'];
+  const ICHI_I = ['おき', 'でき', 'かり', 'おり', 'あび', 'たり', 'い', 'み', 'き', 'にあ'];
+  const ROW = { い: 'うわお', き: 'くかこ', ぎ: 'ぐがご', し: 'すさそ', ち: 'つたと', に: 'ぬなの', び: 'ぶばぼ', み: 'むまも', り: 'るらろ' };
+  const TE = { う: 'っ', つ: 'っ', る: 'っ', む: 'ん', ぶ: 'ん', ぬ: 'ん', く: 'い', ぐ: 'い', す: 'し' };
+  const rdg = s => s.replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
+  // 動詞 の ます形 の 語幹（{飲|の}み）→ 形 を つくる。kind：dict / nai / ta / vol
+  function vForm(stem, kind) {
+    const m = /^(.*?)([ぁ-ゖ]*)$/.exec(stem), pre = m[1], tail = m[2], r = rdg(stem);
+    const kanjiLen = (/\{([^|}]+)\|[^}]+\}$/.exec(pre) || ['', ''])[1].length;
+    if (/\{来\|き\}$/.test(stem)) { const b = pre.slice(0, -5); return b + { dict: '{来|く}る', nai: '{来|こ}ない', ta: '{来|き}た', vol: '{来|こ}よう' }[kind]; }
+    if (tail.slice(-1) === 'し' && (pre === '' && tail === 'し' || kanjiLen >= 2 && tail === 'し')) { const b = stem.slice(0, -1); return b + { dict: 'する', nai: 'しない', ta: 'した', vol: 'しよう' }[kind]; }
+    if (r === 'あり') return { dict: 'ある', nai: 'ない', ta: 'あった', vol: 'あろう' }[kind];
+    const last = tail.slice(-1);
+    const ichi = !tail || /[えけげせぜてでねへべぺめれ]$/.test(tail) || (ICHI_I.includes(r) && !(r === 'い' && pre));
+    if (ichi) return stem + { dict: 'る', nai: 'ない', ta: 'た', vol: 'よう' }[kind];
+    const row = ROW[last]; if (!row) return null;
+    const b = stem.slice(0, -1);
+    if (kind === 'dict') return b + row[0];
+    if (kind === 'nai') return b + row[1] + 'ない';
+    if (kind === 'vol') return b + row[2] + 'う';
+    if (r === 'いき') return b + 'った';     // 行く → 行った
+    const te = TE[row[0]]; return b + te + (/[ぬぶむぐ]/.test(row[0]) ? 'だ' : 'た');
+  }
+  function casualM(m) {
+    const T = m.split(/\s+/); let q = false;
+    if (T[T.length - 1] === 'か' && T.length > 1) { T.pop(); q = true; }
+    let L = T.pop(), P = T.length ? T[T.length - 1] : '';
+    const isI = tok => { const mm = /^(.*?)([ぁ-ゖ]*)$/.exec(tok), tail = mm[2]; return (/い$/.test(tail) || /かった$/.test(tail)) && !NA_I.includes(rdg(tok)) && (mm[1] || tail.length >= 2); };
+    let ne = false;
+    if (L === 'ね' && /^(です|ます)$/.test(P)) { ne = true; L = T.pop(); P = T.length ? T[T.length - 1] : ''; }
+    let out = null;
+    const end = q ? '？' : ne ? 'ね' : '';
+    if (L === 'です') { out = isI(P) ? '' : (q ? '' : ne ? 'だ' : 'だよ'); }
+    else if (L === 'でした') out = 'だった';
+    else if (/じゃないです$/.test(L)) out = L.replace(/です$/, '');
+    else if (/じゃなかったです$/.test(L)) out = L.replace(/です$/, '');
+    else if (L === 'ください') { if (/[てで]$/.test(P)) out = ''; else return null; }
+    else if (/^(います|いません|いました)$/.test(L) && /[てで]$/.test(P)) { T.pop(); out = P + { 'います': 'る', 'いません': 'ない', 'いました': 'た' }[L]; }
+    else {
+      const mm = /^(.*?)(ませんでした|ませんか|ましょうか|ましょう|ません|ました|ます)$/.exec(L); if (!mm) return null;
+      const st = mm[1], sf = mm[2];
+      const f = vForm(st, { ます: 'dict', ません: 'nai', ました: 'ta', ませんでした: 'nai', ましょう: 'vol', ましょうか: 'vol', ませんか: 'nai' }[sf]); if (!f) return null;
+      out = f + (sf === 'ませんでした' ? '' : '') ;
+      if (sf === 'ませんでした') out = f.replace(/ない$/, 'なかった');
+      if (sf === 'ましょうか') out += 'か？';
+      if (sf === 'ませんか') out += '？';
+    }
+    if (out === null) return null;
+    let s = T.join(' ');
+    if (out) s = s + (s ? ' ' : '') + out;
+    // 「だよ」「だった」「だ」は まえ の ことば に つける（タイル では ない ので 見やすく）
+    s = s.replace(/ (だよ|だった|だ)$/, '$1');
+    return s + end;
+  }
+  const fOfM = m => { const f = sentOf({ m })._f.slice(); f[1] = f[1].replace(/？/g, '?'); return f; };
+  // 答え の カード：です・ます の 文 は ていねい で はじまる。もう 一方 の 言い方 が 作れたら、タップ で ていねい ⇔ ふつう（v124）
+  const acOf = (f, en, m) => {
+    const pol = /(です|ます|ません|ました|ましょう|ください|でした)/.test(f[0]);
+    const o = m ? (pol ? casualM(m) : CASUAL2P[m]) : null, of = o ? fOfM(o) : null;
+    if (of) CJ.speakKj(of[0], o);
+    if (!of || of[0] === f[0]) return CJ.answerCard({ en, c: f, p: f, only: pol ? 'p' : 'c' }, pol);
+    return CJ.answerCard({ en, c: pol ? of : f, p: pol ? f : of }, pol);
+  };
   const sentsOf = ls => ls.reduce((a, l) => a.concat((l.s || []).map(sentOf)), []);
   // ---- ✍️ 漢字 ----
   const KJD = {}; ((window.CJ_KANJI && window.CJ_KANJI.KANJI) || []).forEach(k => { KJD[k.k] = k; });
@@ -120,8 +192,8 @@
         else { const bi = idx[Math.floor(Math.random() * idx.length)], ans = x.kc[bi]; return { kind, x: sx, s: x, bi, ans, opts: CJ.shuffle([ans].concat(CJ.shuffle(PART.filter(p => p !== ans && p !== 'か' && p !== 'まで')).slice(0, 3))) }; }
       }
       if (kind === 'order') {
-        const ex = CJ.shuffle(Sall.filter(o => o !== x).reduce((a, o) => a.concat(o.kc), []).filter(k => !x.kc.includes(k))).slice(0, x.kc.length <= 4 ? 1 : 2);
-        return { kind, x: sx, s: x, ans: x.kc.join(' '), tiles: CJ.shuffle(x.kc.concat(ex).map((c, i) => ({ c, m: i < x.kc.length ? x.mk[i] : null, i }))) };
+        const ex = CJ.shuffle(Sall.filter(o => o !== x).reduce((a, o) => a.concat(o.kc.map((c, j) => [c, o.mk[j]])), []).filter(k => !x.kc.includes(k[0]))).filter((k, j, a) => a.findIndex(z => z[0] === k[0]) === j).slice(0, x.kc.length <= 4 ? 1 : 2);
+        return { kind, x: sx, s: x, ans: x.kc.join(' '), tiles: CJ.shuffle(x.kc.map((c, i) => [c, x.mk[i]]).concat(ex).map((c, i) => ({ c: c[0], m: c[1], i }))) };
       }
       const others = CJ.shuffle(uniq(Sall.filter(o => o !== x && o.en !== x.en), o => o.en)).slice(0, 3);
       if (kind === 'sja2en') return { kind: 'ja2en', x: sx, opts: CJ.shuffle([sx].concat(others.map(o => [o._f[0], o._f[1], o._f[2], o.en]))), ans: sx };
@@ -169,6 +241,19 @@
   const ins = (icon, key) => '<div class="co-ins"><span class="co-ins-ic">' + icon + '</span><span>' + esc(t(key)) + '</span></div>';
   const playBig = say => '<button type="button" class="co-play" data-say="' + esc(say) + '" aria-label="' + esc(t('say.play')) + '">▶</button>';
 
+  // v124：地図 に もどる とき は、いま の ユニット（おわった ユニット なら つぎ に やる ユニット）を ひらいて そこ まで スクロール
+  function nextUnitId() {
+    let id = null;
+    C.UNITS.some((u, i) => { if (!unitOpen(i)) return true; if (u.lessons.some(l => !l.opt && !lessonDone(u, l)) || !lessonDone(u, 'test')) { id = u.id; return true; } return false; });
+    return id;
+  }
+  function toUnit(id) {
+    openUnit = id; render();
+    const b = document.querySelector('[data-unit="' + id + '"]');
+    if (!b) { window.scrollTo({ top: 0 }); return; }
+    const hd = document.querySelector('header'), off = (hd ? hd.offsetHeight : 0) + 12;
+    window.scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + window.scrollY - off) });
+  }
   function mapHtml() {
     const all = C.UNITS.reduce((n, u) => n + need(u).length + 1, 0), done = C.UNITS.reduce((n, u) => n + need(u).filter(l => lessonDone(u, l)).length + (lessonDone(u, 'test') ? 1 : 0), 0);
     const starN = Object.keys(rec()).reduce((n, k) => n + rec()[k].s, 0);
@@ -204,6 +289,9 @@
       '<span class="co-stars" aria-label="' + s + ' stars">' + (done ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '&nbsp;') + '</span></button>';
   }
 
+  // 🖼️ ことば の 絵（v124。course-data3.js の PIC。キー は 英語）
+  const picOf = en => (C.PIC && C.PIC[en]) || '';
+  const picH = (en, big) => { const p = picOf(en); return p ? '<span class="co-pic' + (big ? ' big' : '') + '" aria-hidden="true">' + p + '</span>' : ''; };
   function qHtml() {
     const q = L.qs[L.i], answered = L.picked !== null;
     let h = CJ.drillTop(L.i, L.qs.length, 'data-quit');
@@ -211,7 +299,7 @@
       L.pL = L.pL || CJ.shuffle(q.set.map((x, i) => i)); L.pR = L.pR || CJ.shuffle(q.set.map((x, i) => i));
       const cell = (side, i) => { const x = q.set[i], done = L.mDone.includes(i), sel = L.pSel && L.pSel[0] === side && L.pSel[1] === i, bad = L.pBad && L.pBad[0] === side && L.pBad[1] === i;
         return '<button type="button" class="co-pair' + (done ? ' ok' : '') + (sel ? ' sel' : '') + (bad ? ' bad' : '') + '" data-pr="' + side + '|' + i + '"' + (done ? ' disabled' : '') + '>' +
-          (side === 'en' ? '<b>' + esc(x.lab) + '</b>' : jaShow(fOf(x.ja), false)) + '</button>'; };
+          (side === 'en' ? picH(x.lab) + '<b>' + esc(x.lab) + '</b>' : jaShow(fOf(x.ja), false)) + '</button>'; };
       h += ins('🔗', 'co.q.pairs') + '<div class="co-pairs">' + L.pL.map((li, r) => cell('en', li) + cell('ja', L.pR[r])).join('') + '</div>';
       return h;
     }
@@ -223,12 +311,12 @@
         h += '<div class="co-mrow"><button type="button" class="co-mplay c' + (r % 3) + (L.mDone.includes(li) ? ' ok' : '') + (L.mSel === li ? ' sel' : '') + '" data-ml="' + li + '">' +
           (L.mDone.includes(li) ? (q.kind === 'kmatch' ? '<b class="ja">' + esc(a.ja) + '</b>' : '✓') : '▶') + '</button>' +
           '<button type="button" class="co-mword c' + ((r + 1) % 3) + (L.mDone.includes(ri) ? ' ok' : '') + (L.mBad === ri ? ' bad' : '') + '" data-mr="' + ri + '"' + (L.mDone.includes(ri) ? ' disabled' : '') + '>' +
-          (q.kind === 'kmatch' ? '<b>' + esc(b.lab) + '</b>' : '<b>' + esc(b.lab) + '</b>' + (L.mDone.includes(ri) ? '<small class="ja">' + CJ.jaHtml(fOf(b.ja)) + '</small>' : '')) + '</button></div>';
+          (q.kind === 'kmatch' ? '<b>' + esc(b.lab) + '</b>' : picH(b.lab) + '<b>' + esc(b.lab) + '</b>' + (L.mDone.includes(ri) ? '<small class="ja">' + CJ.jaHtml(fOf(b.ja)) + '</small>' : '')) + '</button></div>';
       });
       return h + '</div>';
     }
     if (q.kind === 'tiles') {
-      h += ins('🧩', 'co.q.tiles') + '<div class="co-qrow">' + playBig(q.x[0]) + '<div class="co-hint">' + esc(q.x[3]) + '</div></div>' +
+      h += ins('🧩', 'co.q.tiles') + '<div class="co-qrow">' + playBig(q.x[0]) + '<div class="co-hint">' + picH(q.x[3]) + esc(q.x[3]) + '</div></div>' +
         '<div class="co-slots">' + (L.tile.length ? L.tile.map(i => '<span class="co-tile on ja">' + esc(q.tiles.find(x => x.i === i).c) + '</span>').join('') : '<span class="co-blank">' + '＿ '.repeat(q.ans.length) + '</span>') +
         '<button type="button" class="co-bs" data-bs aria-label="⌫">⌫</button></div>' +
         '<div class="co-tiles">' + q.tiles.map(x => '<button type="button" class="co-tile ja" data-tile="' + x.i + '"' + (L.tile.includes(x.i) || answered ? ' disabled' : '') + '>' + esc(x.c) + '</button>').join('') + '</div>' +
@@ -242,7 +330,7 @@
         '<div class="co-slots co-sent">' + (pick.length ? pick.map(x => '<span class="co-tile co-chunk on ja">' + (x.m && CJ.jaLevel() !== 'kana' ? CJ.jaHtml([x.c, '', x.m]) : esc(x.c)) + '</span>').join('') : '<span class="co-blank">＿ ＿ ＿</span>') +
         '<button type="button" class="co-bs" data-bs aria-label="⌫">⌫</button></div>' +
         '<div class="co-tiles">' + q.tiles.map(x => '<button type="button" class="co-tile co-chunk ja" data-tile="' + x.i + '"' + (L.tile.includes(x.i) || answered ? ' disabled' : '') + '>' + (x.m && CJ.jaLevel() !== 'kana' ? CJ.jaHtml([x.c, '', x.m]) : esc(x.c)) + '</button>').join('') + '</div>' +
-        (answered ? '<div class="co-after">' + acOf(fOf(q.x), q.x[3]) + '</div>' : '<button class="btn co-check" data-check' + (L.tile.length ? '' : ' disabled') + '>' + esc(t('co.check')) + '</button>');
+        (answered ? '<div class="co-after">' + acOf(fOf(q.x), q.x[3], q.s && q.s.m) + '</div>' : '<button class="btn co-check" data-check' + (L.tile.length ? '' : ' disabled') + '>' + esc(t('co.check')) + '</button>');
       return h;
     }
     // ✏️ じょし を いれる
@@ -250,20 +338,20 @@
       const parts = q.s.kc.map((k, i) => i === q.bi ? '<span class="co-gap' + (answered ? ' on' : '') + '">' + (answered ? esc(q.ans) : '？') + '</span>' : (CJ.jaLevel() !== 'kana' ? CJ.jaHtml([k, '', q.s.mk[i]]) : esc(k)));
       h += ins('✏️', 'co.q.gfill') + '<div class="co-gsent ja">' + parts.join(' ') + '</div><div class="co-hint" style="text-align:center;">' + esc(q.x[3]) + '</div>' +
         '<div class="options co-opts co-popts">' + q.opts.map((o, k) => '<' + (answered ? 'div' : 'button') + ' class="option-btn co-opt' + (answered ? ' done' + (o === q.ans ? ' correct' : k === L.picked ? ' wrong' : '') : '') + '" data-opt="' + k + '"><b class="ja co-kana">' + esc(o) + '</b></' + (answered ? 'div' : 'button') + '>').join('') + '</div>' +
-        (answered ? '<div class="co-after">' + acOf(fOf(q.x), q.x[3]) + '</div>' : '');
+        (answered ? '<div class="co-after">' + acOf(fOf(q.x), q.x[3], q.s && q.s.m) + '</div>' : '');
       return h;
     }
     // えらぶ 問題
     const optHtml = (o, k) => {
       const tag = answered ? 'div' : 'button', isAns = q.kind === 'ja2en' ? o === q.x[3] : o === q.ans;
       const cls = 'option-btn co-opt' + (answered ? ' done' + (isAns ? ' correct' : k === L.picked ? ' wrong' : '') : '');
-      const inner = q.kind === 'kpick' || q.kind === 'ja2en' || q.kind === 'kjmean' ? '<b>' + esc(o) + '</b>' : q.kind === 'klisten' || q.kind === 'kjread' ? '<b class="ja co-kana">' + esc(o) + '</b>' : q.kind === 'kjpick' ? '<b class="ja co-kjopt">' + esc(o) + '</b>' : jaShow(fOf(o), answered);
+      const inner = q.kind === 'ja2en' ? picH(o) + '<b>' + esc(o) + '</b>' : q.kind === 'listen' && Array.isArray(o) ? picH(o[3], true) + jaShow(fOf(o), answered) : q.kind === 'kpick' || q.kind === 'kjmean' ? '<b>' + esc(o) + '</b>' : q.kind === 'klisten' || q.kind === 'kjread' ? '<b class="ja co-kana">' + esc(o) + '</b>' : q.kind === 'kjpick' ? '<b class="ja co-kjopt">' + esc(o) + '</b>' : jaShow(fOf(o), answered);
       return '<' + tag + ' class="' + cls + '" data-opt="' + k + '">' + inner + '</' + tag + '>';
     };
     if (q.kind === 'kpick') h += ins('🔤', 'co.q.kpick') + '<div class="co-big ja">' + esc(q.x[0]) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
     else if (q.kind === 'klisten' || q.kind === 'listen') h += '<div class="co-ins">' + playBig(q.x[0]) + '<span>' + esc(t('co.q.listen')) + '</span></div>';
     else if (q.kind === 'ja2en') h += ins('🔤', 'co.q.ja2en') + '<div class="co-big co-bigw">' + jaShow(fOf(q.x), answered) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
-    else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
+    else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + (picOf(q.x[3]) ? '<div class="co-bigpic" aria-hidden="true">' + picOf(q.x[3]) + '</div>' : '') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
     else if (q.kind === 'kjmean') h += ins('✍️', 'co.q.kjmean') + '<div class="co-big co-kj ja">' + esc(q.k.k) + '</div>';
     else if (q.kind === 'kjpick') h += ins('✍️', 'co.q.kjpick') + '<div class="co-big co-en">' + esc(mean1(q.k)) + '</div>';
     else if (q.kind === 'kjread') h += ins('✍️', 'co.q.kjread') + '<div class="co-big co-kjw ja" data-no-kj>' + esc(CJ.plain(q.w[0])) + '</div><div class="co-hint" style="text-align:center;">' + esc(q.w[2]) + '</div>';
@@ -292,7 +380,7 @@
       const l = L.l, ex = (l.s || []).slice(0, 3).map(sentOf);
       box.innerHTML = '<div class="co-q">' + CJ.drillTop(0, L.qs.length, 'data-quit') + '<div class="card co-intro"><div class="co-intro-h">💡 ' + esc(t('co.point')) + ' — ' + esc(nameOf(l)) + '</div>' +
         '<p>' + esc(CJ.lang() === 'en' ? l.note : CJ.jaText(l.noteJa)) + '</p>' +
-        ex.map(x => acOf(x._f, x.en)).join('') + '</div>' +
+        ex.map(x => acOf(x._f, x.en, x.m)).join('') + '</div>' +
         '<button class="btn" data-goq>' + esc(t('co.startQ', { n: L.base })) + '</button></div>';
       return;
     }
@@ -343,8 +431,8 @@
     if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
     if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l, 'lesson'); return; }
     if ((el = T('[data-skip]'))) { start(el.dataset.skip, null, 'skip'); return; }
-    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { L = null; CJ.closeSheet(false); render(); } return; }
-    if (T('[data-map]')) { const u = L.u; L = null; openUnit = u.id; render(); window.scrollTo({ top: 0 }); return; }
+    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; L = null; CJ.closeSheet(false); toUnit(u.id); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; toUnit(unitDone(u) ? nextUnitId() || u.id : u.id); return; }
     if (T('[data-again]')) { start(L.uid, L.lid, L.mode); return; }
     if (T('[data-goq]') && L && L.intro) { L.intro = false; render(); autoPlay(); window.scrollTo({ top: 0 }); return; }
     if (!L || L.end || L.intro) return;

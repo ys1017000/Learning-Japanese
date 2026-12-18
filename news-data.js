@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v124', d: [2026, 12, 18], icon: '🖼️', link: 'course.html',
+      title: 'Pictures, polite ⇔ casual, and better voice', titleJa: '{絵|え}・ていねい ⇔ ふつう・よみあげ の なおし',
+      text: 'In the Course, words you can picture (places, trains, food, animals…) now have pictures. After a sentence question, tap the answer card to switch between polite and casual. The answer is no longer hidden behind the "Next" panel. Some sentences were read wrong by the voice (like きれいな はな) — fixed. When you finish a lesson, you go back to the same unit on the map.',
+      textJa: 'コース の ことば（ばしょ・のりもの・たべもの・どうぶつ など）に {絵|え} が つきました。 ぶん の もんだい の あと、 こたえ の カード を タップ する と ていねい ⇔ ふつう に かわります。 こたえ が 下 の「つぎへ」に かくれなく なりました。 よみあげ の まちがい（きれいな はな など）を なおしました。 レッスン が おわる と、 ちず の おなじ ユニット に もどります。' },
     { id: 'v123', d: [2026, 12, 18], icon: '✍️', link: 'course.html',
       title: 'Kanji readings fixed + "All units" button', titleJa: 'かんじ の よみ の なおし と「ユニット いちらん」',
       text: 'In "How do you read it?" questions, the choices are now shown in kana only (no more hints). After answering you see the on and kun readings, like 十 = じゅう / とお. The Course tab on the home screen now has an "All units" button. In "🔍 More", all tabs fit on one row, and you can swipe to switch.',

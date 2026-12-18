@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v123';
+  const APP_VERSION = 'v124';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -782,7 +782,13 @@
     if (K) K.KANJI.forEach(k => k.words.forEach(w => addKj(reading(w[0]), w[0])));
     if (P) P.PREFS.forEach(x => { addKj(reading(x.kj), x.kj); addKj(reading(x.cap), x.cap); });
     if (window.CJ_PATTERNS && window.CJ_PATTERNS.items) window.CJ_PATTERNS.items.forEach(it => { addKj(it.c[0], it.c[2]); });
+    // v124：📚 コース の ことば・文 も 漢字 で 読ませる（ひらがな だけ だと「きれいな はな」を「なわな」と 読む ことが ある）
+    if (window.CJ_COURSE) window.CJ_COURSE.UNITS.forEach(u => u.lessons.forEach(l => {
+      (l.w || []).forEach(w => addKj(w[0], w[2]));
+      (l.s || []).forEach(x => addKj(reading(x.m), x.m));
+    }));
   }
+  function speakKj(kana, kj) { if (!kjMap) buildKjMap(); addKj(kana, kj); }   // v124：その 場 で 作った 文（ふつう の 言い方）も 漢字 で 読ませる
   function naturalText(kj) {
     return String(kj).replace(/\{([^|}]+)\|([^}]+)\}/g, (m, b, r) => FORCE_KANA.has(b + '|' + r) ? r : b);
   }
@@ -1113,7 +1119,14 @@
     if (!/[ぁ-ゖ]/.test(text)) return;
     if (/[一-鿿々][(（][ぁ-ゖー]+[)）]/.test(text)) return;   // 画面 の 日本語（もう 漢字(よみ) に なって いる）
     const el = node.parentElement; if (!el || el.closest(KJ_SKIP)) return;
-    const m = kjMarkup(esc(text)); if (!m) return;
+    // v124：ルビ の すぐ あと・まえ の かな は ことば の つづき（{飲|の}みます の「みます」）なので 変えない
+    const SEP = /[ 　、。！？!?「」（）()・：:…—〜~→←＋\/⇔↔,.']/;
+    const isR = n => n && n.nodeType === 1 && (n.tagName === 'RUBY' || n.querySelector && n.querySelector('ruby'));
+    let head = '', tail = '', mid = text;
+    if (isR(node.previousSibling)) { const i = mid.search(SEP); head = i < 0 ? mid : mid.slice(0, i); mid = mid.slice(head.length); }
+    if (mid && isR(node.nextSibling)) { let j = mid.length; while (j > 0 && !SEP.test(mid[j - 1])) j--; tail = mid.slice(j); mid = mid.slice(0, j); }
+    const m0 = mid ? kjMarkup(esc(mid)) : null; if (!m0) return;
+    const m = esc(head) + m0 + esc(tail);
     const span = document.createElement('span');
     span.className = 'kj-auto'; span.dataset.orig = text;
     // data-kj-ruby の 中（音 の 聞き分け など）は「漢字だけ」でも ふりがな を つける
@@ -1630,6 +1643,15 @@
     w.onkeydown = e => { if (e.key === 'Escape') next(); };
     sheetOpen = w;
     void w.offsetWidth; w.classList.add('show');
+    // v124：シート で 答え の 情報 が かくれない ように、下 に 余白 を 足して、答え の カード を シート の 上 まで スクロール
+    const ph = w.querySelector('.fs-panel').offsetHeight;
+    document.body.style.paddingBottom = (ph + 16) + 'px';
+    const an = opts.anchor || Array.from(document.querySelectorAll('.co-after, .co-kjinfo, [data-acard], .ex-row')).filter(el => el.offsetParent && !el.closest('#fuuSheet')).pop();
+    if (an) {
+      const r = an.getBoundingClientRect(), room = innerHeight - ph - 12;
+      const by = r.height > room - 70 ? r.top - 70 : r.bottom - room;
+      if (by > 0) window.scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' });
+    }
     setTimeout(() => { const b = w.querySelector('.fs-next'); if (b && sheetOpen === w) b.focus({ preventScroll: true }); }, 60);
     if (reduce && n) setTimeout(() => { const c = w.querySelector('.fs-conf'); if (c) c.remove(); }, 1400);
   }
@@ -1664,6 +1686,7 @@
   function closeSheet(anim) {
     const w = sheetOpen || document.getElementById('fuuSheet'); sheetOpen = null; if (!w) return;
     w.classList.remove('show'); if (anim) setTimeout(() => w.remove(), 200); else w.remove();
+    document.body.style.paddingBottom = '';
   }
   // 問題 の あいだ の 上 の 段：✕ ＋ すすみぐあい ＋ 3/10
   function drillTop(i, n, quitAttr) {
@@ -1675,6 +1698,7 @@
   function drillFocus(on) { document.body.classList.toggle('drill-focus', !!on); if (!on) closeSheet(false); }
 
   window.CJ = {
+    speakKj,
     fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
     newsSeen, markNewsSeen, newsUnseen, jaMarkup, tapText,
     jaLevel, rubyL, levelSegHtml,
