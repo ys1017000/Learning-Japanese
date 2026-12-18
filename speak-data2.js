@@ -215,6 +215,29 @@
   ];
   MORE.forEach(u => SP.UNITS.push(u));
 
+  /* 🎬 場面（v129）：「ここ では いつも ていねい」の わけ を 英語 の ひと にも わかる ように。
+     キー は 'ユニット.レッスン'（その レッスン の ていねい だけ の 文 ぜんぶ）か、ていねい の 文（その 文 だけ）。[英語, ひらがな] */
+  const STAFF = ['You are a customer talking to staff. In shops and restaurants, people speak politely to staff (and staff speak very politely to you).',
+    'おきゃくさん として おみせ の ひと に はなして います。 おみせ では おみせ の ひと に ていねい に はなす の が ふつう です。'];
+  const STRANGER = ['You are asking someone you don\'t know (or station staff). With strangers, Japanese people use the polite form.',
+    'しらない ひと（えき の ひと）に きいて います。 しらない ひと には ていねい に はなします。'];
+  SP.SCENE = {
+    's3.l1': STAFF, 's4.l1': STAFF, 's5.l1': STAFF, 's5.l3': STAFF, 's6.l1': STRANGER, 's6.l2': STRANGER,
+    'いただきます': ['A set phrase — you say the same words to everyone, friends or your boss.', 'きまった ことば なので、ともだち にも うえ の ひと にも おなじ です。'],
+    '{明日|あした} は {休|やす}ませて ください': ['You are asking your boss for a day off. With a boss, you always speak politely.', 'じょうし（しごと で うえ の ひと）に やすみ を おねがい して います。 じょうし には いつも ていねい に はなします。'],
+    's12.l1': ['You are calling a restaurant to book a table — a customer talking to staff on the phone.', 'レストラン に でんわ して よやく して います。 おきゃくさん と おみせ の ひと の かいわ です。'],
+    's13.l1': ['At the clinic, talking to the receptionist or the doctor — people you don\'t know well, so polite.', 'びょういん の うけつけ や おいしゃさん と はなして います。 よく しらない ひと なので ていねい に。'],
+    '{食後|しょくご} に {飲|の}んで ください': ['This is what the pharmacist says to you. Staff always speak politely to customers.', 'くすりや の ひと が あなた に いう ことば です。 おみせ の ひと は おきゃくさん に いつも ていねい に はなします。'],
+    's14.l2': ['Talking to neighbors you don\'t know well yet — polite. With close neighbors, people may speak more casually.', 'まだ よく しらない きんじょ の ひと と はなして います。 なかよく なったら、もっと ふつう に はなす ことも あります。'],
+    's17.l1': ['Asking a favor of someone above you — a boss, a teacher or a client. This needs very polite language (keigo). With friends you would ask in a simple casual way.', 'じょうし・せんせい・おきゃくさん など、うえ の ひと に おねがい して います。 とても ていねい な ことば（けいご）を つかいます。 ともだち には ふつう に たのみます。'],
+    's18.l1': STRANGER, 's18.l2': STRANGER,
+    's18.l3': ['Talking to hotel staff at the front desk — polite.', 'ホテル の フロント の ひと と はなして います。 ていねい に はなします。'],
+    's19.l1': ['A job interview. Here you must always speak politely — even more politely than usual. With friends you could say the same thing casually (for example ちょうしょ は あきらめない ところ だよ).', 'しごと の めんせつ です。 めんせつ では いつも ていねい に（いつも より もっと ていねい に）はなします。 ともだち には おなじ こと を ふつう に いっても だいじょうぶ です（たとえば「ちょうしょ は あきらめない ところ だよ」）。'],
+    '{何|なに}か {質問|しつもん} は あります か': ['In the interview, this is what the interviewer asks you at the end. Interviewers speak politely too.', 'めんせつ の さいご に、めんせつ の ひと が あなた に きく ことば です。 めんせつ の ひと も ていねい に はなします。'],
+    '{本日|ほんじつ} は ありがとう ございました': ['The end of a job interview — always polite.', 'めんせつ の おわり です。 いつも ていねい に。']
+  };
+
+
   Object.assign(SP.NOTES, {
     'これ、つまらない もの です が': {
       a: [['ほんの {気持|きも}ち です が', 'It\'s just a small token.'], ['よかったら {食|た}べて ください', 'Please enjoy it if you like.']],

@@ -56,7 +56,11 @@
   const spN = () => { const n = Number(CJ.getPrefs().spN); return [5, 10, 15].includes(n) ? n : 15; };
   // 文 の かたち：[ひらがな, ローマ字, 漢字 の 書き方]。読み上げ は 漢字 で（ひらがな だけ だと まちがえて 読む ことが ある）
   const fp = x => x._p || (x._p = F(x.p)), fc = x => x.c ? (x._c || (x._c = F(x.c))) : fp(x);
-  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { CJ.speakKj(fp(x)[0], x.p); if (x.c) CJ.speakKj(fc(x)[0], x.c); })));
+  // 🎬 場面（ていねい だけ の 文）：その 文 か レッスン の SCENE
+  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { CJ.speakKj(fp(x)[0], x.p); if (x.c) CJ.speakKj(fc(x)[0], x.c); if (!x.c) x.sc = (S.SCENE || {})[x.p] || (S.SCENE || {})[u.id + '.' + l.id] || null; })));
+  CJ.sentRuby(true);   // v129：「ひらがな」の 設定 でも、問題 と 答え の 文 は 漢字＋ふりがな
+  const sceneTxt = x => x.sc ? (CJ.lang() === 'ja' ? CJ.tapText(x.sc[1]) : esc(x.sc[0])) : '';
+  const sceneBox = x => x.sc ? '<div class="sp-scene">🎬 ' + sceneTxt(x) + '</div>' : '';
   let L = null, openUnit = null, micTok = 0;
 
   // ---- 地図 ----
@@ -134,8 +138,13 @@
     const item = { key: 'sp:' + x.p, c: fc(x), p: fp(x), en: x.en, only: x.c ? undefined : 'p' };
     const base = TIPS && TIPS.moreSecs ? TIPS.moreSecs(item, f) : [];
     const altExtra = nt && nt.a ? '<div class="sp-alts">' + nt.a.map(a => { const g = F(a[0]); return '<div class="sp-alt"><div class="ja">' + CJ.jaTapHtml(g) + ' ' + CJ.sayBtns(g[0]) + '</div><div class="muted">' + esc(a[1]) + '</div></div>'; }).join('') + '</div>' : '';
+    // ていねい ⇔ ふつう：いま 見て いない ほう も かならず 出す（v129）
+    const regRow = (lab, g, on) => '<div class="sp-reg' + (on ? ' on' : '') + '"><b>' + esc(lab) + '</b><div class="ja">' + CJ.jaTapHtml(g) + ' ' + CJ.sayBtns(g[0]) + '</div></div>';
+    const regs = x.c ? regRow(t('sp.polite'), fp(x), f[0] === fp(x)[0]) + regRow(t('sp.casual'), fc(x), f[0] === fc(x)[0]) : sceneBox(x);
+    base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.po-note').forEach(e => e.remove()); z.body = d.innerHTML; });   // ふだん の「🙇 ていねい」は 上 と かさなる ので けす
     const bAlt = base.find(z => z.id === 'alt');
-    if (altExtra) { if (bAlt) bAlt.body = altExtra + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altExtra }); }
+    const altAll = regs + altExtra;
+    if (altAll) { if (bAlt) bAlt.body = altAll + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altAll }); }
     return secs.concat(base);
   }
   const moreBtn = (x, f) => '<button type="button" class="btn btn-secondary sp-more" data-more>🔍 ' + esc(t('ex.btn')) + (noteOf(x) && noteOf(x).tip ? ' · 💡' : '') + '</button>';
@@ -150,7 +159,7 @@
       return h;
     }
     // ② 英語 → 日本語（ていねい で も ふつう で も OK）／ ③ ていねい → ふつう
-    if (st.k === 'say') h += ins('🗣️', 'sp.q.say') + '<div class="card sp-card"><div class="sp-enbig">' + esc(x.en) + '</div><div class="muted sp-hint">' + esc(t(x.c ? 'sp.either' : 'sp.politeOnly')) + '</div></div>';
+    if (st.k === 'say') h += ins('🗣️', 'sp.q.say') + '<div class="card sp-card"><div class="sp-enbig">' + esc(x.en) + '</div>' + (x.c ? '<div class="muted sp-hint">' + esc(t('sp.either')) + '</div>' : '<div class="sp-hint sp-pol">🙇 ' + esc(t('sp.politeHere')) + '</div>' + sceneBox(x)) + '</div>';
     else h += ins('🔄', 'sp.q.switch') + '<div class="card sp-card"><span class="sp-tag p">' + esc(t('sp.polite')) + '</span>' + bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>';
     h += heardHtml();
     if (!L.show) return h + micBtn() + '<button type="button" class="btn sp-next" data-show>👀 ' + esc(t('sp.show')) + '</button>';

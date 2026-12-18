@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v128';
+  const APP_VERSION = 'v129';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -223,9 +223,12 @@
   const wtStrip = s => String(s || '').replace(/[\s、。！？!?〜~「」『』（）()…・,.]+$/g, '').replace(/^[\s、。！？!?〜~「」『』（）()…・,.]+/g, '');
   function wtSpan(kana, base, inner) { return '<span class="wt" data-k="' + esc(kana) + '" data-b="' + esc(base) + '">' + inner + '</span>'; }
   // f = [ひらがな（スペース 区切り）, ローマ字, 漢字(ふりがな)]
+  // v129：ページ に よって は「ひらがな」の 設定 でも 文 は 漢字＋ふりがな で 見せる（CJ.sentRuby(true)。スピーキング）
+  let SENT_RUBY = false;
+  const sentRuby = on => { SENT_RUBY = !!on; };
   function jaTapHtml(f) {
     if (!f) return '';
-    const l = jaLevel(), kana = String(f[0] || ''), markup = f[2] || kana;
+    const l = SENT_RUBY && jaLevel() === 'kana' ? 'ruby' : jaLevel(), kana = String(f[0] || ''), markup = f[2] || kana;
     const toks = [];
     kana.split(/(\s+)/).forEach(sp => { if (!sp) return; if (/^\s+$/.test(sp)) toks.push({ k: sp, sp: true }); else sp.split(WT_PUNCT).forEach(p => { if (p) toks.push({ k: p, pu: WT_PUNCT.test(p) && !/[^、。！？!?〜~「」『』（）()…・,.\s]/.test(p) }); }); });
     const units = wtUnits(markup), want = toks.filter(x => !x.sp).map(x => x.k).join('');
@@ -1717,7 +1720,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

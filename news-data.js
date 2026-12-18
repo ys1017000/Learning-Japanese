@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v129', d: [2026, 12, 18], icon: '🎬', link: 'speak.html',
+      title: 'Speaking: scenes for polite sentences', titleJa: 'はなす：ていねい の ばめん',
+      text: 'When a sentence is "polite only," you now see the scene (a job interview, talking to shop staff, asking your boss…) and why it is polite there. In "🔍 More," you always see both the polite and casual versions. Sentences now show kanji with furigana.',
+      textJa: 'ていねい だけ の ぶん には、ばめん（めんせつ・おみせ の ひと・じょうし など）と、なぜ ていねい なの か が でます。「🔍 くわしく」では、ていねい と ふつう の りょうほう が でます。 ぶん は かんじ ＋ ふりがな で でます。' },
     { id: 'v128', d: [2026, 12, 18], icon: '🗣️', link: 'speak.html',
       title: 'Speaking: N4 & N3, unit tests, fun facts', titleJa: 'はなす：N4・N3、ユニット テスト、まめちしき',
       text: 'Speaking now has 20 units (N5, N4 and N3). Each unit has a ⚡ unit test — pass it to skip ahead. After each answer, tap "🔍 More" for other ways to say it and 💡 fun facts (like why people say おはようございます at night in some jobs). You can choose 5, 10 or 15 questions per lesson. The Course has 8 new N5 word units.',
