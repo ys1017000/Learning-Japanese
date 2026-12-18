@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v128', d: [2026, 12, 18], icon: '🗣️', link: 'speak.html',
+      title: 'Speaking: N4 & N3, unit tests, fun facts', titleJa: 'はなす：N4・N3、ユニット テスト、まめちしき',
+      text: 'Speaking now has 20 units (N5, N4 and N3). Each unit has a ⚡ unit test — pass it to skip ahead. After each answer, tap "🔍 More" for other ways to say it and 💡 fun facts (like why people say おはようございます at night in some jobs). You can choose 5, 10 or 15 questions per lesson. The Course has 8 new N5 word units.',
+      textJa: 'はなす の ユニット が 20こ に なりました（N5・N4・N3）。 ユニット ごと に ⚡ テスト が あって、ごうかく すれば とびきゅう できます。 こたえ の あと の「🔍 くわしく」で、ほか の いいかた と 💡 まめちしき（よる でも「おはよう ございます」と いう しごと が ある わけ など）が 見られます。 もんだい の かず は 5・10・15 から えらべます。 コース にも N5 の ことば の ユニット が 8こ ふえました。' },
     { id: 'v127', d: [2026, 12, 18], icon: '🗣️', link: 'speak.html',
       title: 'New: Speaking units', titleJa: 'あたらしい：はなす ユニット',
       text: 'Speaking now has 10 N5 units by scene — greetings, café, eating out, shopping, trains, making plans and more. Each lesson: listen and repeat, say it from English, then switch polite ⇔ casual. Finished lessons come back in "Today\'s review".',
