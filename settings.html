@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Settings – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#1f0f47">
+<meta name="theme-color" content="#142f20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,7 +87,7 @@
     document.querySelectorAll('#rateSeg button').forEach(b => b.classList.toggle('active', Math.abs(Number(b.dataset.rate) - Number(p.rate)) < 0.01));
     const lc = CJ.lang() === 'en' ? 'en' : CJ.jaStyle() === 'kanji' ? 'jk' : 'ja';
     document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('active', b.dataset.lang === lc));
-    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === (p.theme || 'night')));
+    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === (p.theme || 'matcha')));
     document.querySelectorAll('#vsrcSeg button').forEach(b => b.classList.toggle('active', b.dataset.vs === (p.voiceSrc || 'yoh')));
     document.querySelectorAll('#vmodeSeg button').forEach(b => b.classList.toggle('active', b.dataset.vm === (p.voiceMode || 'natural')));
     renderVoices();
@@ -95,7 +95,7 @@
     document.querySelectorAll('#quizNSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === CJ.quizN()));
     document.querySelectorAll('#secsSeg button').forEach(b => { b.textContent = t('secs', { n: b.dataset.secs }); b.classList.toggle('active', Number(b.dataset.secs) === CJ.drillSecs()); });
   }
-  $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('theme', b.dataset.theme); renderSettings(); } });
+  $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('themePicked', true); CJ.setPref('theme', b.dataset.theme); renderSettings(); } });
   $('dailyNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('dailyN', Number(b.dataset.n)); renderSettings(); } });
   $('quizNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('quizN', Number(b.dataset.n)); renderSettings(); } });
   $('secsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('drillSecs', Number(b.dataset.secs)); renderSettings(); } });

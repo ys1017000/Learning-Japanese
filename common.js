@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v124';
+  const APP_VERSION = 'v125';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -30,7 +30,7 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'night', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky', 'night'];
   function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
@@ -42,8 +42,9 @@
     // 色のテーマ（🌸 ピンク / 🍵 まっちゃ / 🫧 パステルブルー）
     // v113：4色 とも 暗い シック な テーマ（body.dk）。さいしょ は 🌙 よる。
     // まえ の さいしょ の 色（pink）の まま の 端末 は いちど だけ よる に する（themeV。設定 なので バックアップ には 入らない）
-    if (p.themeV !== 2) { const keep = p.theme && p.theme !== 'pink'; p.themeV = 2; if (!keep) p.theme = 'night'; safeSet(KEY_PREFS, JSON.stringify(p)); }
-    const th0 = THEMES.includes(p.theme) ? p.theme : 'night';
+    // v125：さいしょ の 色 は 🍵 まっちゃ。じぶん で えらんで いない 端末（themePicked なし）は いちど だけ まっちゃ に する
+    if (p.themeV !== 3) { p.themeV = 3; if (!p.themePicked) p.theme = 'matcha'; safeSet(KEY_PREFS, JSON.stringify(p)); }
+    const th0 = THEMES.includes(p.theme) ? p.theme : 'matcha';
     document.body.classList.add('dk');
     THEMES.forEach(th => document.body.classList.toggle('theme-' + th, th0 === th));
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', ({ pink: '#33102a', matcha: '#142f20', sky: '#112640', night: '#1f0f47' })[th0]);

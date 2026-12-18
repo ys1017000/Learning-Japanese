@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v125', d: [2026, 12, 18], icon: '🏠', link: 'index.html',
+      title: 'New home: Speak, Listen, Grammar, Practice', titleJa: 'あたらしい ホーム：はなす・きく・ぶんぽう・れんしゅう',
+      text: 'The home screen now has tabs for Course, Speak, Listen, Grammar, Practice and Culture. Each tab has one big button and round tiles, all at your level. Your level is shown at the top. The default color is now 🍵 Matcha. Also: tapping the answer card to switch polite ⇔ casual no longer skips to the next card.',
+      textJa: 'ホーム の タブ が コース・はなす・きく・ぶんぽう・れんしゅう・ぶんか に なりました。 どの タブ も {大|おお}きい ボタン と まるい タイル で、 いま の レベル の ないよう が できます。 上 に いま の レベル が でます。 さいしょ の いろ は 🍵 まっちゃ に なりました。 こたえ の カード を タップ して ていねい ⇔ ふつう を かえても、 つぎ の カード に すすまなく なりました。' },
     { id: 'v124', d: [2026, 12, 18], icon: '🖼️', link: 'course.html',
       title: 'Pictures, polite ⇔ casual, and better voice', titleJa: '{絵|え}・ていねい ⇔ ふつう・よみあげ の なおし',
       text: 'In the Course, words you can picture (places, trains, food, animals…) now have pictures. After a sentence question, tap the answer card to switch between polite and casual. The answer is no longer hidden behind the "Next" panel. Some sentences were read wrong by the voice (like きれいな はな) — fixed. When you finish a lesson, you go back to the same unit on the map.',

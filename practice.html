@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Today's practice – マルちゃんのペースでいいよ</title>
-<meta name="theme-color" content="#1f0f47">
+<meta name="theme-color" content="#142f20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="common.css">
@@ -388,6 +388,18 @@
     CJ.abortListen();
     if (st) { if (st.recUrl) URL.revokeObjectURL(st.recUrl); st.recUrl = null; st.recOn = false; st.vres = null; st.frozen = null; }
   }
+  // 答え の カード（data-a="pol"）を その場 で 書きかえる（画面 ぜんぶ を 作りなおさない）
+  function flipInPlace(el, x, pol) {
+    const f = CJ.regForm(x, pol), same = x.c[0] === x.p[0];
+    el.className = el.className.replace(/\bis-(c|p|s)\b/g, '').trim() + ' ' + CJ.regCls(pol);
+    const top = el.querySelector('.flip-top'); if (top) top.innerHTML = CJ.regTop(x.only, pol, same, !!x.s);
+    const ja = el.querySelector('.u-ja, .k'); if (ja) ja.innerHTML = CJ.jaTapHtml(f);
+    const ro = el.querySelector('.romaji'); if (ro) ro.textContent = f[1];
+    const sn = el.querySelector('.slang-note'); if (sn) sn.remove();
+    if (pol === 's' && x.sNote) el.insertAdjacentHTML('beforeend', '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>');
+    const box = el.closest('.dr-ans') || el.parentElement;
+    if (box) box.querySelectorAll('[data-say]').forEach(b => { b.dataset.say = f[0]; });
+  }
   function answer(ok) {
     resetVoice();
     const o = st.queue[st.i];
@@ -396,10 +408,12 @@
     if (st.round === 1) CJ.recordPrac(o.x.key, ok);
     if (ok && !st.marks[o.x.key]) st.marks[o.x.key] = st.round === 1 ? 'o' : 'a';   // ◎ 1回目 で 言えた ／ △ あと で 言えた
     const said = CJ.regForm(o.x, st.pol);   // ❌ の とき シート に 出す 答え（いま 見て いた ていねい／ふつう）
+    // v125：シート が 出て いる あいだ は、画面 の カード は まえ の 問題 の まま。タップ で ていねい ⇔ ふつう を 切りかえても 次 に すすまない
+    st.prev = { x: o.x, pol: st.pol };
     st.i++; st.shown = false; st.pol = false; st.pick = null; st.mpick = null; st.played = false; st.retried = false; st.noteEdit = false;
     const more = st.i < st.queue.length, s0 = st;
     // 🌼 v110：下 から ふぅ の シート。記録 は いま すぐ、画面 の きりかえ は「つぎ の カード へ」を おして から
-    const go = () => { if (st !== s0) return; renderDrill(); };
+    const go = () => { if (st !== s0) return; st.prev = null; renderDrill(); };
     const ex = TIPS.moreSecs(o.x, said);   // 🔍 くわしく（シート の ボタン から べつ の 画面 へ）
     if (more) { CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], left: st.queue.length - st.i, onNext: go, more: ex }); return; }
     const okSet = st.res.filter(r => r.ok).map(r => itemKey(r.o));
@@ -453,6 +467,13 @@
     if (e.target.closest('[data-say], a, label')) return;
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
+    if (st && st.prev) {   // シート が 出て いる あいだ（答え の あと）：カード の 切りかえ と くわしく だけ。ほか は「つぎ の カード へ」で
+      const P = st.prev, x = P.x;
+      if (a === 'pol' && (x.c[0] !== x.p[0] || x.s)) { P.pol = CJ.nextReg(P.pol, !!x.s, x.only); flipInPlace(b, x, P.pol); CJ.autoSpeak(CJ.regForm(x, P.pol)[0]); }
+      else if (a === 'explain') CJ.explain(TIPS.moreSecs(x, CJ.regForm(x, P.pol)));
+      else if (a === 'mnext') { const nb = document.querySelector('#fuuSheet .fs-next'); if (nb) nb.click(); }
+      return;
+    }
     if (a === 'pol') { const x = st.queue[st.i].x; if (x.c[0] !== x.p[0] || x.s) { st.pol = CJ.nextReg(st.pol, !!x.s, x.only); renderDrill(); CJ.autoSpeak(CJ.regForm(x, st.pol)[0]); } }
     else if (a === 'show') reveal();
     else if (a === 'explain') { const o = st.queue[st.i]; CJ.explain(TIPS.moreSecs(o.x, CJ.regForm(o.x, st.pol))); }

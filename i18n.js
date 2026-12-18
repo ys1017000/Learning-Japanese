@@ -274,6 +274,22 @@ window.CJ_I18N = {
   'co.opt': ['N4 · bonus', 'N4 · おまけ'],
   'co.n5done': ['You finished all N5 units! Amazing 🌸 More levels are coming.', 'N5 の ユニット を ぜんぶ おえました！ すごい 🌸 つぎ の レベル も ふえます。'],
   'hub.course': ['Course', 'コース'],
+  'hub.speak': ['Speak', 'はなす'],
+  'hub.listen': ['Listen', 'きく'],
+  'hub.gram': ['Grammar', 'ぶんぽう'],
+  'hub.speakT': ['Speaking', 'はなす れんしゅう'],
+  'hub.speakD': ['Today\'s practice: say real sentences out loud, at lunch and at night.', 'きょう の れんしゅう：ひる と よる に、 ほんとう の ぶん を こえ に だして いう。'],
+  'hub.listenT': ['Listening', 'きく れんしゅう'],
+  'hub.listenD': ['Train your ears: long sentences, small sounds, who is talking.', 'みみ の れんしゅう：ながい ぶん・ちいさい おと・だれ が はなしてる？'],
+  'hub.gramT': ['Grammar', 'ぶんぽう'],
+  'hub.gramD': ['Particles, endings and sentence rules — read, then try a quiz.', 'じょし・ごび・ぶん の きまり。 よんで から クイズ。'],
+  'hub.freeT': ['Practice', 'れんしゅう'],
+  'hub.freeD': ['Words, kanji and quizzes. Fix your mistakes here too.', 'たんご・かんじ・クイズ。 まちがい の ふくしゅう も ここ。'],
+  'hub.lvOnly': ['{l} level content', '{l} の ないよう'],
+  'hub.lvAria': ['Your level: {l}, {p}% done. Open your records.', 'いま の レベル：{l}（{p}%）。 きろく を ひらく'],
+  'hub.eQ': ['Endings quiz', 'ごび クイズ'], 'hub.wQ': ['Word quiz', 'たんご クイズ'], 'hub.kQ': ['Kanji quiz', 'かんじ クイズ'], 'hub.pQ': ['Particle quiz', 'じょし クイズ'],
+  'hub.learn': ['📚 Learn', '📚 まなぶ'],
+  'hub.know': ['🎌 Know Japan', '🎌 にほん を しる'],
   'hub.today': ['Today', 'きょう'],
   'hub.cult': ['Culture', 'ぶんか'],
   'hub.free': ['Practice', 'れんしゅう'],
@@ -1878,3 +1894,4 @@ Object.assign(window.CJ_I18N, {
 });
 // v124
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ なおし: '直(なお)し', なおしました: '直(なお)しました', かくれなく: '隠(かく)れなく', もどります: '戻(もど)ります', つぎへ: '次(つぎ)へ' });
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ まるい: '丸(まる)い', かえても: '変(か)えても', すすまなく: '進(すす)まなく' });
