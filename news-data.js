@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v122', d: [2026, 12, 18], icon: '🔍', link: 'practice.html',
+      title: 'New "More" screen + new home card', titleJa: 'あたらしい「くわしく」と ホーム',
+      text: 'After you answer, tap "🔍 More" next to "Next card" to open a separate screen. Switch between nuance, other ways to say it, grammar, pronunciation and patterns with the tabs at the top. The home card is new too: tap the tabs on the right to switch the whole card.',
+      textJa: 'こたえた あと、「つぎ の カード へ」の よこ の「🔍 くわしく」を タップ する と、 べつ の がめん が ひらきます。 うえ の タブ で ニュアンス・いいかえ・ぶんぽう・はつおん・かた を きりかえられます。 ホーム の カード も あたらしく なりました。 みぎ の タブ を タップ する と カード ぜんぶ が きりかわります。' },
     { id: 'v121', d: [2026, 12, 18], icon: '🎯', link: 'stats.html#can',
       title: '"Can do" list, matching pairs, tidy "More"', titleJa: '「できる こと」・ペア の もんだい・くわしく',
       text: 'New 🎯 Can do tab (tap 🔥 at the top): see what you can do with your Japanese as you finish course units. New question: tap the matching English and Japanese pairs. "🔍 More" is now closed until you tap it — open nuance, grammar, pronunciation and more one by one. Romaji on/off in Settings now works in the course too.',

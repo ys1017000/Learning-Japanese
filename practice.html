@@ -262,7 +262,9 @@
         opts.map((z, k) => '<button class="option-btn" data-mpick="' + k + '">' + esc(z.en) + '</button>').join('') + '</div>';
     } else {
       h += '<div class="feedback ' + (picked.ok ? 'correct' : 'wrong') + '" style="display:block;"><b>' + esc(picked.ok ? t('u.ok') : t('u.ng')) + '</b> ' + esc(x.en) +
-        '</div>' + noteHtml(x) + toolsHtml(x) + TIPS.moreHtml(x, f) + '<div><button class="btn" data-a="mnext" style="margin-top:0.6rem;">' + esc(t('q.next')) + '</button></div>';
+        '</div>' + noteHtml(x) + toolsHtml(x) +
+        // v122：答え の あと は「🔍 くわしく」と「つぎ へ」だけ。くわしく は べつ の 画面 で タブ ごと に 見る
+        '<div class="ex-row">' + (TIPS.moreSecs(x, f).length ? '<button class="btn btn-secondary" data-a="explain">🔍 ' + esc(t('ex.btn')) + '</button>' : '') + '<button class="btn" data-a="mnext">' + esc(t('q.next')) + '</button></div>';
     }
     box.innerHTML = h;
     if (listen && !picked && !st.played) { st.played = true; setTimeout(() => CJ.speak(f[0]), 300); }
@@ -299,7 +301,7 @@
           '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
           // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
           '<div style="text-align:left;">' + B.linksHtml(x, 6) + CJ.extLinks(ans) + '<div style="text-align:right;">' + CJ.askLink(ans[0] + ' (' + x.en + ')') + '</div></div>' +
-          TIPS.moreHtml(x, ans) +   // 🔍 くわしく：ニュアンス・言いかえ・文法・型
+          // 🔍 くわしく は ⭕／❌ の あと の シート の ボタン から（v122）
           '<div class="judge-row"><button class="btn judge-ok" data-a="ok">' + esc(t('pr.ok')) + '</button><button class="btn judge-ng" data-a="ng">' + esc(t('pr.ng')) + '</button></div></div>'
         : '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
           '<button class="btn" data-a="show" style="margin-top:0.6rem;">' + esc(t('pr.show')) + '</button>' +
@@ -398,7 +400,8 @@
     const more = st.i < st.queue.length, s0 = st;
     // 🌼 v110：下 から ふぅ の シート。記録 は いま すぐ、画面 の きりかえ は「つぎ の カード へ」を おして から
     const go = () => { if (st !== s0) return; renderDrill(); };
-    if (more) { CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], left: st.queue.length - st.i, onNext: go }); return; }
+    const ex = TIPS.moreSecs(o.x, said);   // 🔍 くわしく（シート の ボタン から べつ の 画面 へ）
+    if (more) { CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], left: st.queue.length - st.i, onNext: go, more: ex }); return; }
     const okSet = st.res.filter(r => r.ok).map(r => itemKey(r.o));
     st.hist.push({ round: st.round, said: okSet.length, total: st.res.length, okSet });
     // ひる／よる は1回目の結果を きょう の記録として残す
@@ -409,7 +412,7 @@
     const miss = st.res.length - okSet.length;
     st.phase = miss === 0 || st.round >= MAX_ROUND ? 'review' : 'roundEnd';
     if (st.phase === 'review') saveMarks();
-    CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], last: true, onNext: go });
+    CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], last: true, onNext: go, more: ex });
   }
   // 📋 その日 の ふりかえり 用：ひる／よる の カード ごと の ◎△✕ を 保存（1回目 の 点数 は そのまま）
   function saveMarks() {
@@ -452,6 +455,7 @@
     const a = b.dataset.a;
     if (a === 'pol') { const x = st.queue[st.i].x; if (x.c[0] !== x.p[0] || x.s) { st.pol = CJ.nextReg(st.pol, !!x.s, x.only); renderDrill(); CJ.autoSpeak(CJ.regForm(x, st.pol)[0]); } }
     else if (a === 'show') reveal();
+    else if (a === 'explain') { const o = st.queue[st.i]; CJ.explain(TIPS.moreSecs(o.x, CJ.regForm(o.x, st.pol))); }
     else if (a === 'mnext') { const o = st.queue[st.i]; const ok = o.firstOk != null ? o.firstOk : !!(o.mopts[st.mpick] || {}).ok; delete o.firstOk; answer(ok); }   // 🔁 もう一回 の あと も、さいしょ の 答え で 記録
     else if (a === 'retry') {   // 🔁 同じ カード を もう一回（記録 は 1回 だけ）
       resetVoice(); st.retried = true; st.shown = false; st.pol = false; st.mpick = null; st.played = false; st.noteEdit = false;

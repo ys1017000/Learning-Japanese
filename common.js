@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v121';
+  const APP_VERSION = 'v122';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1620,16 +1620,40 @@
       '<div class="fs-panel" role="dialog" aria-live="assertive" aria-label="' + esc(title) + '"><div class="fs-in">' +
       '<div class="fs-row">' + fuu(ok ? (big ? 'cheer' : 'happy') : 'oops', 78) + '<div class="fs-txt"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>' +
       (!ok && opts.say ? '<div class="fs-ans"><span><span class="ja">' + esc(opts.say) + '</span>' + (opts.sub2 ? '<small class="romaji">' + esc(opts.sub2) + '</small>' : '') + '</span><button type="button" class="fs-say" aria-label="' + esc(t('fs.listen')) + '">🔊</button></div>' : '') +
+      (opts.more && opts.more.length ? '<button type="button" class="fs-more">🔍 ' + esc(t('ex.btn')) + '</button>' : '') +
       '<button type="button" class="fs-next">' + esc(t(opts.last ? 'fs.result' : 'fs.next')) + '</button></div></div>';
     document.body.appendChild(w);
     const next = () => { if (sheetOpen !== w) return; closeSheet(true); opts.onNext && opts.onNext(); };
     w.querySelector('.fs-next').onclick = next;
     const sb = w.querySelector('.fs-say'); if (sb) sb.onclick = () => speak(opts.say);
+    const mb = w.querySelector('.fs-more'); if (mb) mb.onclick = () => explain(opts.more, opts.moreTitle);
     w.onkeydown = e => { if (e.key === 'Escape') next(); };
     sheetOpen = w;
     void w.offsetWidth; w.classList.add('show');
     setTimeout(() => { const b = w.querySelector('.fs-next'); if (b && sheetOpen === w) b.focus({ preventScroll: true }); }, 60);
     if (reduce && n) setTimeout(() => { const c = w.querySelector('.fs-conf'); if (c) c.remove(); }, 1400);
+  }
+  /* 🔍 くわしく の 画面（v122。Duolingo の「Explain My Answer」の ように）：
+     上 に ← と タイトル、その 下 に よこ ならび の タブ（🎨 ニュアンス・🔄 言いかえ・📖 文法・🗣️ 発音・🔁 型）、まん中 に なかみ、下 に「つづける」 */
+  function explain(secs, title) {
+    if (!secs || !secs.length) return;
+    const old = document.getElementById('exView'); if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'exView'; w.className = 'ex-view'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    let cur = 0;
+    const draw = () => {
+      w.innerHTML = '<div class="ex-in"><div class="ex-head"><button type="button" class="ex-back" aria-label="' + esc(t('ex.close')) + '">←</button><b>🔍 ' + esc(title || t('ex.title')) + '</b></div>' +
+        '<div class="ex-chips" role="tablist">' + secs.map((s, i) => '<button type="button" role="tab" class="ex-chip' + (i === cur ? ' on' : '') + '" data-ex="' + i + '" aria-selected="' + (i === cur) + '">' + esc(s.head) + '</button>').join('') + '</div>' +
+        '<div class="ex-card mo-' + secs[cur].id + '">' + secs[cur].body + '</div>' +
+        '<button type="button" class="btn ex-done">' + esc(t('ex.close')) + '</button></div>';
+      w.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { cur = +b.dataset.ex; draw(); }; });
+      w.querySelector('.ex-back').onclick = close; w.querySelector('.ex-done').onclick = close;
+      if (window.CJ && CJ.wordTap) CJ.wordTap(w);
+    };
+    const close = () => { w.classList.remove('show'); setTimeout(() => w.remove(), 180); };
+    w.onkeydown = e => { if (e.key === 'Escape') close(); };
+    draw(); document.body.appendChild(w); void w.offsetWidth; w.classList.add('show');
+    setTimeout(() => { const b = w.querySelector('.ex-chip.on'); if (b) b.focus({ preventScroll: true }); }, 60);
   }
   function closeSheet(anim) {
     const w = sheetOpen || document.getElementById('fuuSheet'); sheetOpen = null; if (!w) return;
@@ -1658,7 +1682,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    courseRec, courseSave, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 

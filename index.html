@@ -18,27 +18,20 @@
 <main class="container">
   <div id="homeNews"></div>
   <!-- v120：ホーム の まん中 は タブ で きりかえる 1まい の カード（📚 コース ／ 🔥 きょう ／ 🍵 カルチャー ／ 🎯 じゆう に れんしゅう） -->
+  <!-- v122：ホーム の まん中 は 1まい の カード。みぎ の タブ を タップ する と なかみ ぜんぶ が きりかわる（📚 コース ／ 🔥 きょう ／ 🍵 ぶんか ／ 🎯 れんしゅう ／ ⚙️） -->
   <div class="hub" id="hub">
-    <div class="card hub-main">
-      <div class="fuu-hello" id="fuuHello" aria-live="polite"></div>
+    <div class="hub-main">
       <div class="hub-panel" data-pane="course" id="homeStart"></div>
-      <div class="hub-panel" data-pane="today" hidden>
-        <h2 data-i18n="home.today"></h2>
-        <p class="muted" style="margin-bottom:0.4rem;" data-i18n="home.todayDesc"></p><div id="homeLv" style="margin-bottom:0.6rem;"></div>
-        <div id="homeSlots"></div>
-      </div>
-      <div class="hub-panel home-cult" data-pane="cult" id="homeCult" hidden></div>
-      <div class="hub-panel home-nav" data-pane="free" id="homeNav" hidden>
-        <h2 data-i18n="nav.pick"></h2>
-        <div id="homeCats"></div>
-      </div>
+      <div class="hub-panel" data-pane="today" id="homeToday" hidden></div>
+      <div class="hub-panel" data-pane="cult" id="homeCult" hidden></div>
+      <div class="hub-panel" data-pane="free" id="homeFree" hidden></div>
     </div>
     <div class="hub-tabs" role="tablist" aria-label="Home">
-      <button type="button" role="tab" class="hub-tab" data-tab="course"><span>📚</span><small data-i18n="hub.course"></small></button>
-      <button type="button" role="tab" class="hub-tab" data-tab="today"><span>🔥</span><small data-i18n="hub.today"></small></button>
-      <button type="button" role="tab" class="hub-tab" data-tab="cult"><span>🍵</span><small data-i18n="hub.cult"></small></button>
-      <button type="button" role="tab" class="hub-tab" data-tab="free"><span>🎯</span><small data-i18n="hub.free"></small></button>
-      <a class="hub-tab hub-gear" href="settings.html" aria-label="Settings"><span>⚙️</span></a>
+      <button type="button" role="tab" class="hub-tab" data-tab="course" style="--tc:#a78bfa"><span>📚</span><small data-i18n="hub.course"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="today" style="--tc:#f59e0b"><span>🔥</span><small data-i18n="hub.today"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="cult" style="--tc:#34d399"><span>🍵</span><small data-i18n="hub.cult"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="free" style="--tc:#60a5fa"><span>🎯</span><small data-i18n="hub.free"></small></button>
+      <a class="hub-tab hub-gear" href="settings.html" aria-label="Settings" style="--tc:#94a3b8"><span>⚙️</span></a>
     </div>
   </div>
   <div id="homeLvUp"></div>
@@ -68,13 +61,29 @@
 (function () {
   const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   // 🧭 カテゴリ → 練習（☰ メニュー と 同じ 分け方）
-  $('homeCats').innerHTML = CJ.navCatsHtml(''); CJ.navOneOpen($('homeCats')); CJ.applyI18n && CJ.applyI18n();
 
+  // v122：タブ ごと の なかみ は おなじ かたち ― 大きい ふぅ（＋ ひとこと）、タイトル、せつめい、リング、大きい ボタン
+  const R = 34, L2 = 2 * Math.PI * R;
+  const ring = (pct, label) => '<svg class="hub-ring" viewBox="0 0 80 80" aria-label="' + esc(label || pct + '%') + '"><circle cx="40" cy="40" r="' + R + '" class="hub-ring-bg"/>' +
+    '<circle cx="40" cy="40" r="' + R + '" class="hub-ring-fg" stroke-dasharray="' + (L2 * Math.max(0, Math.min(100, pct)) / 100).toFixed(1) + ' ' + L2.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+    '<text x="40" y="45" text-anchor="middle">' + esc(label || pct + '%') + '</text></svg>';
+  function heroHtml(o) {
+    return '<div class="hub-fuu">' + CJ.fuu(o.face || 'normal', 112) + (o.say ? '<div class="hub-say">' + o.say + '</div>' : '') + '</div>' +
+      (o.sub ? '<div class="hub-sub">' + o.sub + '</div>' : '') +
+      '<div class="hub-row"><div class="hub-txt"><h2 class="hub-title">' + o.title + '</h2>' + (o.desc ? '<p class="muted hub-desc">' + o.desc + '</p>' : '') + '</div>' + (o.ring != null ? ring(o.ring, o.ringLabel) : '') + '</div>' +
+      (o.btn || '') + (o.extra || '');
+  }
   // きょう の れんしゅう（ひる／よる）の状況
   function renderToday() {
-    const v = CJ.getData().daily[CJ.dateKey()] || {};
+    const v = CJ.getData().daily[CJ.dateKey()] || {}, h = new Date().getHours();
+    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s)), n = (lunch ? 1 : 0) + (night ? 1 : 0);
+    const nextSl = !lunch ? 'lunch' : !night ? 'night' : null;
+    $('homeToday').innerHTML = heroHtml({ face: n === 2 ? 'cheer' : 'normal', say: helloMsg(),
+      sub: (lunch ? '✅' : '☀️') + ' ' + esc(t('slot.lunch')) + ' · ' + (night ? '✅' : '🌙') + ' ' + esc(t('slot.night')),
+      title: esc(t('home.today')), desc: esc(t('home.todayDesc')), ring: n * 50, ringLabel: n + '/2',
+      btn: '<a class="btn hub-btn" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">' + (nextSl ? '▶ ' + esc(t('slot.' + nextSl)) : '🎉 ' + esc(t('fh.done'))) + '</a>',
+      extra: '<details class="hub-more"><summary>' + esc(t('hub.path')) + '</summary><div id="homeLv" style="margin:0.5rem 0;"></div><div id="homeSlots"></div></details>' });
     $('homeLv').innerHTML = CJ.levelPickHtml();
-    // v110：ひる → よる → ゴール を 道 で つないだ「みちのり」。タップ で きょう の れんしゅう の その わく へ
     $('homeSlots').innerHTML = CJ.roadPath(CJ.dayPathNodes(v, true, k => 'practice.html' + (k === 'goal' ? '' : '#sl-' + k)));
   }
   // 🆕 まだ 見て いない おしらせ（news-data.js）。タップ で news.html、✕ で 見た こと に する
@@ -98,25 +107,24 @@
     let step = 7; while (list.length % step === 0 || step % list.length === 0) step++;   // いろいろ な タブ から じゅんばん に
     const x = list[((day * step) % list.length + list.length) % list.length], o = x.o, ja = CJ.lang() === 'ja';
     const name = o.title ? esc(CJ.tx(o, 'title')) : '<span class="ja">' + CJ.jaHtml(o.ja || o.w) + '</span>' + (ja ? '' : ' <span class="muted" style="font-weight:400;">· ' + esc(o.en) + '</span>');
-    box.innerHTML = '<h2>' + esc(t('home.cult')) + '</h2>' +
-      '<div class="home-cult-tab">' + esc(t(TAB[x.tab])) + '</div>' +
-      '<div class="home-cult-name">' + o.icon + ' ' + name + '</div>' +
-      '<p class="home-cult-hito">' + (ja ? CJ.tapText(o.hitoJa) : esc(o.hito)) + '</p>' +
-      '<a class="btn btn-secondary" href="manners.html?open=' + encodeURIComponent(o.id) + '">' + esc(t('home.cultMore')) + '</a>';
+    box.innerHTML = heroHtml({ face: 'happy', sub: esc(t(TAB[x.tab])), title: esc(t('home.cult')),
+      desc: '<span class="home-cult-name">' + o.icon + ' ' + name + '</span><br>' + (ja ? CJ.tapText(o.hitoJa) : esc(o.hito)),
+      btn: '<a class="btn hub-btn" href="manners.html?open=' + encodeURIComponent(o.id) + '">📖 ' + esc(t('home.cultMore')) + '</a>' });
   }
   // 🌼 ふぅ の お出迎え（v109）：じかん の あいさつ ＋ きょう の れんしゅう の ようす ＋ 連続 の ふしめ ＋ 夜 は ねむい かお
-  function renderHello() {
-    const box = $('fuuHello'); if (!box) return;
+  function helloMsg() {
     const h = new Date().getHours(), d = CJ.getData(), v = d.daily[CJ.dateKey()] || {};
     const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s));
     const sl = h < 16 ? 'lunch' : 'night', slDone = sl === 'lunch' ? lunch : night;
-    let face = 'normal', msg = esc(t(h < 5 ? 'fh.late' : h < 11 ? 'fh.morning' : h < 18 ? 'fh.day' : 'fh.evening'));
-    if (lunch && night) { face = 'cheer'; msg += '<br>' + esc(t('fh.done')); }
+    let msg = esc(t(h < 5 ? 'fh.late' : h < 11 ? 'fh.morning' : h < 18 ? 'fh.day' : 'fh.evening'));
+    if (lunch && night) msg += '<br>' + esc(t('fh.done'));
     else if (!slDone && h >= 5) msg += '<br>' + esc(t('fh.left', { s: t('slot.' + sl) }));
-    const n = CJ.streakInfo(d.history).n;
-    if (face !== 'cheer' && n >= 3 && n % 7 === 0) { face = 'cheer'; msg += '<br>' + t('fh.streak', { n }); }
-    if (face === 'normal' && (h >= 23 || h < 5)) { face = 'sleepy'; msg += '<br>' + esc(t('fh.sleep')); }
-    box.innerHTML = CJ.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
+    return msg;
+  }
+  // 🎯 じゆう に れんしゅう：カテゴリ（☰ メニュー と おなじ）
+  function renderFree() {
+    $('homeFree').innerHTML = heroHtml({ face: 'happy', title: esc(t('nav.pick')), desc: esc(t('hub.freeDesc')), extra: '<div id="homeCats" class="home-nav"></div>' });
+    $('homeCats').innerHTML = CJ.navCatsHtml(''); CJ.navOneOpen($('homeCats')); CJ.applyI18n && CJ.applyI18n();
   }
   // 🌱 はじめの一歩（v116）：おわる まで ホーム の 上 に。おわったら「N5 に する？」、N5 など の 8わり で「つぎ の レベル へ？」
   // 📚 コース（v117）：ホーム の いちばん 上。🌱 はじめの一歩 は コース の 中 に まとめた
@@ -130,12 +138,8 @@
       let next = null;
       C.UNITS.some(u => { const l = u.lessons.find(x => !x.opt && !r[u.id + '.' + x.id]); if (l) { next = [u, l]; return true; } if (!r[u.id + '.t']) { next = [u, null]; return true; } return false; });
       const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = Math.round(done / all * 100);
-      const R = 34, L2 = 2 * Math.PI * R;
-      box.innerHTML = '<div class="hub-hero"><div class="hub-txt"><div class="hub-sub">⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })) + '</div>' +
-        '<h2 class="hub-title">📚 ' + esc(t('co.title')) + '</h2>' +
-        '<p class="muted hub-desc">' + esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')) + '</p></div>' +
-        '<svg class="hub-ring" viewBox="0 0 80 80" aria-label="' + pct + '%"><circle cx="40" cy="40" r="' + R + '" class="hub-ring-bg"/><circle cx="40" cy="40" r="' + R + '" class="hub-ring-fg" stroke-dasharray="' + (L2 * pct / 100).toFixed(1) + ' ' + L2.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
-        '<text x="40" y="45" text-anchor="middle">' + pct + '%</text></svg></div>' +
+      box.innerHTML = heroHtml({ face: done ? 'cheer' : 'happy', say: helloMsg(), sub: '⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })), title: '📚 ' + esc(t('co.title')),
+        desc: esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')), ring: pct }) +
         '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>';
       $('homeLvUp').innerHTML = CJ.levelUpHtml();
       return;
@@ -156,7 +160,7 @@
     $('hub').dataset.tab = tb;
   }
   document.querySelector('.hub-tabs').addEventListener('click', e => { const b = e.target.closest('.hub-tab[data-tab]'); if (!b) return; CJ.setPref('homeTab', b.dataset.tab); setTab(b.dataset.tab); });
-  function renderAll() { renderNews(); renderHello(); renderStart(); renderToday(); renderCult(); setTab(CJ.getPrefs().homeTab); }
+  function renderAll() { renderNews(); renderStart(); renderToday(); renderCult(); renderFree(); setTab(CJ.getPrefs().homeTab); }
   document.addEventListener('cj:lang', renderAll);
   document.addEventListener('cj:level', renderAll);
   renderAll();

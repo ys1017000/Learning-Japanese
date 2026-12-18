@@ -112,7 +112,8 @@
       (k[7] ? '<a class="mo-link" href="pattern.html">' + esc(CJ.t('mo.toPat')) + '</a>' : '');
   }
   // x：文 の 倉庫 の item、f：いま 見せて いる 言い方 [かな, ローマ字, 漢字]
-  function moreHtml(x, f) {
+  function moreSecs(x, f) { return moreHtml(x, f, true); }   // v122：「🔍 くわしく」の 画面 用（[{id, head, body}]）
+  function moreHtml(x, f, asList) {
     if (!window.CJ) return '';
     const esc = CJ.esc, t = CJ.t, T = window.CJ_TIPS, ja = CJ.lang() === 'ja', form = f || x.c;
     if (openKey !== (x.key || x.c[0])) { openSec.clear(); openKey = x.key || x.c[0]; }
@@ -127,10 +128,20 @@
     const rs = T.grammarFor([x.c && x.c[0], x.p && x.p[0]]);
     // 🔁 型
     const k = kataFor(form[0]) || kataFor(x.c[0]);
+    const grBody = rs.length ? rs.map(r => '<div class="mo-gr-item"><b>' + esc(ja ? CJ.jaText(r[5]) : r[2]) + '</b><div>' + esc(ja ? CJ.jaText(r[6]) : r[3]) + (r[4] ? ' <a href="grammar.html?g=' + r[4] + '">' + esc(t('ct.more')) + ' →</a>' : '') + '</div></div>').join('') : '';
+    const secs = [];
+    const add = (id, head, sub, body) => { if (body) secs.push({ id, head, sub, body }); };
+    add('nu', t('mo.nu'), '', nuHtml);
+    add('alt', t('mo.alt'), '', alt);
+    add('gr', t('mo.gr'), '', grBody);
+    add('pr', t('mo.pr'), '', '<div class="mo-pr-r">' + esc(form[1] || '') + '</div><div>' + CJ.sayBtns(form[0]) + '</div><div class="muted mo-pr-tip">' + esc(t('mo.prTip')) + '</div>' +
+      '<a class="mo-link" target="_blank" rel="noopener" href="https://youglish.com/pronounce/' + encodeURIComponent(CJ.plain(form[2] || form[0])) + '/japanese">🎧 YouGlish ↗</a>');
+    add('kata', t('mo.kata'), '', k ? kataHtml(k, rs.some(r => r[0] === SAME[k[0]])) : '');
+    if (asList) return secs;
     const body =
       sec('nu', 'mo-nu', t('mo.nu'), '', nuHtml) +
       sec('alt', 'mo-alt', t('mo.alt'), sw.length ? '<span class="ja">' + esc(sw.map(s => s.w).join('・')) + '</span>' : '', alt) +
-      sec('gr', 'mo-gr', t('mo.gr'), rs.length ? esc(rs.map(r => ja ? CJ.jaText(r[5]).split(' ＝')[0] : r[2].split(' = ')[0]).join('・')) : '', rs.length ? rs.map(r => '<div class="mo-gr-item"><b>' + esc(ja ? CJ.jaText(r[5]) : r[2]) + '</b><div>' + esc(ja ? CJ.jaText(r[6]) : r[3]) + (r[4] ? ' <a href="grammar.html?g=' + r[4] + '">' + esc(t('ct.more')) + ' →</a>' : '') + '</div></div>').join('') : '') +
+      sec('gr', 'mo-gr', t('mo.gr'), rs.length ? esc(rs.map(r => ja ? CJ.jaText(r[5]).split(' ＝')[0] : r[2].split(' = ')[0]).join('・')) : '', grBody) +
       // 🗣️ はつおん：ローマ字・ふつう／ゆっくり・YouGlish
       sec('pr', 'mo-pr', t('mo.pr'), '<span class="romaji">' + esc(form[1] || '') + '</span>', '<div class="mo-pr-r">' + esc(form[1] || '') + '</div><div>' + CJ.sayBtns(form[0]) + '</div><div class="muted mo-pr-tip">' + esc(t('mo.prTip')) + '</div>' +
         '<a class="mo-link" target="_blank" rel="noopener" href="https://youglish.com/pronounce/' + encodeURIComponent(CJ.plain(form[2] || form[0])) + '/japanese">🎧 YouGlish ↗</a>') +
@@ -139,5 +150,5 @@
     return '<details class="mo-wrap" data-mo="more"' + (openSec.has('more') ? ' open' : '') + '><summary><b>' + esc(t('mo.title')) + '</b> <span class="mo-sub">' + esc(t('mo.subs')) + '</span></summary>' + body + '</details>';
   }
 
-  window.CJ_TIPS = Object.assign(window.CJ_TIPS || {}, { KATA, kataFor, moreHtml });
+  window.CJ_TIPS = Object.assign(window.CJ_TIPS || {}, { KATA, kataFor, moreHtml, moreSecs });
 })();

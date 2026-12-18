@@ -1277,3 +1277,52 @@ body.dk .toast { border-radius: 14px; }
 .can-row.next .can-dot { filter: none; opacity: 1; border-color: #7cc4fa; box-shadow: 0 0 0 4px rgba(124,196,250,0.2); }
 .can-row.next b { color: var(--text); }
 .co-canlink { display: inline-block; margin-top: 0.5rem; text-decoration: none; }
+
+/* ===== v122：🔍 くわしく の 画面（シート の 上 に 出る） ===== */
+.fs-more { width: 100%; margin-bottom: 0.55rem; padding: 0.8rem; border-radius: 999px; border: 2px solid rgba(255,255,255,0.45); background: transparent; color: #fff; font: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; }
+.ex-view { position: fixed; inset: 0; z-index: 10050; background: var(--dk-panel, #1f0f47); background-image: var(--grad); display: flex; justify-content: center; opacity: 0; transform: translateY(16px); transition: opacity .18s, transform .18s; }
+.ex-view.show { opacity: 1; transform: none; }
+.ex-in { width: 100%; max-width: 640px; display: flex; flex-direction: column; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); gap: 0.8rem; }
+.ex-head { display: flex; align-items: center; gap: 0.8rem; font-size: 1.2rem; }
+.ex-back { background: none; border: none; color: var(--text); font-size: 1.6rem; cursor: pointer; padding: 0.2rem 0.4rem; }
+.ex-chips { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; scrollbar-width: none; }
+.ex-chips::-webkit-scrollbar { display: none; }
+.ex-chip { flex: 0 0 auto; border: 2px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text-muted); border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+.ex-chip.on { border-color: #7cc4fa; color: #7cc4fa; background: rgba(124,196,250,0.12); }
+.ex-card { flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 18px; padding: 1rem; background: rgba(255,255,255,0.04); line-height: 1.65; }
+.ex-card .mo-line { margin-bottom: 0.5rem; }
+.ex-done { flex: 0 0 auto; }
+.ex-row { display: flex; gap: 0.6rem; margin-top: 0.7rem; }
+.ex-row .btn { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .ex-view { transition: none; transform: none; } }
+
+/* ===== v122：ホーム の カード（フォルダー の よう に、みぎ の タブ が カード に くっつく） ===== */
+.hub { gap: 0; --hub-c: #a78bfa; }
+.hub[data-tab="today"] { --hub-c: #f59e0b; }
+.hub[data-tab="cult"] { --hub-c: #34d399; }
+.hub[data-tab="free"] { --hub-c: #60a5fa; }
+.hub-main, .card.hub-main { margin: 0; border-radius: 26px 0 26px 26px; border: none; padding: 1.1rem 1rem 1.2rem; background: var(--dk-surface2, #2c1b5c);
+  background-image: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--hub-c) 22%, transparent), transparent 70%); box-shadow: 0 10px 30px rgba(0,0,0,0.3); min-height: 470px; }
+.hub-tabs { width: 64px; flex: 0 0 64px; padding-top: 0; }
+.hub-tab { border: none; margin: 0 0 6px; min-height: 76px; border-radius: 0 22px 22px 0; background: color-mix(in srgb, var(--tc) 14%, rgba(0,0,0,0.25)); }
+.hub-tab span { font-size: 1.7rem; filter: none; opacity: 0.85; }
+.hub-tab small { color: color-mix(in srgb, var(--tc) 80%, #fff); opacity: 0.85; }
+.hub-tab.on { background: var(--dk-surface2, #2c1b5c); margin-left: 0; box-shadow: none; position: relative; }
+.hub-tab.on span { transform: scale(1.08); opacity: 1; }
+.hub-tab.on small { color: var(--text); opacity: 1; }
+.hub-gear { min-height: 60px; }
+.hub-fuu { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.2rem 0 0.6rem; min-height: 120px; }
+.hub-fuu .fuu { animation: fuuBob 1.8s ease-in-out infinite alternate; }
+.hub-say { background: var(--dk-panel, #1f0f47); border: 2px solid #2e9e5b; border-radius: 16px; padding: 0.55rem 0.7rem; font-size: 0.85rem; font-weight: 700; line-height: 1.45; max-width: 58%; }
+.hub-sub { font-size: 0.82rem; font-weight: 800; color: color-mix(in srgb, var(--hub-c) 75%, #fff); }
+.hub-row { display: flex; align-items: center; gap: 0.8rem; margin: 0.15rem 0 1rem; }
+.hub-txt { flex: 1; min-width: 0; }
+.card .hub-title, .hub-title { font-size: 1.5rem; margin: 0.1rem 0 0.25rem; }
+.hub-desc { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.hub-ring-fg { stroke: var(--hub-c); }
+.hub-btn { display: block; text-align: center; font-size: 1.15rem; padding: 0.95rem; background: var(--hub-c) !important; color: #120a2a !important; box-shadow: 0 6px 0 color-mix(in srgb, var(--hub-c) 55%, #000) !important; }
+.hub-more { margin-top: 0.9rem; }
+.hub-more > summary { cursor: pointer; font-weight: 800; color: var(--text-muted); font-size: 0.9rem; }
+.hub .home-nav { margin-top: 0.4rem; }
+.hub .home-cult-name { font-weight: 800; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .hub-fuu .fuu { animation: none; } }
