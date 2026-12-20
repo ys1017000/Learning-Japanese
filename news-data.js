@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v133', d: [2026, 12, 21], icon: '🍵', link: 'manners.html',
+      title: 'New look and a bigger culture section',
+      titleJa: 'あたらしい みため と ぶんか の ページ',
+      text: 'New 3D icons, easier settings and choice panels, and furigana above kanji. The culture page now has 9 topics with background stories (history, work, dating and more).',
+      textJa: 'あたらしい アイコン、 つかいやすい せってい と えらぶ がめん、 {漢字|かんじ} の {上|うえ} の ふりがな。 ぶんか の ページ は 9つ の テーマ に なり、 「なぜ こう なった？」の せつめい も ふえました。' },
     { id: 'v132', d: [2026, 12, 18], icon: '⚠️', link: 'strong.html',
       title: 'New in Culture: Words to know (never use)', titleJa: 'ぶんか に「しって おく ことば（つかわない）」',
       text: 'Insults and sexual-harassment words you may hear — with how strong they are and what they really mean, plus phrases to protect yourself (やめてください, 痴漢です!). Only to understand, never to use. Find it in 🍵 Culture → Know Japan.',

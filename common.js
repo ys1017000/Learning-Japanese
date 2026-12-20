@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132';
+  const APP_VERSION = 'v133';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -30,9 +30,25 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'ja', jaStyle: 'kanji', jaLevel: 'ruby', langPicked: false, langInitV: 1, readKanji: true, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky', 'night'];
-  function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
+  function getPrefs() {
+    try {
+      const raw = JSON.parse(safeGet(KEY_PREFS)) || {};
+      const p = Object.assign({}, DEFAULT_PREFS, raw);
+      // v133：はじめて開く人だけ 日本語（漢字＋ふりがな）で始まる。
+      // v132 までに使っていた人は、言語・漢字の表示を そのまま にする（当時のさいしょの値で うめる）。
+      if (Object.keys(raw).length && raw.langInitV !== 1) {
+        p.lang = raw.lang === 'ja' ? 'ja' : 'en';
+        p.jaStyle = raw.jaStyle === 'kanji' ? 'kanji' : 'kana';
+        p.readKanji = raw.readKanji === true;
+        if (!['kana', 'ruby', 'kanji'].includes(raw.jaLevel)) p.jaLevel = p.readKanji ? 'ruby' : 'kana';
+        p.langPicked = true; p.langInitV = 1;
+        safeSet(KEY_PREFS, JSON.stringify(p));
+      }
+      return p;
+    } catch (e) { return Object.assign({}, DEFAULT_PREFS); }
+  }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
   // ローマ字の表示/非表示は body のクラスで切り替える（.romaji を隠す）
   function applyPrefs() {
@@ -55,7 +71,7 @@
   function drillSecs() { const n = Number(getPrefs().drillSecs); return [3, 5, 8].includes(n) ? n : 5; }
 
   /* ---------- 画面の言語（英語 / 日本語） ---------- */
-  function lang() { return getPrefs().lang === 'ja' ? 'ja' : 'en'; }
+  function lang() { const p = getPrefs(); return p.lang === 'ja' || (p.lang === 'en' && !p.langPicked && (p.jaStyle === 'kanji' || ['ruby', 'kanji'].includes(p.jaLevel))) ? 'ja' : 'en'; }
   // 日本語 の 書き方：'kana'（ぜんぶ ひらがな）／ 'kanji'（今日(きょう)の練習(れんしゅう) の ように 漢字 ＋ 読み）
   const jaStyle = () => getPrefs().jaStyle === 'kanji' ? 'kanji' : 'kana';
   // {漢字|よみ}：同じ よみ で 意味 が ちがう ことば（はな＝花／鼻 など）は 文 の 中 に 直接 書く（v101）
@@ -66,7 +82,7 @@
     // HTML の タグ の 中 は さわらない。ことば は スペース と 句読点 で 区切る
     return String(str).split(/(<[^>]*>)/).map(part => {
       if (part.startsWith('<')) return part;
-      const s = part.split(/([ 、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => JK[w] || w).join('');
+      const s = part.split(/(\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => JK[w] || w).join('');
       // 日本語 どうし の あいだ の スペース を 消す（英語・数字 の まわり は のこす）
       return s.replace(/([぀-ヿ一-鿿々ー、。！？「」（）・〜)])[ ]+(?=[぀-ヿ一-鿿々ー、。！？「」（）・〜])/g, '$1');
     }).join('')
@@ -76,11 +92,11 @@
   }
   // 「漢字だけ」（jaLevel = 'kanji'）の とき は、画面 の ことば も 漢字(よみ) の (よみ) を つけない（v113）
   const noYomi = s => String(s).replace(/([一-鿿々〆ヶ])\(([぀-ゟー]+)\)/g, '$1');
-  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? (jaLevel() === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
+  function jaText(s) { const level = jaLevel(); const useKanji = level !== 'kana'; return lang() === 'ja' && useKanji ? (level === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
   // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
   function jaMarkup(s) {
     const JK = window.CJ_JK || {};
-    return String(s || '').split(/(\{[^{}]+\}|[ 、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => (w && JK[w]) ? JK[w].replace(/([一-鿿々〆ヶ]+)\(([^)]+)\)/g, '{$1|$2}') : w).join('');
+    return String(s || '').split(/(\{[^{}]+\}|\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => (w && JK[w]) ? JK[w].replace(/([一-鿿々〆ヶ]+)\(([^)]+)\)/g, '{$1|$2}') : w).join('');
   }
   // 長い せつめい を、ことば を タップ できる 日本語 で（ひらがな／ふりがな／漢字 は 日本語 の 見せ方 の 設定 で）
   const tapText = s => '<span class="ja">' + jaTapMarkup(jaMarkup(s)) + '</span>';
@@ -113,7 +129,8 @@
     // 🌐 で ひらがな／漢字 を 選んだら、日本語 の 文（カード・クイズ など）の 見せ方（jaLevel）も そろえる（v73）
     if (l === 'jk') { setPref('jaStyle', 'kanji'); setPref('lang', 'ja'); if (jaLevel() === 'kana') { setPref('jaLevel', 'ruby'); setPref('readKanji', true); } }
     else if (l === 'ja') { setPref('jaStyle', 'kana'); setPref('lang', 'ja'); setPref('jaLevel', 'kana'); setPref('readKanji', false); }
-    else setPref('lang', 'en');
+    else { setPref('lang', 'en'); setPref('jaStyle', 'kana'); setPref('jaLevel', 'kana'); setPref('readKanji', false); }
+    setPref('langPicked', true);
     applyI18n(); updateStreakBadge(); syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
     document.dispatchEvent(new CustomEvent('cj:lang'));   // 各ページはこれを受けて、動きのある部分を描き直す
@@ -1107,7 +1124,7 @@
      「漢字＋ふりがな」「漢字だけ」の とき、ページ の 中 の ひらがな の ことば（表・ヒント・説明 など）を
      CJ_JK（ふりがな表）で 漢字 に する。スペース・句読点 で 区切った ことば が 表 に ある とき だけ。
      ひらがな に もどす とき は data-orig の 元 の 文 に もどす */
-  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.no-kj,[data-no-kj],[data-i18n],[contenteditable],.jl-seg,#langBtn';
+  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.cj-ui-ruby,.no-kj,[data-no-kj],[data-i18n],[contenteditable],.jl-seg,#langBtn';
   function kjMarkup(text) {
     const JK = window.CJ_JK || {};
     let changed = false;
@@ -1159,6 +1176,69 @@
     kjObs.observe(root, { childList: true, subtree: true });
     document.addEventListener('cj:kanji', () => setTimeout(kjReset, 0));
   }
+  // UI の「漢字(よみ)」は文字列のまま保持し、表示時だけ本物のルビにする。
+  // select、入力欄、読みを問う問題、すでにルビのある文は書き換えない。
+  const UI_RUBY_SKIP = 'script,style,textarea,input,select,option,ruby,rt,rp,.cj-ui-ruby,.romaji,.cj-symbol,[contenteditable],.no-kj,[data-no-ruby]';
+  const UI_YOMI = /([一-鿿々〆ヵヶ]+)\(([ぁ-ゖー]+)\)/g;
+  function uiRubyPaint(span, level) {
+    const base = span.dataset.base, reading = span.dataset.reading;
+    if (span.dataset.level === level) return;
+    span.dataset.level = level;
+    if (level !== 'ruby') { span.textContent = level === 'kana' ? reading : base; return; }
+    const rubyEl = document.createElement('ruby'), rt = document.createElement('rt');
+    rubyEl.appendChild(document.createTextNode(base));
+    rt.textContent = reading; rubyEl.appendChild(rt);
+    span.replaceChildren(rubyEl);
+  }
+  function uiRubyNode(node, level) {
+    const el = node.parentElement;
+    if (!el || !node.isConnected || el.closest(UI_RUBY_SKIP)) return;
+    const guard = el.closest('[data-no-kj]');
+    if (guard && !el.closest('.pref-settings,.pref-picker,.study-pick-trigger') && !el.closest('.q-text,.feedback')) return;
+    const value = node.data;
+    if (!value || !value.includes('(')) return;
+    const matches = Array.from(value.matchAll(UI_YOMI));
+    if (!matches.length) return;
+    const frag = document.createDocumentFragment(); let end = 0;
+    for (const m of matches) {
+      if (m.index > end) frag.appendChild(document.createTextNode(value.slice(end, m.index)));
+      const span = document.createElement('span');
+      span.className = 'cj-ui-ruby'; span.dataset.base = m[1]; span.dataset.reading = m[2];
+      uiRubyPaint(span, level); frag.appendChild(span);
+      end = m.index + m[0].length;
+    }
+    if (end < value.length) frag.appendChild(document.createTextNode(value.slice(end)));
+    node.replaceWith(frag);
+  }
+  function uiRubyScan(root, level) {
+    if (!root || !root.isConnected) return;
+    if (root.nodeType === 3) return uiRubyNode(root, level);
+    if (root.nodeType !== 1 || root.closest(UI_RUBY_SKIP)) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    let n; while ((n = walk.nextNode())) nodes.push(n);
+    nodes.forEach(n => uiRubyNode(n, level));
+  }
+  function uiRubyStart() {
+    if (!document.body || !window.MutationObserver) return;
+    const redraw = () => {
+      if (lang() !== 'ja') return;
+      const level = jaLevel();
+      document.querySelectorAll('.cj-ui-ruby').forEach(s => uiRubyPaint(s, level));
+      uiRubyScan(document.body, level);
+    };
+    redraw();
+    const obs = new MutationObserver(records => {
+      if (lang() !== 'ja') return;
+      const level = jaLevel();
+      records.forEach(r => {
+        if (r.type === 'characterData') uiRubyNode(r.target, level);
+        else r.addedNodes.forEach(n => uiRubyScan(n, level));
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('cj:kanji', () => queueMicrotask(redraw));
+    document.addEventListener('cj:lang', () => queueMicrotask(redraw));
+  }
   function plain(s) { return String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1'); }
   // 「かんじ で みる」：どのページでも同じ設定（readKanji）。オンなら漢字＋ふりがな、オフならひらがな
   /* 日本語 の 見せ方 を 3段階 で（どのページ でも 同じ 設定 jaLevel）：
@@ -1183,9 +1263,11 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-jl]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana'); syncLevelSegs();
+    setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana');
+    if (lang() === 'ja') setPref('jaStyle', b.dataset.jl === 'kana' ? 'kana' : 'kanji');
+    syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
-    if (lang() === 'ja' && jaStyle() === 'kanji') applyI18n();   // 画面 の ことば の (よみ) も つけ／はずし
+    if (lang() === 'ja') { applyI18n(); updateStreakBadge(); }   // 画面 の ことば の (よみ) も つけ／はずし
   }, true);
   function syncKanjiToggles() { upgradeToggles(); syncLevelSegs(); }
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('[data-kanji-toggle]')) upgradeToggles(); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -1486,9 +1568,9 @@
   // 📚 レベル を その場 で えらぶ プルダウン（ホーム 用。v93）。えらぶ と 'cj:level' を 出す
   function levelPickHtml() {
     const cur = studyLevel();
-    return '<label class="lv-pick"><span class="lv-pick-h">📚 ' + esc(t('set.level').replace(/^\S+\s/, '')) + '</span><select class="pick" data-lv-pick>' +
+    return '<div class="lv-pick"><span class="lv-pick-h">📚 ' + esc(t('set.level').replace(/^\S+\s/, '')) + '</span><select class="pick" data-lv-pick aria-label="' + esc(t('set.level')) + '">' +
       '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + esc(t('lv.all')) + '</option>' +
-      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></label>' +
+      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></div>' +
       (cur === 'all' ? '' : '<label class="lv-mix"><input type="checkbox" data-lv-mix' + (getPrefs().lvMix === true ? ' checked' : '') + '> ' + esc(t('lv.mix')) + '</label>');
   }
   document.addEventListener('change', e => {
@@ -1707,6 +1789,222 @@
   }
   function drillFocus(on) { document.body.classList.toggle('drill-focus', !!on); if (!on) closeSheet(false); }
 
+  /* 姉妹アプリ共通の立体アイコン ＋ 日本語学習専用12種。
+     教材や正誤、進捗の星、ふぅ、各ボタンの動作には触れない。
+     画像の読込が成功したときだけ絵文字を隠す。 */
+  const UI_SHEETS = {
+    core: ['pattern','instant','listen','grammar','preposition','stats','trophy','fire'],
+    extra: ['settings','mic','write','review','roadmap','cards','search','goal','calendar','diary','message','conversation','translate','roleplay','timer','star'],
+    tools: ['books','add','palette','puzzle','shuffle','rescue','chunk','simplify','question','article','japanese','checklist','thought','speaker','play','pin'],
+    japanese: ['culture','kanji','kana','particles','manners','holidays','events','japan-map','vocabulary','register','guide','caution']
+  };
+  const UI_KIND = Object.create(null);
+  Object.entries(UI_SHEETS).forEach(([sheet, names]) => names.forEach(name => { UI_KIND[name] = sheet; }));
+  const UI_EMOJI = {
+    '📚':'books','📖':'grammar','📘':'books','🎧':'listen','👂':'listen','🗣':'mic','🎙':'mic','🎤':'mic','📝':'vocabulary',
+    '✍':'kanji','🈶':'kanji','🔤':'kana','🔡':'kana','🧷':'particles','🧩':'puzzle','✏':'write','🧱':'chunk',
+    '💬':'conversation','🗨':'conversation','👥':'conversation','🔄':'register','🔁':'pattern','🔀':'shuffle',
+    '🎯':'goal','❓':'question','❔':'question','🎨':'palette','🔥':'fire','⭐':'star','🌟':'star','📊':'stats','📈':'stats','🏆':'trophy',
+    '🗺':'roadmap','🗾':'japan-map','🏠':'roadmap','⚙':'settings','🍵':'culture','🙇':'manners','🎌':'holidays',
+    '🎉':'events','💡':'guide','⚠':'caution','🌐':'translate','🃏':'cards','📜':'article','📅':'calendar','🗓':'calendar',
+    '🔍':'search','🔎':'search','✉':'message','💾':'diary','▶':'play','🔊':'speaker','🔉':'speaker','⚡':'instant','🆕':'article',
+    '➕':'add','⏱':'timer','⏰':'timer'
+  };
+  const UI_KEYS = Object.keys(UI_EMOJI).sort((a,b) => b.length-a.length);
+  const UI_PAGES = {
+    'index.html':'roadmap','course.html':'books','speak.html':'mic','practice.html':'fire','cards.html':'cards',
+    'switch.html':'register','pattern.html':'pattern','read.html':'article','listen.html':'listen','words.html':'vocabulary',
+    'kanji.html':'kanji','mywords.html':'conversation','grammar.html':'grammar','endings.html':'register','guide.html':'guide',
+    'basics.html':'chunk','manners.html':'manners','holidays.html':'holidays','events.html':'events','map.html':'japan-map',
+    'strong.html':'caution','settings.html':'settings','stats.html':'trophy','news.html':'article','help.html':'books','ask.html':'message','record.html':'mic'
+  };
+  const UI_QUIZ = {who:'conversation',lvmean:'books',fill:'write',nuance:'palette',endings:'register',particles:'particles',sounds:'listen',kanji:'kanji',onkun:'kana',words:'vocabulary',mistakes:'goal'};
+  const UI_TABS = {course:'books',speak:'mic',listen:'listen',gram:'grammar',free:'goal',cult:'culture'};
+  const UI_I18N = {'gr.title':'grammar','wd.title':'vocabulary','gd.title':'guide','end.title':'register','set.title':'settings','sa.stats':'stats','sa.ach':'trophy','sa.can':'goal','map.title':'japan-map','bk.title':'diary'};
+  const UI_SELECT = [
+    '.hub-tab>span','.hub-tic','.hub-title','.hub-sub','.hub-btn','.hub-btn2',
+    '.drawer-panel .di','.drawer-link>[data-i18n]','#streakBadge','#langBtn',
+    '.sa-tabs button','.sa-medal>span','.sa-bar-h>span','.sk-day i','.can-score',
+    'main h2[data-i18n]','#topBox h2','#stTop h2','.st-head h1','#saLevel h2','#modeTitle',
+    '.ex-ic','.ex-head>b','.st-ic','.co-ins-ic','.co-play','.co-mplay',
+    'button[data-say]','button[data-wsay]','button[data-ssay]','button[data-a="play"]',
+    '.mn-tabs button>span','.home-news1 a>span'
+  ].join(',');
+  function uiLinkIcon(link) {
+    if (!link) return null;
+    const href = link.getAttribute('href') || '';
+    const page = href.split(/[?#]/)[0];
+    if (page === 'quiz.html') return UI_QUIZ[new URLSearchParams(href.split('?')[1] || '').get('mode')] || 'question';
+    return UI_PAGES[page] || null;
+  }
+  function decorateUiIcon(el) {
+    if (!el.matches(UI_SELECT) || el.closest('.cj-symbol,.fuu,.wt-pop,[contenteditable]')) return;
+    const first = Array.from(el.childNodes).find(n => n.nodeType === 1 || (n.nodeType === 3 && n.data.trim()));
+    if (!first || first.nodeType !== 3) return;
+    const raw = first.data, s = raw.trimStart();
+    let prefix = UI_KEYS.find(k => s.startsWith(k) && (!s.slice(k.length).replace(/^\uFE0F/, '') || /^\s/.test(s.slice(k.length).replace(/^\uFE0F/, ''))));
+    if (!prefix) return;
+    let name = UI_EMOJI[prefix];
+    if (s[prefix.length] === '\uFE0F') prefix += '\uFE0F';
+    if (el.matches('.hub-tic,.drawer-panel .di,.drawer-link>[data-i18n]')) {
+      name = uiLinkIcon(el.closest('a[href]')) || name;
+    }
+    if (el.matches('.hub-tab>span')) name = UI_TABS[el.parentElement.dataset.tab] || (el.parentElement.matches('.hub-gear') ? 'settings' : name);
+    if (el.matches('.hub-title')) name = UI_TABS[el.closest('[data-pane]')?.dataset.pane] || name;
+    if (el.matches('.mn-tabs button>span')) {
+      const key = el.parentElement.dataset.tab;
+      // カテゴリごとの絵文字は意味を保つ。専用素材のある分類だけを差し替える。
+      const cat = {manners:'manners',traditions:'culture',economy:'stats'};
+      if (!cat[key]) return;
+      name = cat[key];
+    }
+    if (el.matches('#topBox h2') && location.pathname.endsWith('/manners.html')) name = 'culture';
+    if (el.dataset.i18n && UI_I18N[el.dataset.i18n]) name = UI_I18N[el.dataset.i18n];
+    if (el.matches('#modeTitle') && UI_QUIZ[new URLSearchParams(location.search).get('mode')]) name = UI_QUIZ[new URLSearchParams(location.search).get('mode')];
+    if (!UI_KIND[name]) return;
+    const icon = document.createElement('span');
+    icon.className = 'cj-symbol cj-symbol-' + name;
+    icon.dataset.sheet = UI_KIND[name];
+    icon.setAttribute('data-no-kj','');
+    const fallback = document.createElement('span');
+    fallback.className = 'cj-symbol-fallback';
+    fallback.textContent = prefix;
+    icon.appendChild(fallback);
+    // 元のラベルと絵文字をテキストとして残すので、読み上げとイベント処理を保てる。
+    // 既存の日本語翻訳の付け直しにも対応する。
+    const leading = raw.length - s.length, tail = s.slice(prefix.length), after = first.nextSibling;
+    first.data = raw.slice(0, leading);
+    el.insertBefore(icon, after);
+    if (tail) el.insertBefore(document.createTextNode(tail), after);
+    if (!first.data) first.remove();
+  }
+  function initUiIcons() {
+    Object.keys(UI_SHEETS).forEach(sheet => {
+      const img = new Image();
+      img.onload = () => document.documentElement.classList.add('cj-icons-' + sheet);
+      img.src = 'ui-icons-' + sheet + '.webp';
+    });
+    function scan(root) {
+      if (!root || root.nodeType !== 1 || root.closest('.cj-symbol')) return;
+      decorateUiIcon(root);
+      root.querySelectorAll(UI_SELECT).forEach(decorateUiIcon);
+    }
+    scan(document.body);
+    if (!window.MutationObserver) return;
+    const observer = new MutationObserver(records => {
+      const roots = new Set();
+      records.forEach(r => {
+        const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+        if (el?.matches(UI_SELECT)) roots.add(el);
+        r.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.closest('.cj-symbol')) roots.add(n); });
+      });
+      roots.forEach(scan);
+    });
+    observer.observe(document.body, {childList:true,subtree:true,characterData:true});
+  }
+
+  // 学習の選択欄：元の select と change 処理は残し、表示だけアプリ内の選択 UI にする。
+  function initStudyPickers() {
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    const page = location.pathname.split('/').pop();
+    const pageFields = {
+      'cards.html': {filterSel:'pick.category'}, 'read.html': {pSel:'pick.conversation'},
+      'words.html': {catSel:'pick.category'}, 'kanji.html': {catSel:'pick.kanji'},
+      'quiz.html': {modeSel:'q.type'}, 'practice.html': {frG:'pr.genre',frF:'pr.filter',frN:'pr.count'},
+      'endings.html': {jumpSel:'end.jump'}, 'ask.html': {typeSel:'ask.type'},
+      'record.html': {groupSel:'pick.category'}, 'stats.html': {}
+    };
+    const fields = pageFields[page]; if (!fields) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'pref-picker study-picker';
+    dialog.setAttribute('aria-labelledby','studyPickerTitle'); dialog.setAttribute('data-no-kj','');
+    dialog.innerHTML = '<div class="pref-picker-inner"><div class="pref-picker-head"><button type="button" class="pref-picker-back" aria-label="'+esc(t('prefs.back'))+'">←</button><h2 id="studyPickerTitle"></h2></div><div class="pref-picker-body"><input class="pref-search" type="search" hidden autocomplete="off"><div class="pref-options"></div></div></div>';
+    document.body.appendChild(dialog);
+    const back = dialog.querySelector('.pref-picker-back'), title = dialog.querySelector('h2');
+    const search = dialog.querySelector('input'), list = dialog.querySelector('.pref-options');
+    const buttons = new WeakMap();
+    let active = null, trigger = null;
+    function label(sel) { return t(sel.hasAttribute('data-lv-pick') ? 'set.level' : fields[sel.id]); }
+    function refresh(sel) {
+      const b = buttons.get(sel); if (!b || !sel.isConnected) return;
+      const text = sel.selectedOptions[0]?.textContent || label(sel);
+      const copy = b.querySelector('.pref-copy');
+      if (copy.dataset.label !== text) { copy.dataset.label = text; copy.textContent = text; }
+      b.disabled = sel.disabled || !sel.options.length;
+      b.setAttribute('aria-label',label(sel)+': '+text);
+    }
+    function draw() {
+      if (!active || !active.isConnected) return;
+      const q = search.value.trim().toLocaleLowerCase();
+      const selectedIndex = active.selectedIndex;
+      const options = Array.from(active.options).map((o,i)=>({o,i})).filter(({o}) => {
+        const value = o.textContent.toLocaleLowerCase();
+        return !q || [value,value.replace(UI_YOMI,'$1'),value.replace(UI_YOMI,'$2')].some(v=>v.includes(q));
+      });
+      list.innerHTML = options.length ? options.map(({o,i}) => {
+        const selected=i===selectedIndex;
+        return '<button type="button" class="pref-option'+(selected?' selected':'')+'" data-choice="'+i+'" aria-pressed="'+selected+'" '+(o.disabled?'disabled':'')+'><span class="pref-copy"><span class="pref-label">'+esc(o.textContent)+'</span></span><span class="pref-check" aria-hidden="true">'+(selected?'✓':'')+'</span></button>';
+      }).join('') : '<p class="pref-empty">'+esc(t('pick.none'))+'</p>';
+    }
+    function open(sel, b) {
+      if (dialog.open || !sel.options.length || sel.disabled) return;
+      active=sel; trigger=b;
+      title.textContent=label(sel); back.setAttribute('aria-label',t('prefs.back'));
+      search.value=''; search.placeholder=lang()==='ja'&&jaLevel()==='ruby'?'けんさく':t('pick.search'); search.setAttribute('aria-label',t('pick.search')); search.hidden=sel.options.length<=10;
+      dialog.classList.toggle('pref-page',sel.options.length>5);
+      draw(); dialog.showModal(); document.body.classList.add('pref-modal-open');
+      back.focus({preventScroll:true});
+      const chosen=list.querySelector('.selected'); if(chosen && !search.hidden) chosen.scrollIntoView({block:'nearest'});
+    }
+    function close() {
+      if (dialog.open) dialog.close();
+      document.body.classList.remove('pref-modal-open');
+      if(trigger?.isConnected) trigger.focus({preventScroll:true});
+      trigger=null;active=null;
+    }
+    back.addEventListener('click',close);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+    search.addEventListener('input',draw);
+    list.addEventListener('click',e=>{
+      const b=e.target.closest('[data-choice]');if(!b || !active) return;
+      const sel=active,i=Number(b.dataset.choice),o=sel.options[i];
+      if(!o||o.disabled)return;
+      const changed=i!==sel.selectedIndex;
+      close();
+      if(changed){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      refresh(sel);
+    });
+    function enhance(sel) {
+      if(!sel || sel.multiple || !sel.matches('select.pick'))return;
+      if(!buttons.has(sel)){
+        const b=document.createElement('button');
+        b.type='button';b.className='pick study-pick-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('data-no-kj','');
+        b.innerHTML='<span class="pref-copy"></span><span class="pref-chevron" aria-hidden="true"></span>';
+        b.style.cssText=sel.style.cssText;
+        b.addEventListener('click',e=>{e.preventDefault();open(sel,b);});
+        sel.insertAdjacentElement('afterend',b);
+        buttons.set(sel,b);sel.classList.add('study-native-pick');
+        sel.addEventListener('change',()=>queueMicrotask(()=>refresh(sel)));
+      }
+      refresh(sel);
+    }
+    function sync() {
+      Object.keys(fields).forEach(id=>enhance(document.getElementById(id)));
+      document.querySelectorAll('select.pick[data-lv-pick]').forEach(enhance);
+    }
+    // 各ページの render が option を作り直したり select を入れ替えたりしても追従する。
+    let queued=false;
+    const observer=new MutationObserver(records=>{
+      if(!records.some(r=>r.target instanceof Element && !r.target.closest('.study-picker,.study-pick-trigger') && (r.target.closest('select.pick') || Array.from(r.addedNodes).some(n=>n.nodeType===1 && (n.matches('select.pick')||n.querySelector('select.pick')))))) return;
+      if(!queued){queued=true;queueMicrotask(()=>{queued=false;sync();if(active){if(active.isConnected)draw();else close();}});}
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected']});
+    document.addEventListener('cj:lang',()=>queueMicrotask(sync));
+    document.addEventListener('cj:kanji',()=>queueMicrotask(sync));
+    sync();
+  }
+
   window.CJ = {
     speakKj,
     fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
@@ -1728,5 +2026,5 @@
 
   // common.js は各ページの <body> の最後で読むので、この時点でヘッダーなどはもうある。
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
-  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles();
+  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers(); uiRubyStart();
 })();

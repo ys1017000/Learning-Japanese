@@ -81,6 +81,8 @@
 - ⚠️ 知っておく言葉（strong.html / strong-data.js、v132）：悪口・性的ないやがらせの言葉を「言われたときに分かる」ための読むだけのページ（🍵ぶんか→にほんを知る）。最初に注意を出し「わかりました」で表示（cj_prefs.strongOk）。使う前提では書かない。体の部分の俗語などこまかい性的な言葉は入れない
 - クイズ（quiz.html）の中で選ぶレベルは cj_prefs.quizLv（CJ.lvScope。ホームのレベル stLevel は変わらない、v126）
 - 問題の数は設定（`CJ.dailyN()` 今日の練習、`CJ.quizN()` クイズ・言いかえ・地図）
+- v133（プレビュー v132-p1〜p24・v134 系を取りこみ）：🍵文化ページは9カテゴリ（manners-data.js の CULTURE_TOPICS ほか、さいしょは relationships）。立体アイコン（ui-icons-*.webp、common.js の initUiIcons。読めないときは絵文字のまま）。設定の一覧＋選択シート、学習画面の select も選択シート（initStudyPickers。元の select と change は残す）。画面の「漢字(よみ)」は上のふりがなに（uiRubyStart）。漢字にするかは jaLevel（kana/ruby/kanji）で決まる
+- 言語（v133〜）：**はじめて開く人だけ** 日本語（漢字＋ふりがな）で始まる。v132 までの人は言語・漢字表示をそのまま（cj_prefs の langInitV:1 と langPicked:true を一度だけ書く）。🌐で言語を選ぶと langPicked:true
 
 ## 9. プレビュー版（チャットGPT で ためす → Claude が本番に取りこむ）
 - プレビュー版：**ys1017000/Learning-Japanese-Preview**（本番のコピー＋【Preview】の目じるし）。チャットGPT はそこで作業する。ルールはプレビュー側の `AGENTS.md`、変更の記録は `PREVIEW-CHANGES.md`
