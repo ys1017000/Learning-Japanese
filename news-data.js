@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134', d: [2026, 12, 24], icon: '📚', link: 'course.html',
+      title: 'New: N4 course units',
+      titleJa: 'コース に N4 の ユニット',
+      text: '8 new N4 units with 320 words for daily life: hospital, bank & post office, housework, getting around, phone & internet, feelings, travel and celebrations.',
+      textJa: 'N4 の ユニット が 8つ ふえました（320 ご）。びょういん・ぎんこう・かじ・こうつう・スマホ・きもち・りょこう・おいわい。' },
     { id: 'v133', d: [2026, 12, 21], icon: '🍵', link: 'manners.html',
       title: 'New look and a bigger culture section',
       titleJa: 'あたらしい みため と ぶんか の ページ',
